@@ -111,11 +111,41 @@ func (s *Service) converse(ctx context.Context, reader FinanceReader, account, s
 	} else if plan.Tool == "" && guideTopic(lower) == "Safe-to-Spend" && strings.Contains(lower, "berapa") && !guideIntent.MatchString(lower) {
 		plan = Plan{Tool: "financial_summary", Arguments: json.RawMessage("{}")}
 	}
+	if plan.Tool == "" && inventsAccountFigures(input, plan.Answer) {
+		// Account figures must come from the finance engine, never from model text.
+		if topic := guideTopic(lower); topic != "" && guideIntent.MatchString(lower) {
+			args, _ := json.Marshal(map[string]string{"topic": topic})
+			plan = Plan{Tool: "lookup_guide", Arguments: args}
+		} else {
+			plan = Plan{Tool: "financial_summary", Arguments: json.RawMessage("{}")}
+		}
+	}
 	answer, err := s.execute(ctx, reader, account, timezone, input, location, plan)
 	if err == nil {
 		s.history.remember(session, message, answer.Answer)
 	}
 	return answer, err
+}
+
+var accountTerm = regexp.MustCompile(`\b(safe[- ]to[- ]spend|batas harian|dana tersedia|dana cadangan|saldo|sisa (?:uang|dana|saldo)|uang(?:mu| kamu)|dana(?:mu| kamu)|runway|proyeksi|coverage|status risiko)`)
+
+// inventsAccountFigures reports whether a free answer pairs an account term
+// with a number the user did not write. Echoing the user's own amount is fine.
+func inventsAccountFigures(input PlanRequest, answer string) bool {
+	lower := strings.ToLower(answer)
+	if !accountTerm.MatchString(lower) {
+		return false
+	}
+	mentioned := make(map[int64]bool)
+	for _, match := range amountPattern.FindAllString(strings.ToLower(userText(input)), -1) {
+		mentioned[purchaseAmount(match)] = true
+	}
+	for _, match := range amountPattern.FindAllString(lower, -1) {
+		if value := purchaseAmount(match); value == 0 || !mentioned[value] {
+			return true
+		}
+	}
+	return false
 }
 
 func simulationPlan(amount int64) Plan {

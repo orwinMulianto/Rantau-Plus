@@ -11,7 +11,7 @@ import (
 	"rantauplus/backend/internal/modules/finance"
 )
 
-func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase func(context.Context) error, authService *auth.Service, setupService *finance.SetupService, chatLimit assistant.ChatLimit) *gin.Engine {
+func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase func(context.Context) error, authService *auth.Service, setupService *finance.SetupService) *gin.Engine {
 	router := gin.New()
 	_ = router.SetTrustedProxies(nil)
 	router.Use(gin.Recovery())
@@ -24,7 +24,7 @@ func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase fu
 		auth.RegisterRoutes(api, authService)
 		if setupService != nil {
 			finance.RegisterSetupRoutes(api, authService, setupService)
-			assistant.RegisterPersonalRoutes(api, authService, assistantService, setupService, chatLimit)
+			assistant.RegisterPersonalRoutes(api, authService, assistantService, setupService)
 		}
 	}
 	if demoEnabled {

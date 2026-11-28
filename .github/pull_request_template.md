@@ -13,7 +13,7 @@ Closes #
 
 ## Checklist
 
-- [ ] Branch dibuat dari `develop` terbaru dengan nama `feat/<fitur>`, dan PR ditujukan ke `develop`
+- [ ] Branch dibuat dari `main` terbaru dengan nama `feat/<fitur>`
 - [ ] `go test ./...` dan `go vet ./...` lulus (jika menyentuh `backend/`)
 - [ ] `npm test` lulus (jika menyentuh `ai-service/`)
 - [ ] Migrasi baru memakai nomor yang sudah dipesan di issue dan sudah dijalankan ulang tanpa error

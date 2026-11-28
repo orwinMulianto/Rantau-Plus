@@ -245,29 +245,6 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 	call("POST", "/login", "", loginRequest{Email: email, Password: "wrong password"}, 429)
 }
 
-func TestAllowLimitsOtherModules(t *testing.T) {
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to run against PostgreSQL")
-	}
-	service, err := NewService(NewRepository(testPool(t, dsn)), bytes.Repeat([]byte{1}, 32), "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx := t.Context()
-	for attempt := 1; attempt <= 2; attempt++ {
-		if err := service.Allow(ctx, "assistant-chat:user", "account-1", time.Minute, 2); err != nil {
-			t.Fatalf("attempt %d: %v", attempt, err)
-		}
-	}
-	if err := service.Allow(ctx, "assistant-chat:user", "account-1", time.Minute, 2); !errors.Is(err, ErrRateLimited) {
-		t.Fatalf("third attempt: %v", err)
-	}
-	if err := service.Allow(ctx, "assistant-chat:user", "account-2", time.Minute, 2); err != nil {
-		t.Fatalf("another account was limited: %v", err)
-	}
-}
-
 func testPool(t *testing.T, dsn string) *gorm.DB {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)

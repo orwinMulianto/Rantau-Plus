@@ -23,9 +23,6 @@ var (
 	errBusy             = errors.New("auth service busy")
 )
 
-// ErrRateLimited is returned by Allow after a subject exceeds its limit.
-var ErrRateLimited = errRateLimited
-
 const (
 	accessLifetime  = 15 * time.Minute
 	sessionLifetime = 30 * 24 * time.Hour
@@ -46,12 +43,6 @@ func NewService(repo *Repository, emailKey []byte, blocklistPath string) (*Servi
 		return nil, err
 	}
 	return &Service{repo: repo, password: password, emailKey: append([]byte(nil), emailKey...)}, nil
-}
-
-// Allow counts one attempt by subject in scope. It returns ErrRateLimited once
-// the subject reaches limit attempts within window. Other modules use it too.
-func (s *Service) Allow(ctx context.Context, scope, subject string, window time.Duration, limit int) error {
-	return s.repo.allow(ctx, scope, subject, int(window/time.Second), limit)
 }
 
 func normalizeEmail(value string) (string, error) {

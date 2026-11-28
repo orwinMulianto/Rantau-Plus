@@ -114,6 +114,8 @@ Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) da
 
 Jatuh tempo yang dikosongkan mengikuti tanggal pemasukan berikutnya. Perhitungan juga menyisihkan kewajiban tercatat lain yang belum dibayar dan jatuh tempo paling lambat pada tanggal itu.
 
+Daftar `obligations` pada `PUT` menjadi daftar lengkap kewajiban setup yang belum dibayar, termasuk sisa dari periode sebelumnya. Jika belum ada periode aktif, `GET` mengembalikan `setup: null` dan kewajiban periode lama yang belum dibayar di `carry_over`. Kirim ulang `id` kewajiban itu untuk membawanya ke periode baru. Kewajiban yang tidak dikirim akan dihapus. Kewajiban yang dibawa tetap memakai jatuh temponya, meskipun tanggal itu sudah lewat.
+
 Endpoint `GET /api/v1/demo/finance/summary` berjalan dengan data sintetis. Contoh ini menghasilkan Rp1.300.000 dana tersedia, Rp65.000 per hari Safe-to-Spend, serta 16,25 hari Financial Runway.
 
 Untuk menyiapkan platform Flutter sekali dari root proyek, jalankan `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`. Jalankan `flutter pub get` dari `mobile/` setelahnya. Tambahkan elemen `<application android:usesCleartextTraffic="true" />` ke manifest Android debug untuk mengizinkan demo HTTP lokal, lalu jalankan `flutter run` di emulator Android. Alamat backend dapat diatur melalui `--dart-define=API_BASE_URL=...`.

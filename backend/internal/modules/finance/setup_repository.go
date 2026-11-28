@@ -20,15 +20,18 @@ func activePeriod(db *gorm.DB, userID, today string) (*entities.FinancialPeriod,
 	return &period, err
 }
 
-func pendingSetupItems(db *gorm.DB, userID, periodID string) *gorm.DB {
+// pendingSetupItems covers unpaid setup obligations from every period. Items
+// left over from an earlier period still reduce available funds, so they must
+// stay visible and editable in the next setup.
+func pendingSetupItems(db *gorm.DB, userID string) *gorm.DB {
 	return db.Model(&entities.Obligation{}).
-		Where("user_id = ?::text::uuid AND setup_period_id = ?::text::uuid AND status = ?",
-			userID, periodID, entities.ObligationStatusPending)
+		Where("user_id = ?::text::uuid AND setup_period_id IS NOT NULL AND status = ?",
+			userID, entities.ObligationStatusPending)
 }
 
-func setupItems(db *gorm.DB, userID, periodID string) ([]setupObligation, error) {
+func setupItems(db *gorm.DB, userID string) ([]setupObligation, error) {
 	items := []setupObligation{}
-	err := pendingSetupItems(db, userID, periodID).
+	err := pendingSetupItems(db, userID).
 		Select("id::text AS id, name, amount, to_char(due_date, 'YYYY-MM-DD') AS due_date").
 		Order("created_at, id").Scan(&items).Error
 	return items, err
@@ -40,6 +43,9 @@ type financeTotals struct {
 	Unpaid   int64
 }
 
+// readTotals sums the period's transactions and unpaid obligations due by next.
+// With useDraft, the setup draft replaces every unpaid setup obligation, so
+// those rows are left out here to avoid counting them twice.
 func readTotals(db *gorm.DB, userID, periodID, today, next string, useDraft bool) (financeTotals, error) {
 	var totals financeTotals
 	err := db.Raw(`
@@ -48,10 +54,10 @@ func readTotals(db *gorm.DB, userID, periodID, today, next string, useDraft bool
 			COALESCE(SUM(amount) FILTER (WHERE type = 'EXPENSE'), 0)::bigint AS expenses,
 			(SELECT COALESCE(SUM(amount), 0)::bigint FROM obligations
 			 WHERE user_id = ?::text::uuid AND status = 'PENDING' AND due_date <= ?::text::date
-			   AND (NOT ? OR setup_period_id IS DISTINCT FROM NULLIF(?, '')::uuid)) AS unpaid
+			   AND (NOT ? OR setup_period_id IS NULL)) AS unpaid
 		FROM transactions WHERE user_id = ?::text::uuid AND period_id = NULLIF(?, '')::uuid
 		  AND transaction_date <= ?::text::date`,
-		userID, next, useDraft && periodID != "", periodID, userID, periodID, today).
+		userID, next, useDraft, userID, periodID, today).
 		Row().Scan(&totals.Income, &totals.Expenses, &totals.Unpaid)
 	return totals, err
 }
@@ -82,8 +88,10 @@ func writePeriod(db *gorm.DB, userID, today string, period *entities.FinancialPe
 	return period.ID.String(), err
 }
 
+// writeSetupItems makes items the full list of unpaid setup obligations.
+// Kept items from an earlier period move to periodID; omitted items are deleted.
 func writeSetupItems(db *gorm.DB, userID, periodID string, items []setupObligation) error {
-	previous, err := setupItems(db, userID, periodID)
+	previous, err := setupItems(db, userID)
 	if err != nil {
 		return err
 	}
@@ -106,8 +114,9 @@ func writeSetupItems(db *gorm.DB, userID, periodID string, items []setupObligati
 			}
 		}
 		if item.ID != "" {
-			update := pendingSetupItems(db, userID, periodID).Where("id = ?::text::uuid", item.ID).
-				Updates(map[string]any{"name": item.Name, "amount": item.Amount, "due_date": setupDate(item.DueDate)})
+			update := pendingSetupItems(db, userID).Where("id = ?::text::uuid", item.ID).
+				Updates(map[string]any{"name": item.Name, "amount": item.Amount, "due_date": setupDate(item.DueDate),
+					"setup_period_id": gorm.Expr("?::text::uuid", periodID)})
 			if update.Error != nil {
 				return update.Error
 			}
@@ -129,7 +138,7 @@ func writeSetupItems(db *gorm.DB, userID, periodID string, items []setupObligati
 		}
 		keep = append(keep, item.ID)
 	}
-	remove := pendingSetupItems(db, userID, periodID)
+	remove := pendingSetupItems(db, userID)
 	if len(keep) > 0 {
 		remove = remove.Where("id::text NOT IN ?", keep)
 	}

@@ -38,6 +38,9 @@ type setupObligation struct {
 type savedSetup struct {
 	Today string      `json:"today"`
 	Setup *setupInput `json:"setup"`
+	// CarryOver lists unpaid obligations from an earlier period while no period
+	// is active. Send an item's ID in the next setup to keep it; omit it to delete it.
+	CarryOver []setupObligation `json:"carry_over"`
 }
 
 type setupValidation string
@@ -102,15 +105,19 @@ func normalizeSetup(input setupInput, today string) (setupInput, int64, error) {
 }
 
 func (s *SetupService) load(ctx context.Context, userID, today string) (savedSetup, error) {
-	result := savedSetup{Today: today}
+	result := savedSetup{Today: today, CarryOver: []setupObligation{}}
 	db := s.db.WithContext(ctx)
 	period, err := activePeriod(db, userID, today)
-	if err != nil || period == nil {
-		return result, err
-	}
-	items, err := setupItems(db, userID, period.ID.String())
 	if err != nil {
 		return result, err
+	}
+	items, err := setupItems(db, userID)
+	if err != nil {
+		return result, err
+	}
+	if period == nil {
+		result.CarryOver = items
+		return result, nil
 	}
 	result.Setup = &setupInput{
 		OpeningBalance: period.OpeningBalance, NextIncomeDate: period.NextIncomeDate.Time.Format(setupDateLayout),

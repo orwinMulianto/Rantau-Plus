@@ -6,3 +6,5 @@ backend/rantau-plus.exe
 *.log
 
 mobile/.dart_tool/
+.claude/settings.local.json
+CLAUDE.local.md

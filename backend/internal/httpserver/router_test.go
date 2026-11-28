@@ -22,7 +22,7 @@ func (demoChatClient) Chat(_ context.Context, input assistant.Request) (assistan
 }
 
 func TestPersonalRoutesRequireSession(t *testing.T) {
-	router := New(false, nil, nil, &auth.Service{}, &finance.SetupService{})
+	router := New(false, nil, nil, &auth.Service{}, &finance.SetupService{}, assistant.ChatLimit{})
 	for _, route := range []struct{ method, path string }{
 		{http.MethodGet, "/finance/setup"},
 		{http.MethodPost, "/finance/setup/preview"},
@@ -44,9 +44,9 @@ func TestDemoRoutes(t *testing.T) {
 	const assistantPath = "/api/v1/demo/assistant/chat"
 
 	service := assistant.NewService(demoChatClient{})
-	disabled := New(false, service, nil, nil, nil)
-	financeOnly := New(true, nil, nil, nil, nil)
-	fullDemo := New(true, service, nil, nil, nil)
+	disabled := New(false, service, nil, nil, nil, assistant.ChatLimit{})
+	financeOnly := New(true, nil, nil, nil, nil, assistant.ChatLimit{})
+	fullDemo := New(true, service, nil, nil, nil, assistant.ChatLimit{})
 
 	cases := []struct {
 		name    string

@@ -13,7 +13,9 @@ func RegisterDemoRoutes(routes *gin.RouterGroup, service *Service) {
 	routes.POST("/assistant/chat", service.postDemoChat)
 }
 
-func RegisterPersonalRoutes(api *gin.RouterGroup, sessions *auth.Service, guide *Service, reader FinanceReader) {
+func RegisterPersonalRoutes(api *gin.RouterGroup, sessions *auth.Service, guide *Service, reader FinanceReader, limit ChatLimit) {
+	limit = limit.withDefaults()
+	guard := &chatGuard{}
 	routes := api.Group("/assistant", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		c.Next()
@@ -33,6 +35,29 @@ func RegisterPersonalRoutes(api *gin.RouterGroup, sessions *auth.Service, guide 
 		identity, _ := auth.SessionIdentity(c)
 		if !input.Location.valid() {
 			c.JSON(http.StatusBadRequest, gin.H{"error": gin.H{"code": "INVALID_LOCATION", "message": "Koordinat lokasi tidak valid."}})
+			return
+		}
+		// Reject invalid messages before they use the account's quota.
+		if _, err := validateMessage(input.Message); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": gin.H{
+				"code": "INVALID_MESSAGE", "message": "Isi pesan dengan 1-1000 karakter.",
+			}})
+			return
+		}
+		release, ok := guard.enter(identity.SessionID)
+		if !ok {
+			c.JSON(http.StatusTooManyRequests, gin.H{"error": gin.H{
+				"code": "CHAT_BUSY", "message": "Pesan sebelumnya masih diproses. Tunggu sebentar.",
+			}})
+			return
+		}
+		defer release()
+		if err := sessions.Allow(c.Request.Context(), "assistant-chat:user", identity.Account.ID, limit.Window, limit.Messages); err != nil {
+			status, code, message := http.StatusInternalServerError, "CHAT_ERROR", "Pesan gagal diproses. Coba lagi."
+			if errors.Is(err, auth.ErrRateLimited) {
+				status, code, message = http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak pesan. Coba lagi beberapa menit lagi."
+			}
+			c.JSON(status, gin.H{"error": gin.H{"code": code, "message": message}})
 			return
 		}
 		answer, err := guide.converse(c.Request.Context(), reader, identity.Account.ID, identity.SessionID, identity.Account.Timezone, input.Message, input.Location)

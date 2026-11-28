@@ -8,3 +8,4 @@ backend/rantau-plus.exe
 mobile/.dart_tool/
 .claude/settings.local.json
 CLAUDE.local.md
+.mcp.json

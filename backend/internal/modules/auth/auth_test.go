@@ -240,9 +240,23 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 	call("POST", "/logout-all", deviceA.AccessToken, nil, 204)
 	call("GET", "/me", deviceA.AccessToken, nil, 401)
 
-	// Failed and successful login attempts share the same per-account limit.
+	// Failed and successful login attempts share the same account-and-IP limit.
 	call("POST", "/login", "", loginRequest{Email: email, Password: "wrong password"}, 401)
 	call("POST", "/login", "", loginRequest{Email: email, Password: "wrong password"}, 429)
+
+	// Failures from another IP must not lock the owner out of this account.
+	for attempt := 0; attempt < 10; attempt++ {
+		_, err := service.login(ctx, "198.51.100.7", loginRequest{Email: email, Password: "wrong password"})
+		if !errors.Is(err, errCredentials) {
+			t.Fatalf("attacker attempt %d: %v", attempt+1, err)
+		}
+	}
+	if _, err := service.login(ctx, "198.51.100.7", loginRequest{Email: email, Password: password3}); !errors.Is(err, errRateLimited) {
+		t.Fatalf("attacker IP was not limited: %v", err)
+	}
+	if _, err := service.login(ctx, "203.0.113.9", loginRequest{Email: email, Password: password3}); err != nil {
+		t.Fatalf("owner on another IP was locked out: %v", err)
+	}
 }
 
 func TestAllowLimitsOtherModules(t *testing.T) {

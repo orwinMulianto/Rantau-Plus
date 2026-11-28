@@ -67,7 +67,7 @@ func TestLiveCompanionPurchase(t *testing.T) {
 		t.Fatal(err)
 	}
 	gin.SetMode(gin.TestMode)
-	router := New(false, assistant.NewService(client), nil, sessions, finance.NewSetupService(tx), assistant.ChatLimit{})
+	router := New(false, assistant.NewService(client), nil, sessions, finance.NewSetupService(tx))
 	chat := func(message string) assistant.Answer {
 		t.Helper()
 		body, _ := json.Marshal(map[string]string{"message": message})

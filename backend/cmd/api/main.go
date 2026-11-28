@@ -83,8 +83,7 @@ func run() error {
 		}
 		assistantService = assistant.NewCompanion(client, places.New(cfg.PlacesAPIKey))
 	}
-	chatLimit := assistant.ChatLimit{Messages: cfg.ChatRateLimit, Window: cfg.ChatRateWindow}
-	routes := httpserver.New(cfg.DemoEnabled, assistantService, checkDatabase, authService, setupService, chatLimit)
+	routes := httpserver.New(cfg.DemoEnabled, assistantService, checkDatabase, authService, setupService)
 	if cfg.Auth != nil {
 		if err := routes.SetTrustedProxies(cfg.Auth.TrustedProxies); err != nil {
 			return errors.New("AUTH_TRUSTED_PROXIES harus berisi IP atau CIDR yang valid")

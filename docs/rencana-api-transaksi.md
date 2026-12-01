@@ -1,6 +1,6 @@
 # Rencana API Transaksi (item 5)
 
-Status: **tahap kategori sedang dikerjakan.** Migrasi `000005_transaction_categories` sudah dibuat. Endpoint transaksi belum dibuat dan masih menunggu keputusan 2–4 di bagian "Keputusan". Desain Figma sudah dianalisis di [analisis-gap-desain.md](analisis-gap-desain.md).
+Status: **tahap catat dan daftar selesai.** Sudah ada: migrasi `000005_transaction_categories`, field batas harian di ringkasan, `GET /categories`, `GET /transactions`, dan `POST /transactions`. Berikutnya: `PATCH` dan `DELETE` transaksi. Desain Figma sudah dianalisis di [analisis-gap-desain.md](analisis-gap-desain.md).
 
 ## Tujuan
 
@@ -13,7 +13,7 @@ Semua endpoint memerlukan bearer token dan hanya membaca atau mengubah data mili
 | Endpoint | Fungsi |
 | --- | --- |
 | `GET /api/v1/finance/categories` | Daftar kategori pemasukan dan pengeluaran (bawaan dan milik pengguna) |
-| `GET /api/v1/finance/transactions` | Riwayat periode aktif, terbaru di atas. Filter `type`, `category_id`, pencarian `q` pada catatan. Maksimal 50 per halaman |
+| `GET /api/v1/finance/transactions` | Riwayat periode aktif, terbaru di atas. Filter `type`, `category_id`, pencarian `q` (lihat keputusan 4). Maksimal 50 per halaman |
 | `POST /api/v1/finance/transactions` | Catat Cepat: `type`, `amount`, `category_id`, `date` (default hari ini), `note` (opsional) |
 | `PATCH /api/v1/finance/transactions/:id` | Ubah transaksi |
 | `DELETE /api/v1/finance/transactions/:id` | Hapus transaksi |
@@ -46,17 +46,34 @@ Migrasi yang sama menambah kolom `financial_periods.planning_days` (1–90, bole
 
 Diuji oleh `TestMigrationSeedsDefaultCategories` (butuh `FINANCE_TEST_DATABASE_URL`).
 
-### 2. Batas harian (terbuka)
+### 2. Batas harian (diputuskan: dikunci sejak awal hari)
 
-Desain Detail Safe-to-Spend menulis "Rp25.000 telah digunakan dari Rp65.000" dengan sisa harian Rp40.000. Rumus sekarang menghitung ulang batas setelah setiap transaksi: (1.300.000 − 25.000) / 20 = Rp63.750. Untuk mengikuti desain, ringkasan perlu `daily_limit` (dikunci sejak awal hari), `spent_today`, dan `remaining_today`. Ini mengubah rumus keuangan dan kontrak API.
+Desain Detail Safe-to-Spend menulis "Rp25.000 telah digunakan dari Rp65.000" dengan sisa harian Rp40.000. Rumus lama menghitung ulang batas setelah setiap transaksi: (1.300.000 − 25.000) / 20 = Rp63.750, sehingga tidak cocok dengan desain.
 
-### 3. Judul transaksi (terbuka)
+Ringkasan (`Summary` di Financial Engine dan respons `/finance/summary`) mendapat tiga field baru. Semuanya dihitung dari transaksi yang ada, tanpa tabel atau kolom baru.
 
-Riwayat dan Detail menampilkan judul ("Makan Siang") yang terpisah dari kategori dan catatan, tetapi form Catat tidak punya kolom judul. Usulan: judul diambil dari catatan, atau dari nama kategori jika catatan kosong. Dengan begitu tidak perlu kolom baru.
+| Field | Rumus |
+| --- | --- |
+| `spent_today` | Jumlah pengeluaran bertanggal hari ini (zona waktu akun), **kecuali** transaksi pelunasan kewajiban (`obligations.paid_transaction_id`) |
+| `daily_limit` | max(dana tersedia + `spent_today`, 0) / sisa hari |
+| `remaining_today` | `daily_limit` − `spent_today`. Boleh negatif, artinya batas harian terlampaui |
 
-### 4. Pencarian (terbuka)
+- Pengeluaran hari ini tidak menurunkan batas hari ini. Pemasukan yang masuk hari ini langsung menaikkan batas.
+- Pelunasan tagihan tidak dihitung di `spent_today` karena uangnya sudah disisihkan lewat "kewajiban belum dibayar". Jika dihitung, sisa harian akan berkurang dua kali.
+- `safe_to_spend_daily` tetap ada dengan rumus lama, karena AI Companion dan simulasi belanja memakainya.
+- Data demo tetap konsisten: tanpa pengeluaran hari ini, `daily_limit` = Rp65.000.
+- Tabel rumus di CLAUDE.md diperbarui bersamaan dengan kodenya.
 
-Kolom cari di desain bertuliskan "Cari transaksi atau nominal…". Usulan: `q` mencocokkan catatan, dan juga nominal jika `q` berupa angka.
+### 3. Judul transaksi (diputuskan: dari catatan atau kategori)
+
+Riwayat dan Detail menampilkan judul ("Makan Siang") yang terpisah dari kategori dan catatan, tetapi form Catat tidak punya kolom judul. Respons transaksi mendapat field `title` = catatan, atau nama kategori jika catatan kosong. Dihitung di backend, tanpa kolom baru.
+
+### 4. Pencarian (diputuskan: catatan, kategori, dan nominal)
+
+Kolom cari di desain bertuliskan "Cari transaksi atau nominal…".
+
+- `q` berupa teks dicocokkan ke catatan dan nama kategori, tanpa membedakan huruf besar-kecil.
+- `q` berupa angka (`25000`, `25.000`, atau `Rp25.000`) dicocokkan **persis** ke nominal.
 
 ## Pengerjaan
 
@@ -74,7 +91,7 @@ Kolom cari di desain bertuliskan "Cari transaksi atau nominal…". Usulan: `q` m
 | 2 | Kewajiban periode lama ikut ke setup baru | Selesai (PR #10) |
 | 3 | Penyaring angka akun karangan AI | Selesai (PR #13) |
 | 4 | Batas login per email dan IP | Selesai (PR #14) |
-| 5 | API Transaksi, kategori, batas harian (`spent_today`, `remaining_today`) | Dikerjakan: tahap kategori (dokumen ini) |
+| 5 | API Transaksi, kategori, batas harian (`spent_today`, `remaining_today`) | Dikerjakan: catat dan daftar selesai, ubah dan hapus berikutnya (dokumen ini) |
 | 6 | Tagihan: API, pelunasan dalam transaksi database, catatan dan pengulangan | Menunggu item 5 |
 | 7 | Kerangka Flutter, tema desain, aset maskot, penyimpanan token, alur auth lengkap | Belum |
 | 8 | Layar Flutter: Beranda baru, Transaksi, Setup wizard, Detail Safe-to-Spend | Belum |

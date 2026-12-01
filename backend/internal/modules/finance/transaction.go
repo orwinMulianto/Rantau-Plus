@@ -43,20 +43,21 @@ type transactionInput struct {
 
 // transactionPatch changes only the fields that are sent.
 type transactionPatch struct {
-	Type       *string      `json:"type"`
-	Amount     *int64       `json:"amount"`
-	CategoryID *string      `json:"category_id"`
-	Date       *string      `json:"date"`
-	Note       optionalNote `json:"note"`
+	Type       *string        `json:"type"`
+	Amount     *int64         `json:"amount"`
+	CategoryID *string        `json:"category_id"`
+	Date       *string        `json:"date"`
+	Note       optionalString `json:"note"`
 }
 
-// optionalNote tells a missing note (keep it) from null or "" (clear it).
-type optionalNote struct {
+// optionalString tells a missing field (keep it) from a sent one, including
+// null, which clears it.
+type optionalString struct {
 	Set   bool
 	Value *string
 }
 
-func (n *optionalNote) UnmarshalJSON(data []byte) error {
+func (n *optionalString) UnmarshalJSON(data []byte) error {
 	n.Set = true
 	return json.Unmarshal(data, &n.Value)
 }

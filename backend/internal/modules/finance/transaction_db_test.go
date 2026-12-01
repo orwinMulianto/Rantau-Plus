@@ -141,11 +141,11 @@ func TestRecordAndListTransactions(t *testing.T) {
 		filter transactionFilter
 		want   string
 	}{
-		"type":     {transactionFilter{Type: "INCOME"}, "Kiriman Orang Tua"},
-		"category": {transactionFilter{CategoryID: ids["EXPENSE/Transportasi"]}, "Transportasi"},
-		"note":     {transactionFilter{Text: "SIANG"}, lunch},
+		"type":          {transactionFilter{Type: "INCOME"}, "Kiriman Orang Tua"},
+		"category":      {transactionFilter{CategoryID: ids["EXPENSE/Transportasi"]}, "Transportasi"},
+		"note":          {transactionFilter{Text: "SIANG"}, lunch},
 		"category name": {transactionFilter{Text: "transport"}, "Transportasi"},
-		"amount":   {transactionFilter{Text: "Rp25.000", Amount: &amount}, lunch},
+		"amount":        {transactionFilter{Text: "Rp25.000", Amount: &amount}, lunch},
 	} {
 		page := listed(owner, check.filter)
 		if len(page.Items) != 1 || page.Items[0].Title != check.want {

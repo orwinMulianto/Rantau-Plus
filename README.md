@@ -103,7 +103,7 @@ AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediaka
 
 Pilih **Financial Setup** di dashboard, lalu masuk atau daftar dengan akun Rantau+. Isi saldo awal, tanggal pemasukan berikutnya, dana cadangan, dan kewajiban utama. Pilih **Lihat pratinjau** untuk memeriksa dana tersedia dan batas harian, lalu **Simpan pengaturan** untuk kembali ke dashboard pribadi. Pengaturan disimpan di PostgreSQL. Sesi masuk Flutter digunakan selama aplikasi berjalan.
 
-Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000005_transaction_categories` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
+Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000006_obligation_notes` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
 
 | Endpoint | Kegunaan |
 | --- | --- |
@@ -122,6 +122,23 @@ Ringkasan memuat batas harian yang dikunci sejak awal hari: `daily_limit`, `spen
 Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupiah bulat > 0), `category_id`, `date` (opsional, default hari ini, tidak boleh sebelum awal periode atau di masa depan), dan `note` (opsional, maksimal 200 karakter). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Setiap transaksi punya `title` (catatan, atau nama kategori jika catatan kosong) dan `obligation_payment`. Pencarian `q` mencocokkan catatan dan nama kategori, serta nominal persis jika berupa angka seperti `25.000` atau `Rp25.000`.
 
 `PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
+
+### Tagihan
+
+| Endpoint | Kegunaan |
+| --- | --- |
+| `GET /api/v1/finance/obligations?status=PENDING\|PAID` | Semua tagihan belum lunas (urut jatuh tempo) dan tagihan yang dilunasi di periode aktif, beserta `total_pending` |
+| `POST /api/v1/finance/obligations` | Menambah tagihan: `name`, `amount`, `due_date`, `note` (opsional), `frequency` (`WEEKLY`, `MONTHLY`, atau kosong) (`201`) |
+| `PATCH /api/v1/finance/obligations/:id` | Mengubah tagihan yang belum lunas, hanya field yang dikirim. `null` menghapus `note` atau `frequency` |
+| `DELETE /api/v1/finance/obligations/:id` | Menghapus tagihan. Transaksi pelunasannya tetap ada di riwayat |
+| `POST /api/v1/finance/obligations/:id/pay` | Tandai Lunas |
+
+Tandai Lunas berjalan dalam satu transaksi database. Langkahnya: mencatat pengeluaran kategori "Tagihan" senilai tagihan dengan tanggal hari ini, mengisi `status`, `paid_at`, dan `paid_transaction_id`, lalu membuat tagihan berikutnya jika tagihan berulang (+7 hari, atau +1 bulan dengan tanggal yang melewati akhir bulan menjadi hari terakhir). Respons berisi `obligation`, `transaction`, `next`, dan `summary`.
+
+- Tagihan yang sudah lunas tidak dapat diubah atau dilunasi lagi (`409 OBLIGATION_PAID`).
+- Tandai Lunas butuh periode aktif (`409 SETUP_REQUIRED`).
+- Jatuh tempo maksimal satu tahun dari hari ini. Tagihan yang jatuh tempo setelah tanggal pemasukan berikutnya belum mengurangi dana tersedia periode ini.
+- Tagihan dari endpoint ini tidak terhapus oleh `PUT /finance/setup`. Kewajiban dari Financial Setup (`from_setup: true`) juga muncul di daftar dan dapat dilunasi, tetapi jatuh temponya tetap harus pada atau sebelum tanggal pemasukan berikutnya.
 
 Jatuh tempo yang dikosongkan mengikuti tanggal pemasukan berikutnya. Perhitungan juga menyisihkan kewajiban tercatat lain yang belum dibayar dan jatuh tempo paling lambat pada tanggal itu.
 

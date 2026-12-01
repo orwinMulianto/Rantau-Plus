@@ -146,6 +146,22 @@ func migrateTransactionCategories(tx *gorm.DB) error {
 	})
 }
 
+// migrateObligationNotes adds bill notes and limits recurrence to the options
+// the app offers. The app never wrote frequency before, so any other stored
+// value is cleared to "once".
+func migrateObligationNotes(tx *gorm.DB) error {
+	if err := executeDDL(tx, []string{
+		"ALTER TABLE obligations ADD COLUMN IF NOT EXISTS note TEXT",
+		"UPDATE obligations SET frequency = NULL WHERE frequency IS NOT NULL AND frequency NOT IN ('WEEKLY', 'MONTHLY')",
+	}); err != nil {
+		return err
+	}
+	return addConstraints(tx, []constraint{
+		{"obligations", "obligations_note_check", "CHECK (char_length(note) <= 200)"},
+		{"obligations", "obligations_frequency_check", "CHECK (frequency IN ('WEEKLY', 'MONTHLY'))"},
+	})
+}
+
 type constraint struct {
 	table      string
 	name       string

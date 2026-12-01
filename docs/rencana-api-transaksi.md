@@ -93,10 +93,10 @@ Kolom cari di desain bertuliskan "Cari transaksi atau nominal…".
 | 3 | Penyaring angka akun karangan AI | Selesai (PR #13) |
 | 4 | Batas login per email dan IP | Selesai (PR #14) |
 | 5 | API Transaksi, kategori, batas harian (`spent_today`, `remaining_today`) | Selesai di backend (dokumen ini) |
-| 6 | Tagihan: API, pelunasan dalam transaksi database, catatan dan pengulangan | Menunggu item 5 |
+| 6 | Tagihan: API, pelunasan dalam transaksi database, catatan dan pengulangan | Selesai di backend (migrasi `000006`, lihat README bagian Tagihan) |
 | 7 | Kerangka Flutter, tema desain, aset maskot, penyimpanan token, alur auth lengkap | Belum |
 | 8 | Layar Flutter: Beranda baru, Transaksi, Setup wizard, Detail Safe-to-Spend | Belum |
-| 9 | Detail Runway, grafik, Simulasi Hemat | Belum |
+| 9 | Detail Runway, grafik, Simulasi Hemat | Domain Simulasi Hemat selesai (PR #16). Endpoint menunggu persetujuan kontrak |
 | 10 | Rekomendasi Makan (endpoint dan layar), Companion layar penuh, rekap AI | Belum |
 | 11 | Pengingat dan notifikasi lokal | Belum |
 | 12 | Profil, edit profil, preferensi, periode baru, hapus akun | Belum |

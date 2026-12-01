@@ -14,7 +14,7 @@ import (
 )
 
 func TestMigrationHistoryIDs(t *testing.T) {
-	want := []string{"000001_initial_schema.up.sql", "000002_transaction_integrity.up.sql", "000003_authentication.up.sql", "000004_financial_setup", "000005_transaction_categories"}
+	want := []string{"000001_initial_schema.up.sql", "000002_transaction_integrity.up.sql", "000003_authentication.up.sql", "000004_financial_setup", "000005_transaction_categories", "000006_obligation_notes"}
 	if len(migrations) < len(want) {
 		t.Fatalf("expected at least %d versions, got %d", len(want), len(migrations))
 	}
@@ -62,6 +62,11 @@ func TestPostgresDDLFromModels(t *testing.T) {
 	for _, deferredColumn := range []string{`"email_verified_at"`, `"ownership_scope"`, `"category_ownership_scope"`, `"paid_transaction_type"`, `"session_id"`, `"setup_period_id"`, `"planning_days"`} {
 		if strings.Contains(ddl, deferredColumn) {
 			t.Errorf("%s must only be added by its versioned migration step", deferredColumn)
+		}
+	}
+	for _, line := range strings.Split(ddl, "\n") {
+		if strings.Contains(line, `CREATE TABLE "obligations"`) && strings.Contains(line, `"note"`) {
+			t.Error(`obligations "note" must only be added by its versioned migration step`)
 		}
 	}
 }

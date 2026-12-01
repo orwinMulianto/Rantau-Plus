@@ -46,7 +46,7 @@ func TestUpdateAndDeleteTransactions(t *testing.T) {
 		t.Fatalf("amount change not reflected: %+v, %+v, %v", changed.Transaction, changed.Summary, err)
 	}
 	empty := ""
-	changed, err = service.update(ctx, owner, today, id, transactionPatch{Note: optionalNote{Set: true, Value: &empty}})
+	changed, err = service.update(ctx, owner, today, id, transactionPatch{Note: optionalString{Set: true, Value: &empty}})
 	if err != nil || changed.Transaction.Note != nil || changed.Transaction.Title != "Makanan & Minuman" || changed.Transaction.Amount != 30_000 {
 		t.Fatalf("clearing the note must keep other fields: %+v, %v", changed.Transaction, err)
 	}
@@ -92,7 +92,7 @@ func TestUpdateAndDeleteTransactions(t *testing.T) {
 		t.Errorf("an obligation payment amount must stay fixed: %v", err)
 	}
 	kos := "Bayar kos November"
-	changed, err = service.update(ctx, owner, today, payment.Transaction.ID, transactionPatch{Note: optionalNote{Set: true, Value: &kos}})
+	changed, err = service.update(ctx, owner, today, payment.Transaction.ID, transactionPatch{Note: optionalString{Set: true, Value: &kos}})
 	if err != nil || changed.Transaction.Title != kos || !changed.Transaction.ObligationPayment {
 		t.Errorf("the note of an obligation payment must be editable: %+v, %v", changed.Transaction, err)
 	}

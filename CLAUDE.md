@@ -68,7 +68,7 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 ## API
 
 - `/api/v1/auth/*`: daftar, verifikasi email, login, refresh, sesi, password. Kontrak ada di `docs/autentikasi-backend.md`.
-- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE): perlu bearer token.
+- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE), `/api/v1/finance/obligations` (GET, POST), `/obligations/:id` (PATCH, DELETE), `/obligations/:id/pay` (POST): perlu bearer token.
 - `/api/v1/assistant/chat` (POST): perlu bearer token.
 - `/api/v1/demo/finance/summary` dan `/api/v1/demo/assistant/chat`: aktif jika `RANTAU_DEMO=true`.
 - AI Service (internal): `/internal/v1/chat`, `/internal/v1/companion`.
@@ -105,7 +105,7 @@ flutter run
 
 ## Konvensi
 
-- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000005_transaction_categories`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
+- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000006_obligation_notes`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
 - Zona waktu mengikuti akun, default `Asia/Jakarta`. Tanggal berformat `YYYY-MM-DD`.
 - Financial Setup: tanggal pemasukan harus setelah hari ini, maksimal 50 kewajiban, jatuh tempo kosong mengikuti tanggal pemasukan.
 - Riwayat chat disimpan di RAM per sesi: 4 pasang pesan, kedaluwarsa 30 menit.
@@ -114,14 +114,9 @@ flutter run
 
 ## Status dan prioritas
 
-Sudah ada: autentikasi, Financial Setup, dashboard (demo dan personal), AI Companion.
+Sudah ada: autentikasi, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, dan fungsi domain Simulasi Hemat (`domain/finance/savings.go`, belum ada endpoint).
 
-Belum ada endpoint atau layar khusus (rancangan di `docs/fitur-ui-ux.md`):
-
-- Inti: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil.
-- Tambahan: Life Reminder.
-
-Tabel `transactions` dan `reminders` sudah ada di skema, tetapi belum ada kode API yang mengisinya. Akibatnya, ringkasan personal belum punya data pemasukan atau pengeluaran dari alur aplikasi. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil, dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
 ## Cara kerja (human in the loop)
 - Untuk tugas yang menyentuh lebih dari satu file, auth, migrasi, atau perhitungan keuangan: tulis rencana singkat (file yang diubah, pendekatan, cara menguji), lalu tunggu persetujuan sebelum mengedit.

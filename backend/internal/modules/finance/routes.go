@@ -24,4 +24,6 @@ func RegisterSetupRoutes(api *gin.RouterGroup, sessions *auth.Service, setup *Se
 	routes.GET("/categories", transactions.getCategories)
 	routes.GET("/transactions", transactions.listTransactions)
 	routes.POST("/transactions", transactions.createTransaction)
+	routes.PATCH("/transactions/:id", transactions.updateTransaction)
+	routes.DELETE("/transactions/:id", transactions.deleteTransaction)
 }

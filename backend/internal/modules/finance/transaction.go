@@ -2,6 +2,7 @@ package finance
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strconv"
 	"strings"
@@ -21,7 +22,12 @@ const (
 	maxQueryLength      = 100
 )
 
-var errSetupRequired = errors.New("periode aktif belum ada")
+var (
+	errSetupRequired       = errors.New("periode aktif belum ada")
+	errTransactionNotFound = errors.New("transaksi tidak ditemukan")
+	errPeriodClosed        = errors.New("transaksi berada di periode sebelumnya")
+	errObligationPayment   = errors.New("transaksi pelunasan kewajiban")
+)
 
 type transactionValidation string
 
@@ -33,6 +39,26 @@ type transactionInput struct {
 	CategoryID string  `json:"category_id"`
 	Date       string  `json:"date"`
 	Note       *string `json:"note"`
+}
+
+// transactionPatch changes only the fields that are sent.
+type transactionPatch struct {
+	Type       *string      `json:"type"`
+	Amount     *int64       `json:"amount"`
+	CategoryID *string      `json:"category_id"`
+	Date       *string      `json:"date"`
+	Note       optionalNote `json:"note"`
+}
+
+// optionalNote tells a missing note (keep it) from null or "" (clear it).
+type optionalNote struct {
+	Set   bool
+	Value *string
+}
+
+func (n *optionalNote) UnmarshalJSON(data []byte) error {
+	n.Set = true
+	return json.Unmarshal(data, &n.Value)
 }
 
 type categoryItem struct {
@@ -223,26 +249,128 @@ func (s *TransactionService) record(ctx context.Context, userID, today string, i
 		if period == nil {
 			return errSetupRequired
 		}
-		if draft.Date < period.StartDate.Time.Format(setupDateLayout) {
-			return transactionValidation("Tanggal transaksi tidak boleh sebelum awal periode.")
-		}
-		category, err := findCategory(tx, userID, draft.CategoryID, draft.Type)
+		category, err := checkDraft(tx, userID, period, draft)
 		if err != nil {
 			return err
-		}
-		if category == nil {
-			return transactionValidation("Kategori tidak ditemukan atau tidak sesuai dengan jenis transaksi.")
 		}
 		item, err := insertTransaction(tx, userID, period.ID.String(), draft, *category)
 		if err != nil {
 			return err
 		}
-		summary, err := periodSummary(tx, userID, today)
+		result.Transaction = item
+		result.Summary, err = periodSummary(tx, userID, today)
+		return err
+	})
+	return result, err
+}
+
+// checkDraft checks a normalized draft against the period and returns its category.
+func checkDraft(db *gorm.DB, userID string, period *entities.FinancialPeriod, draft transactionInput) (*categoryItem, error) {
+	if draft.Date < period.StartDate.Time.Format(setupDateLayout) {
+		return nil, transactionValidation("Tanggal transaksi tidak boleh sebelum awal periode.")
+	}
+	category, err := findCategory(db, userID, draft.CategoryID, draft.Type)
+	if err == nil && category == nil {
+		err = transactionValidation("Kategori tidak ditemukan atau tidak sesuai dengan jenis transaksi.")
+	}
+	return category, err
+}
+
+// lockEditable locks one of the user's transactions in the active period.
+func lockEditable(db *gorm.DB, userID, today, id string) (*transactionRow, *entities.FinancialPeriod, error) {
+	id, ok := validUUID(id)
+	if !ok {
+		return nil, nil, errTransactionNotFound
+	}
+	row, err := lockTransaction(db, userID, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	if row == nil {
+		return nil, nil, errTransactionNotFound
+	}
+	period, err := activePeriod(db, userID, today)
+	if err != nil {
+		return nil, nil, err
+	}
+	if period == nil || period.ID.String() != row.PeriodID {
+		return nil, nil, errPeriodClosed
+	}
+	return row, period, nil
+}
+
+// update applies a patch to a transaction of the active period and returns the
+// new summary. An obligation payment keeps its type, amount, category, and
+// date, so only its note may change.
+func (s *TransactionService) update(ctx context.Context, userID, today, id string, patch transactionPatch) (savedTransaction, error) {
+	var result savedTransaction
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		row, period, err := lockEditable(tx, userID, today, id)
 		if err != nil {
 			return err
 		}
-		result = savedTransaction{Transaction: item, Summary: summary}
-		return nil
+		merged := transactionInput{Type: row.Type, Amount: row.Amount, CategoryID: row.CategoryID, Date: row.Date, Note: row.Note}
+		if patch.Type != nil {
+			merged.Type = *patch.Type
+		}
+		if patch.Amount != nil {
+			merged.Amount = *patch.Amount
+		}
+		if patch.CategoryID != nil {
+			merged.CategoryID = *patch.CategoryID
+		}
+		if patch.Date != nil {
+			if *patch.Date == "" {
+				return transactionValidation("Tanggal transaksi harus berformat YYYY-MM-DD.")
+			}
+			merged.Date = *patch.Date
+		}
+		if patch.Note.Set {
+			merged.Note = patch.Note.Value
+		}
+		draft, err := normalizeTransaction(merged, today)
+		if err != nil {
+			return err
+		}
+		if row.ObligationPayment && (draft.Type != row.Type || draft.Amount != row.Amount ||
+			draft.CategoryID != row.CategoryID || draft.Date != row.Date) {
+			return errObligationPayment
+		}
+		category, err := checkDraft(tx, userID, period, draft)
+		if err != nil {
+			return err
+		}
+		if err := updateTransaction(tx, userID, row.ID, draft, *category); err != nil {
+			return err
+		}
+		updated := transactionRow{
+			ID: row.ID, Type: draft.Type, Amount: draft.Amount, Date: draft.Date, Note: draft.Note,
+			CategoryID: category.ID, CategoryName: category.Name, ObligationPayment: row.ObligationPayment,
+		}
+		result.Transaction = updated.item()
+		result.Summary, err = periodSummary(tx, userID, today)
+		return err
 	})
 	return result, err
+}
+
+// remove deletes a transaction of the active period and returns the new summary.
+// Obligation payments stay, because the obligation points to them.
+func (s *TransactionService) remove(ctx context.Context, userID, today, id string) (*domain.Summary, error) {
+	var summary *domain.Summary
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		row, _, err := lockEditable(tx, userID, today, id)
+		if err != nil {
+			return err
+		}
+		if row.ObligationPayment {
+			return errObligationPayment
+		}
+		if err := deleteTransaction(tx, userID, row.ID); err != nil {
+			return err
+		}
+		summary, err = periodSummary(tx, userID, today)
+		return err
+	})
+	return summary, err
 }

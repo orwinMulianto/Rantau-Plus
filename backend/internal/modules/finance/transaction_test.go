@@ -1,6 +1,7 @@
 package finance
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -56,6 +57,15 @@ func TestParseTransactionFilter(t *testing.T) {
 	for _, bad := range [][4]string{{"OTHER", "", "", ""}, {"", "x", "", ""}, {"", "", strings.Repeat("a", 101), ""}, {"", "", "", "0"}} {
 		if _, err := parseTransactionFilter(bad[0], bad[1], bad[2], bad[3]); err == nil {
 			t.Errorf("filter %v harus ditolak", bad)
+		}
+	}
+}
+
+func TestTransactionPatchNote(t *testing.T) {
+	for body, want := range map[string]bool{`{"amount": 1}`: false, `{"note": null}`: true, `{"note": "Bensin"}`: true} {
+		var patch transactionPatch
+		if err := json.Unmarshal([]byte(body), &patch); err != nil || patch.Note.Set != want {
+			t.Errorf("%s: note set %v, want %v (%v)", body, patch.Note.Set, want, err)
 		}
 	}
 }

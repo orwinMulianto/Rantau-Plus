@@ -1,6 +1,6 @@
 # Rencana API Transaksi (item 5)
 
-Status: **tahap catat dan daftar selesai.** Sudah ada: migrasi `000005_transaction_categories`, field batas harian di ringkasan, `GET /categories`, `GET /transactions`, dan `POST /transactions`. Berikutnya: `PATCH` dan `DELETE` transaksi. Desain Figma sudah dianalisis di [analisis-gap-desain.md](analisis-gap-desain.md).
+Status: **selesai di backend.** Sudah ada: migrasi `000005_transaction_categories`, field batas harian di ringkasan, `GET /categories`, serta `GET`, `POST`, `PATCH`, dan `DELETE` transaksi. Layar Flutter dikerjakan di item 7–8. Desain Figma sudah dianalisis di [analisis-gap-desain.md](analisis-gap-desain.md).
 
 ## Tujuan
 
@@ -25,7 +25,8 @@ Semua endpoint memerlukan bearer token dan hanya membaca atau mengubah data mili
 - Nominal rupiah bulat lebih dari 0. Catatan maksimal 200 karakter.
 - Jenis kategori harus cocok dengan jenis transaksi. Database sudah menolak kategori pribadi milik pengguna lain lewat `category_ownership_scope`.
 - Respons tambah, ubah, dan hapus menyertakan ringkasan terbaru dari Financial Engine agar dashboard langsung diperbarui.
-- Transaksi yang menjadi pelunasan kewajiban (`obligations.paid_transaction_id`) tidak dapat dihapus dan dibalas `409`.
+- Transaksi yang menjadi pelunasan kewajiban (`obligations.paid_transaction_id`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah. Keduanya dibalas `409 OBLIGATION_PAYMENT`.
+- Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). ID milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
 
 ## Keputusan
 
@@ -91,7 +92,7 @@ Kolom cari di desain bertuliskan "Cari transaksi atau nominal…".
 | 2 | Kewajiban periode lama ikut ke setup baru | Selesai (PR #10) |
 | 3 | Penyaring angka akun karangan AI | Selesai (PR #13) |
 | 4 | Batas login per email dan IP | Selesai (PR #14) |
-| 5 | API Transaksi, kategori, batas harian (`spent_today`, `remaining_today`) | Dikerjakan: catat dan daftar selesai, ubah dan hapus berikutnya (dokumen ini) |
+| 5 | API Transaksi, kategori, batas harian (`spent_today`, `remaining_today`) | Selesai di backend (dokumen ini) |
 | 6 | Tagihan: API, pelunasan dalam transaksi database, catatan dan pengulangan | Menunggu item 5 |
 | 7 | Kerangka Flutter, tema desain, aset maskot, penyimpanan token, alur auth lengkap | Belum |
 | 8 | Layar Flutter: Beranda baru, Transaksi, Setup wizard, Detail Safe-to-Spend | Belum |

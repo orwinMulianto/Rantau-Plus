@@ -68,7 +68,7 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 ## API
 
 - `/api/v1/auth/*`: daftar, verifikasi email, login, refresh, sesi, password. Kontrak ada di `docs/autentikasi-backend.md`.
-- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST): perlu bearer token.
+- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE): perlu bearer token.
 - `/api/v1/assistant/chat` (POST): perlu bearer token.
 - `/api/v1/demo/finance/summary` dan `/api/v1/demo/assistant/chat`: aktif jika `RANTAU_DEMO=true`.
 - AI Service (internal): `/internal/v1/chat`, `/internal/v1/companion`.

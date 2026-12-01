@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"rantauplus/backend/database/entities"
 )
@@ -61,11 +62,63 @@ func escapeLike(value string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(value)
 }
 
+// transactionRow is a stored transaction with its category and payment status.
+type transactionRow struct {
+	ID, PeriodID, Type, Date, CategoryID, CategoryName string
+	Amount                                             int64
+	Note                                               *string
+	ObligationPayment                                  bool
+}
+
+func (row transactionRow) item() transactionItem {
+	return transactionItem{
+		ID: row.ID, Type: row.Type, Amount: row.Amount, Date: row.Date, Note: row.Note,
+		Title:             transactionTitle(row.Note, row.CategoryName),
+		Category:          transactionCategory{ID: row.CategoryID, Name: row.CategoryName},
+		ObligationPayment: row.ObligationPayment,
+	}
+}
+
+// userTransactions selects the user's transactions as transactionRow.
+func userTransactions(db *gorm.DB, userID string) *gorm.DB {
+	return db.Table("transactions AS txn").
+		Joins("JOIN categories AS category ON category.id = txn.category_id").
+		Where("txn.user_id = ?::text::uuid", userID).
+		Select(`txn.id::text AS id, txn.period_id::text AS period_id, txn.type,
+			to_char(txn.transaction_date, 'YYYY-MM-DD') AS date,
+			category.id::text AS category_id, category.name AS category_name, txn.amount, txn.note,
+			EXISTS (SELECT 1 FROM obligations AS paid
+				WHERE paid.user_id = txn.user_id AND paid.paid_transaction_id = txn.id) AS obligation_payment`)
+}
+
+// lockTransaction reads one of the user's transactions and locks it until the
+// database transaction ends, or returns nil when the user has no such row.
+// The lock also makes a concurrent obligation payment wait for a delete.
+func lockTransaction(db *gorm.DB, userID, id string) (*transactionRow, error) {
+	var rows []transactionRow
+	err := userTransactions(db, userID).Where("txn.id = ?::text::uuid", id).
+		Clauses(clause.Locking{Strength: "UPDATE", Table: clause.Table{Name: "txn"}}).Scan(&rows).Error
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	return &rows[0], nil
+}
+
+func updateTransaction(db *gorm.DB, userID, id string, draft transactionInput, category categoryItem) error {
+	return db.Model(&entities.Transaction{}).Where("id = ?::text::uuid AND user_id = ?::text::uuid", id, userID).
+		Updates(map[string]any{
+			"type": draft.Type, "amount": draft.Amount, "category_id": gorm.Expr("?::text::uuid", category.ID),
+			"category_is_shared": category.IsDefault, "transaction_date": setupDate(draft.Date), "note": draft.Note,
+		}).Error
+}
+
+func deleteTransaction(db *gorm.DB, userID, id string) error {
+	return db.Where("id = ?::text::uuid AND user_id = ?::text::uuid", id, userID).Delete(&entities.Transaction{}).Error
+}
+
 // listTransactions returns up to limit transactions of the period, newest first.
 func listTransactions(db *gorm.DB, userID, periodID string, filter transactionFilter, limit int) ([]transactionItem, error) {
-	query := db.Table("transactions AS txn").
-		Joins("JOIN categories AS category ON category.id = txn.category_id").
-		Where("txn.user_id = ?::text::uuid AND txn.period_id = ?::text::uuid", userID, periodID)
+	query := userTransactions(db, userID).Where("txn.period_id = ?::text::uuid", periodID)
 	if filter.Type != "" {
 		query = query.Where("txn.type = ?", filter.Type)
 	}
@@ -80,26 +133,12 @@ func listTransactions(db *gorm.DB, userID, periodID string, filter transactionFi
 		}
 		query = query.Where("txn.note ILIKE ? OR category.name ILIKE ? OR txn.amount = ?", pattern, pattern, amount)
 	}
-	var rows []struct {
-		ID, Type, Date, CategoryID, CategoryName string
-		Amount                                   int64
-		Note                                     *string
-		ObligationPayment                        bool
-	}
-	err := query.Select(`txn.id::text AS id, txn.type, to_char(txn.transaction_date, 'YYYY-MM-DD') AS date,
-			category.id::text AS category_id, category.name AS category_name, txn.amount, txn.note,
-			EXISTS (SELECT 1 FROM obligations AS paid
-				WHERE paid.user_id = txn.user_id AND paid.paid_transaction_id = txn.id) AS obligation_payment`).
-		Order("txn.transaction_date DESC, txn.created_at DESC, txn.id DESC").
+	var rows []transactionRow
+	err := query.Order("txn.transaction_date DESC, txn.created_at DESC, txn.id DESC").
 		Offset((filter.Page - 1) * transactionPageSize).Limit(limit).Scan(&rows).Error
 	items := make([]transactionItem, 0, len(rows))
 	for _, row := range rows {
-		items = append(items, transactionItem{
-			ID: row.ID, Type: row.Type, Amount: row.Amount, Date: row.Date, Note: row.Note,
-			Title:             transactionTitle(row.Note, row.CategoryName),
-			Category:          transactionCategory{ID: row.CategoryID, Name: row.CategoryName},
-			ObligationPayment: row.ObligationPayment,
-		})
+		items = append(items, row.item())
 	}
 	return items, err
 }

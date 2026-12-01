@@ -186,7 +186,11 @@ func (s *SetupService) SummaryForAccount(ctx context.Context, accountID, timezon
 }
 
 func (s *SetupService) summary(ctx context.Context, userID, today string) (*domain.Summary, error) {
-	db := s.db.WithContext(ctx)
+	return periodSummary(s.db.WithContext(ctx), userID, today)
+}
+
+// periodSummary calculates the active period's summary, or returns nil without one.
+func periodSummary(db *gorm.DB, userID, today string) (*domain.Summary, error) {
 	period, err := activePeriod(db, userID, today)
 	if err != nil || period == nil {
 		return nil, err
@@ -205,7 +209,7 @@ func calculateSetup(start, next, today string, opening, reserve int64, totals fi
 	result, err := domain.Calculate(domain.Snapshot{
 		StartDate: start, NextIncomeDate: next, AsOfDate: today,
 		OpeningBalance: opening, Reserve: reserve, IncomeReceived: totals.Income,
-		Expenses: totals.Expenses, UnpaidObligations: totals.Unpaid,
+		Expenses: totals.Expenses, ExpensesToday: totals.ExpensesToday, UnpaidObligations: totals.Unpaid,
 	})
 	if err != nil {
 		return domain.Summary{}, setupValidation("Nominal atau periode berada di luar batas perhitungan.")

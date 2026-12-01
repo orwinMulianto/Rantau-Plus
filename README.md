@@ -103,7 +103,7 @@ AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediaka
 
 Pilih **Financial Setup** di dashboard, lalu masuk atau daftar dengan akun Rantau+. Isi saldo awal, tanggal pemasukan berikutnya, dana cadangan, dan kewajiban utama. Pilih **Lihat pratinjau** untuk memeriksa dana tersedia dan batas harian, lalu **Simpan pengaturan** untuk kembali ke dashboard pribadi. Pengaturan disimpan di PostgreSQL. Sesi masuk Flutter digunakan selama aplikasi berjalan.
 
-Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi `000004_financial_setup` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
+Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000005_transaction_categories` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
 
 | Endpoint | Kegunaan |
 | --- | --- |
@@ -111,6 +111,17 @@ Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) da
 | `POST /api/v1/finance/setup/preview` | Menghitung dampak perubahan pengaturan tanpa menulis ke database |
 | `PUT /api/v1/finance/setup` | Menyimpan periode dan daftar kewajiban setup dalam satu transaksi database |
 | `GET /api/v1/finance/summary` | Mengambil ringkasan periode aktif untuk dashboard pribadi |
+| `GET /api/v1/finance/categories` | Daftar kategori bawaan dan milik pengguna: pengeluaran dulu, "Lainnya" di akhir tiap jenis |
+| `GET /api/v1/finance/transactions` | Riwayat periode aktif, terbaru di atas, 50 per halaman. Parameter: `type`, `category_id`, `q`, `page` |
+| `POST /api/v1/finance/transactions` | Mencatat transaksi dan mengembalikan transaksi beserta ringkasan terbaru (`201`) |
+| `PATCH /api/v1/finance/transactions/:id` | Mengubah field yang dikirim saja, lalu mengembalikan transaksi beserta ringkasan terbaru |
+| `DELETE /api/v1/finance/transactions/:id` | Menghapus transaksi dan mengembalikan `summary` terbaru |
+
+Ringkasan memuat batas harian yang dikunci sejak awal hari: `daily_limit`, `spent_today` (tanpa pelunasan kewajiban), dan `remaining_today` (negatif jika batas terlampaui). `safe_to_spend_daily` tetap dihitung ulang setelah setiap transaksi.
+
+Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupiah bulat > 0), `category_id`, `date` (opsional, default hari ini, tidak boleh sebelum awal periode atau di masa depan), dan `note` (opsional, maksimal 200 karakter). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Setiap transaksi punya `title` (catatan, atau nama kategori jika catatan kosong) dan `obligation_payment`. Pencarian `q` mencocokkan catatan dan nama kategori, serta nominal persis jika berupa angka seperti `25.000` atau `Rp25.000`.
+
+`PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
 
 Jatuh tempo yang dikosongkan mengikuti tanggal pemasukan berikutnya. Perhitungan juga menyisihkan kewajiban tercatat lain yang belum dibayar dan jatuh tempo paling lambat pada tanggal itu.
 

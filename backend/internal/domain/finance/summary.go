@@ -23,6 +23,9 @@ type Snapshot struct {
 	OpeningBalance    int64
 	IncomeReceived    int64
 	Expenses          int64
+	// ExpensesToday is the part of Expenses dated AsOfDate, without obligation
+	// payments: those funds were already set aside as unpaid obligations.
+	ExpensesToday     int64
 	UnpaidObligations int64
 	Reserve           int64
 }
@@ -44,6 +47,9 @@ type Summary struct {
 	Reserve              int64    `json:"reserve"`
 	AvailableFunds       int64    `json:"available_funds"`
 	SafeToSpendDaily     int64    `json:"safe_to_spend_daily"`
+	DailyLimit           int64    `json:"daily_limit"`     // Safe-to-Spend locked at the start of today.
+	SpentToday           int64    `json:"spent_today"`     // Today's expenses, without obligation payments.
+	RemainingToday       int64    `json:"remaining_today"` // DailyLimit − SpentToday; negative once exceeded.
 	AverageDailySpending int64    `json:"average_daily_spending"`
 	RunwayDays           *float64 `json:"runway_days"`
 	ProjectedBalance     int64    `json:"projected_balance"`
@@ -53,10 +59,13 @@ type Summary struct {
 
 func Calculate(snapshot Snapshot) (Summary, error) {
 	for _, amount := range []int64{snapshot.OpeningBalance, snapshot.IncomeReceived,
-		snapshot.Expenses, snapshot.UnpaidObligations, snapshot.Reserve} {
+		snapshot.Expenses, snapshot.ExpensesToday, snapshot.UnpaidObligations, snapshot.Reserve} {
 		if amount < 0 {
 			return Summary{}, errors.New("nominal input harus nonnegatif")
 		}
+	}
+	if snapshot.ExpensesToday > snapshot.Expenses {
+		return Summary{}, errors.New("pengeluaran hari ini melebihi total pengeluaran")
 	}
 
 	start, startErr := time.Parse(dateLayout, snapshot.StartDate)
@@ -77,6 +86,12 @@ func Calculate(snapshot Snapshot) (Summary, error) {
 	projectedExpenses := new(big.Int).Mul(big.NewInt(snapshot.Expenses), big.NewInt(remaining))
 	projectedExpenses.Quo(projectedExpenses, big.NewInt(elapsed))
 	projectedBalance := new(big.Int).Sub(available, projectedExpenses)
+	// Funds available at the start of today: today's spending is added back.
+	startOfDay := new(big.Int).Add(available, big.NewInt(snapshot.ExpensesToday))
+	if startOfDay.Sign() < 0 {
+		startOfDay.SetInt64(0)
+	}
+	dailyLimit := startOfDay.Quo(startOfDay, big.NewInt(remaining))
 	if !funds.IsInt64() || !available.IsInt64() || !projectedBalance.IsInt64() {
 		return Summary{}, errors.New("hasil perhitungan melebihi rentang rupiah yang didukung")
 	}
@@ -90,6 +105,8 @@ func Calculate(snapshot Snapshot) (Summary, error) {
 		PeriodFunds: funds.Int64(), Expenses: snapshot.Expenses,
 		UnpaidObligations: snapshot.UnpaidObligations, Reserve: snapshot.Reserve,
 		AvailableFunds: available.Int64(), SafeToSpendDaily: max(available.Int64(), 0) / remaining,
+		DailyLimit: dailyLimit.Int64(), SpentToday: snapshot.ExpensesToday,
+		RemainingToday: dailyLimit.Int64() - snapshot.ExpensesToday,
 		AverageDailySpending: snapshot.Expenses / elapsed, ProjectedBalance: projectedBalance.Int64(),
 		RiskStatus: insufficient,
 	}

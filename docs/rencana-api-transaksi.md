@@ -1,6 +1,6 @@
 # Rencana API Transaksi (item 5)
 
-Status: **rencana, belum dikerjakan.** Menunggu keputusan kategori dan pengecekan desain Figma layar Catat Cepat dan Dashboard.
+Status: **tahap kategori sedang dikerjakan.** Migrasi `000005_transaction_categories` sudah dibuat. Endpoint transaksi belum dibuat dan masih menunggu keputusan 2–4 di bagian "Keputusan". Desain Figma sudah dianalisis di [analisis-gap-desain.md](analisis-gap-desain.md).
 
 ## Tujuan
 
@@ -27,15 +27,36 @@ Semua endpoint memerlukan bearer token dan hanya membaca atau mengubah data mili
 - Respons tambah, ubah, dan hapus menyertakan ringkasan terbaru dari Financial Engine agar dashboard langsung diperbarui.
 - Transaksi yang menjadi pelunasan kewajiban (`obligations.paid_transaction_id`) tidak dapat dihapus dan dibalas `409`.
 
-## Keputusan yang masih terbuka: kategori
+## Keputusan
 
-Kategori bawaan saat ini: **Uang saku** (pemasukan), **Makan**, **Transportasi**, **Tagihan** (pengeluaran).
+### 1. Kategori (diputuskan)
 
-1. Pakai empat kategori ini dulu, tanpa migrasi.
-2. Tambah kategori bawaan lewat migrasi `000005`, misalnya Kiriman orang tua, Beasiswa, Kerja paruh waktu, Kebutuhan kos, Kuliah, Hiburan, dan Lainnya. Nomor migrasi dipesan lewat GitHub Issue. **Usulan awal.**
-3. Pengguna membuat kategori sendiri lewat `POST /finance/categories`.
+Kategori bawaan ditambah lewat migrasi `000005_transaction_categories` agar mengikuti desain Figma. Kategori buatan pengguna (`POST /finance/categories`) belum dikerjakan.
 
-Cocokkan pilihan ini dengan daftar kategori di desain Figma sebelum memutuskan.
+| Jenis | Kategori bawaan |
+| --- | --- |
+| Pengeluaran | Makanan & Minuman, Transportasi, Belanja Kebutuhan, Kos & Tempat Tinggal, Internet & Pulsa, Pendidikan, Hiburan, Tagihan, Lainnya |
+| Pemasukan | Kiriman Orang Tua, Beasiswa, Gaji/Part-time, Lainnya |
+
+- Kategori lama **Makan** dan **Uang saku** diganti nama menjadi **Makanan & Minuman** dan **Kiriman Orang Tua**. ID-nya tetap, jadi transaksi yang sudah ada tidak kehilangan kategori.
+- **Tagihan** tetap dipakai untuk pelunasan kewajiban.
+- Migrasi aman dijalankan ulang: tidak ada kategori yang terduplikasi.
+
+Migrasi yang sama menambah kolom `financial_periods.planning_days` (1–90, boleh kosong) untuk menyimpan durasi perencanaan pilihan pengguna di Setup wizard (7/14/20/30 hari). Kolom ini belum diisi atau dibaca oleh API. `next_income_date` tetap menjadi dasar perhitungan.
+
+Diuji oleh `TestMigrationSeedsDefaultCategories` (butuh `FINANCE_TEST_DATABASE_URL`).
+
+### 2. Batas harian (terbuka)
+
+Desain Detail Safe-to-Spend menulis "Rp25.000 telah digunakan dari Rp65.000" dengan sisa harian Rp40.000. Rumus sekarang menghitung ulang batas setelah setiap transaksi: (1.300.000 − 25.000) / 20 = Rp63.750. Untuk mengikuti desain, ringkasan perlu `daily_limit` (dikunci sejak awal hari), `spent_today`, dan `remaining_today`. Ini mengubah rumus keuangan dan kontrak API.
+
+### 3. Judul transaksi (terbuka)
+
+Riwayat dan Detail menampilkan judul ("Makan Siang") yang terpisah dari kategori dan catatan, tetapi form Catat tidak punya kolom judul. Usulan: judul diambil dari catatan, atau dari nama kategori jika catatan kosong. Dengan begitu tidak perlu kolom baru.
+
+### 4. Pencarian (terbuka)
+
+Kolom cari di desain bertuliskan "Cari transaksi atau nominal…". Usulan: `q` mencocokkan catatan, dan juga nominal jika `q` berupa angka.
 
 ## Pengerjaan
 
@@ -53,7 +74,14 @@ Cocokkan pilihan ini dengan daftar kategori di desain Figma sebelum memutuskan.
 | 2 | Kewajiban periode lama ikut ke setup baru | Selesai (PR #10) |
 | 3 | Penyaring angka akun karangan AI | Selesai (PR #13) |
 | 4 | Batas login per email dan IP | Selesai (PR #14) |
-| 5 | API Transaksi | Rencana (dokumen ini) |
-| 6 | Pelunasan kewajiban dalam transaksi database | Menunggu item 5 |
-| 7 | Periode baru, ubah profil dan zona waktu, hapus akun | Belum |
-| 8 | Perluas korpus panduan AI dan dokumentasi API | Belum |
+| 5 | API Transaksi, kategori, batas harian (`spent_today`, `remaining_today`) | Dikerjakan: tahap kategori (dokumen ini) |
+| 6 | Tagihan: API, pelunasan dalam transaksi database, catatan dan pengulangan | Menunggu item 5 |
+| 7 | Kerangka Flutter, tema desain, aset maskot, penyimpanan token, alur auth lengkap | Belum |
+| 8 | Layar Flutter: Beranda baru, Transaksi, Setup wizard, Detail Safe-to-Spend | Belum |
+| 9 | Detail Runway, grafik, Simulasi Hemat | Belum |
+| 10 | Rekomendasi Makan (endpoint dan layar), Companion layar penuh, rekap AI | Belum |
+| 11 | Pengingat dan notifikasi lokal | Belum |
+| 12 | Profil, edit profil, preferensi, periode baru, hapus akun | Belum |
+| 13 | Perluas korpus panduan AI dan dokumentasi API | Belum |
+
+Urutan 5–13 disusun dari [analisis-gap-desain.md](analisis-gap-desain.md).

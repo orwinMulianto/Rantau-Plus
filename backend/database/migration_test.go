@@ -14,7 +14,7 @@ import (
 )
 
 func TestMigrationHistoryIDs(t *testing.T) {
-	want := []string{"000001_initial_schema.up.sql", "000002_transaction_integrity.up.sql", "000003_authentication.up.sql", "000004_financial_setup"}
+	want := []string{"000001_initial_schema.up.sql", "000002_transaction_integrity.up.sql", "000003_authentication.up.sql", "000004_financial_setup", "000005_transaction_categories"}
 	if len(migrations) < len(want) {
 		t.Fatalf("expected at least %d versions, got %d", len(want), len(migrations))
 	}
@@ -59,7 +59,7 @@ func TestPostgresDDLFromModels(t *testing.T) {
 			t.Errorf("generated DDL is missing %s", fragment)
 		}
 	}
-	for _, deferredColumn := range []string{`"email_verified_at"`, `"ownership_scope"`, `"category_ownership_scope"`, `"paid_transaction_type"`, `"session_id"`, `"setup_period_id"`} {
+	for _, deferredColumn := range []string{`"email_verified_at"`, `"ownership_scope"`, `"category_ownership_scope"`, `"paid_transaction_type"`, `"session_id"`, `"setup_period_id"`, `"planning_days"`} {
 		if strings.Contains(ddl, deferredColumn) {
 			t.Errorf("%s must only be added by its versioned migration step", deferredColumn)
 		}

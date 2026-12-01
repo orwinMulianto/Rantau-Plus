@@ -102,7 +102,7 @@ flutter run
 
 ## Konvensi
 
-- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000004_financial_setup`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
+- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000005_transaction_categories`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
 - Zona waktu mengikuti akun, default `Asia/Jakarta`. Tanggal berformat `YYYY-MM-DD`.
 - Financial Setup: tanggal pemasukan harus setelah hari ini, maksimal 50 kewajiban, jatuh tempo kosong mengikuti tanggal pemasukan.
 - Riwayat chat disimpan di RAM per sesi: 4 pasang pesan, kedaluwarsa 30 menit.

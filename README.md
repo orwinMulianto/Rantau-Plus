@@ -148,11 +148,13 @@ Respons sukses `200` dibungkus `{"data": ...}` dengan field:
 
 Selisih positif berarti surplus hari, negatif berarti dana diperkirakan habis lebih awal. Contoh dengan dana Rp1.300.000, sisa 20 hari, dan runway historis 16,25 hari: anggaran Rp65.000/hari menghasilkan runway simulasi 20 hari, selisih 0, dan `enough_until_next_income: true`. Dana nol/defisit tetap ditampilkan dengan nominal aslinya, tetapi runway simulasi nol dan kecukupan `false`.
 
-Backend hanya membaca identitas dan zona waktu dari sesi, lalu memakai `SummaryForAccount` serta Financial Engine; klien tidak mengirim saldo atau ID akun. Simulasi **tidak mencatat transaksi, mengubah saldo, atau menyimpan anggaran**. Respons memakai `Cache-Control: no-store`.
+Backend hanya membaca identitas dan zona waktu dari sesi, lalu memakai `SummaryForAccount` serta Financial Engine; klien tidak mengirim saldo atau ID akun. Pembaca ringkasan tersebut mengambil periode dan total pada satu snapshot transaksi baca-saja `REPEATABLE READ`: jika Financial Setup berubah di tengah pembacaan, hasil tetap berasal dari kondisi awal yang utuh, bukan campuran lama/baru. Request berikutnya dapat melihat perubahan yang sudah commit. Simulasi **tidak mencatat transaksi, mengubah saldo, atau menyimpan anggaran**. Respons memakai `Cache-Control: no-store`.
 
 Error berbentuk `{"error":{"code":"...","message":"..."}}`: `400 INVALID_SIMULATION` untuk input tidak valid (termasuk Content-Type bukan JSON), `401 INVALID_SESSION` untuk sesi hilang/kedaluwarsa/dicabut, `409 SETUP_REQUIRED` tanpa periode aktif, dan `500 SIMULATION_ERROR` untuk kegagalan internal tanpa detail privat. Endpoint aktif bersama route keuangan personal lain; perlu konfigurasi autentikasi/database seperti panduan di atas. Tidak ada migrasi baru atau kebutuhan LLM untuk simulasi ini.
 
 Untuk tes HTTP personal dengan PostgreSQL sintetis, isi `FINANCE_TEST_DATABASE_URL` dengan database khusus tes lalu jalankan `go test ./internal/modules/finance -run '^TestDailySpendingPersonalAPI$' -count=1 -v`. Tes membuat dan menghapus schema terisolasi, memakai sesi bearer sintetis yang diverifikasi middleware auth asli, serta membandingkan isi tabel sebelum/sesudah simulasi. Jangan menunjuk database produksi. Tes tidak mencakup layar Flutter.
+
+Tes tambahan memakai `go test ./internal/modules/finance -run 'TestSummaryKeepsSnapshotAcrossSetupChange|TestDailySpendingCalendarBoundaries|TestUserTodayFallsBackToJakarta' -count=1 -v` dengan database tes yang sama. Tes snapshot memaksa Financial Setup baru commit lewat koneksi terpisah setelah query periode, sebelum query total, tanpa mengandalkan sleep. Tes kalender memakai jam tetap melalui endpoint dengan middleware auth asli: sebelum/tepat tengah malam zona akun, perbedaan hari pada waktu UTC yang sama, dan `409 SETUP_REQUIRED` ketika tanggal pemasukan dimulai. Clock produksi tetap `time.Now`; hanya fixture tes yang menyuntikkan waktu.
 
 ### Tagihan
 

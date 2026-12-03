@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../storage/secure_session_store.dart';
+
 class ApiFailure implements Exception {
   const ApiFailure(this.message, this.statusCode);
 
@@ -10,22 +12,54 @@ class ApiFailure implements Exception {
 }
 
 class RantauApi {
-  RantauApi({required this.client, required this.baseUrl});
+  RantauApi({
+    required this.client,
+    required this.baseUrl,
+    this.sessionStore,
+  });
 
   final http.Client client;
   final Uri baseUrl;
+  final SessionStore? sessionStore;
+  bool _rememberSession = false;
   ({String access, String refresh})? _session;
   Future<void>? _refreshing;
 
   bool get signedIn => _session != null;
 
-  Future<void> login(String email, String password) async {
+  Future<void> login(
+    String email,
+    String password, {
+    bool rememberMe = false,
+  }) async {
     final response = await request(
       'POST',
       '/api/v1/auth/login',
-      body: {'email': email, 'password': password},
+      body: {'email': email.trim(), 'password': password},
     );
-    _storeTokens(data(response));
+    await _storeTokens(data(response), remember: rememberMe);
+  }
+
+  // Restore before displaying protected pages. Transient failures retain
+  // the saved token and can be retried without signing the user out.
+  Future<bool> restoreSession() async {
+    if (signedIn) return true;
+    final refresh = await sessionStore?.readRefreshToken();
+    if (refresh == null || refresh.isEmpty) return false;
+    _rememberSession = true;
+    try {
+      await _renew(refresh);
+      return signedIn;
+    } on ApiFailure catch (error) {
+      if (error.statusCode == 401) return false;
+      rethrow;
+    }
+  }
+
+  Future<void> clearSession() async {
+    _session = null;
+    _rememberSession = false;
+    await sessionStore?.clear();
   }
 
   Future<http.Response> request(
@@ -51,7 +85,7 @@ class RantauApi {
       if (access != null) {
         response = await _send(method, path, body, token: access);
         if (response.statusCode == 401 && _session?.access == access) {
-          _session = null;
+          await clearSession();
         }
       }
       if (response.statusCode == 401) {
@@ -69,10 +103,10 @@ class RantauApi {
       final response = await _send('POST', '/api/v1/auth/refresh', {
         'refresh_token': refresh,
       });
-      _storeTokens(data(response));
+      await _storeTokens(data(response), remember: _rememberSession);
     } on ApiFailure catch (error) {
       if (error.statusCode == 401) {
-        _session = null;
+        await clearSession();
         throw const ApiFailure(
           'Sesi berakhir. Masuk kembali untuk melanjutkan.',
           401,
@@ -82,11 +116,26 @@ class RantauApi {
     }
   }
 
-  void _storeTokens(Map<String, dynamic> payload) {
-    _session = (
-      access: payload['access_token'] as String,
-      refresh: payload['refresh_token'] as String,
-    );
+  Future<void> _storeTokens(
+    Map<String, dynamic> payload, {
+    required bool remember,
+  }) async {
+    final access = payload['access_token'];
+    final refresh = payload['refresh_token'];
+    if (access is! String || access.isEmpty ||
+        refresh is! String || refresh.isEmpty) {
+      throw const ApiFailure('Respons sesi tidak valid. Coba lagi.', 502);
+    }
+    final store = sessionStore;
+    if (remember) {
+      if (store == null) throw const SessionStorageFailure();
+      await store.writeRefreshToken(refresh);
+    } else {
+      // Clear any older saved account before accepting a temporary login.
+      await store?.clear();
+    }
+    _rememberSession = remember;
+    _session = (access: access, refresh: refresh);
   }
 
   Future<http.Response> _send(

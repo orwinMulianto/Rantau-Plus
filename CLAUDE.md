@@ -62,8 +62,9 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 | `backend/database/` | Entity GORM, koneksi, migrasi |
 | `ai-service/src/skills/` | Companion (tool calling) dan skill finance |
 | `ai-service/src/rag/`, `src/providers/`, `knowledge/` | Retrieval, adapter model, korpus |
-| `mobile/lib/core/` | Konfigurasi, jaringan, format, tema |
-| `mobile/lib/features/` | `dashboard`, `financial_setup`, `ai_companion` (lapisan `data/` dan `presentation/`) |
+| `mobile/lib/app/` | Gerbang sesi (`rantau_app.dart`) dan kerangka navigasi bawah (`app_shell.dart`) |
+| `mobile/lib/core/` | Konfigurasi, jaringan, penyimpanan token, format, tema, widget bersama |
+| `mobile/lib/features/` | `auth`, `dashboard`, `financial_setup`, `ai_companion`, `profile` (lapisan `data/` dan `presentation/`) |
 
 ## API
 
@@ -115,11 +116,9 @@ flutter run
 
 ## Status dan prioritas
 
-Sudah ada: autentikasi, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, serta Simulasi Hemat: fungsi domain (`domain/finance/savings.go`) dan endpoint personal (`POST /api/v1/finance/simulations/daily-spending`). Layar Flutter Simulasi Hemat belum disambungkan.
+  Sudah ada: autentikasi (Flutter: masuk, daftar dan verifikasi, lupa sandi, Ingat saya lewat `flutter_secure_storage`, keluar), kerangka navigasi bawah dengan tema Figma, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, serta Simulasi Hemat: fungsi domain (`domain/finance/savings.go`) dan endpoint personal (`POST /api/v1/finance/simulations/daily-spending`). Layar Flutter Simulasi Hemat belum disambungkan.
 
-Endpoint Simulasi Hemat sudah diuji dengan HTTP loopback, PostgreSQL terisolasi, dan sesi bearer sintetis melalui middleware autentikasi asli: isolasi akun, sesi kedaluwarsa/dicabut, validasi, dan data tidak berubah. `SummaryForAccount` membaca periode dan total dalam transaksi baca-saja `REPEATABLE READ`, sehingga perubahan Financial Setup di antara kedua query tidak mencampur kondisi lama/baru. Tes PostgreSQL memakai barrier setelah query periode untuk membuktikan writer dapat commit, pembacaan yang sedang berjalan tetap konsisten, dan request berikutnya melihat kondisi baru. Tes jam tetap mencakup sebelum/tepat tengah malam Jakarta, Makassar, Jayapura, tanggal pemasukan, serta fallback zona waktu. Ini bukan bukti pengujian UI atau beban produksi.
-
-Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil, dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil lengkap (baru ada nama, email, dan Keluar), dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
 ## Cara kerja (human in the loop)
 - Untuk tugas yang menyentuh lebih dari satu file, auth, migrasi, atau perhitungan keuangan: tulis rencana singkat (file yang diubah, pendekatan, cara menguji), lalu tunggu persetujuan sebelum mengedit.

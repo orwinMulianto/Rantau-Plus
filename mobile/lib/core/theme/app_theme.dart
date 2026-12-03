@@ -1,99 +1,150 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-
-const _fontFamily = 'PlusJakartaSans';
+abstract final class AppColors {
+  static const primary = Color(0xFF126A7E);
+  static const background = Color(0xFFFFFDF9);
+  static const surface = Color(0xFFFFFFFF);
+  static const textPrimary = Color(0xFF1E1E1E);
+  static const textSecondary = Color(0xFF3E4E52);
+  static const lightBlue = Color(0xFFC0EFFF);
+  static const inputBorder = Color(0xFFB8B8D2);
+  static const orange = Color(0xFFF0AA70);
+  static const accent = Color(0xFF4DCAE6);
+  static const navigationInactive = Color(0xFF5C6E73);
+}
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: AppColors.ombakTua).copyWith(
-    primary: AppColors.ombakTua,
-    onPrimary: Colors.white,
-    primaryContainer: AppColors.embunPagi,
-    onPrimaryContainer: AppColors.ombakTua,
-    secondary: AppColors.langitRantau,
-    onSecondary: AppColors.arangMalam,
-    tertiary: AppColors.paruhMadu,
-    onTertiary: AppColors.arangMalam,
-    surface: AppColors.pasirHangat,
-    onSurface: AppColors.arangMalam,
-    onSurfaceVariant: AppColors.kabutBaja,
-    outlineVariant: AppColors.embunPagi,
+  final scheme = ColorScheme.fromSeed(
+    seedColor: AppColors.primary,
+    brightness: Brightness.light,
+  ).copyWith(
+    primary: AppColors.primary,
+    onPrimary: AppColors.surface,
+    primaryContainer: AppColors.lightBlue,
+    onPrimaryContainer: AppColors.primary,
+    tertiary: AppColors.orange,
+    onTertiary: AppColors.textPrimary,
+    surface: AppColors.surface,
+    onSurface: AppColors.textPrimary,
+    onSurfaceVariant: AppColors.textSecondary,
+    outline: AppColors.inputBorder,
   );
-  final base = ThemeData(colorScheme: scheme, fontFamily: _fontFamily);
-  final text = base.textTheme;
-  final radius = BorderRadius.circular(12);
-  OutlineInputBorder border(Color color, [double width = 1]) =>
-      OutlineInputBorder(
-        borderRadius: radius,
-        borderSide: BorderSide(color: color, width: width),
-      );
 
-  return base.copyWith(
-    scaffoldBackgroundColor: AppColors.pasirHangat,
-    textTheme: text.copyWith(
-      // Financial Display, Page Heading, dan Card Title di Figma.
-      displaySmall: text.displaySmall?.copyWith(
+  final inputBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.inputBorder),
+  );
+
+  return ThemeData(
+    useMaterial3: true,
+    fontFamily: 'Inter',
+    textTheme: const TextTheme(
+      headlineLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
         fontSize: 32,
         fontWeight: FontWeight.w700,
+        height: 1.25,
+        letterSpacing: 0,
       ),
-      headlineSmall: text.headlineSmall?.copyWith(
+      headlineMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
         fontSize: 24,
         fontWeight: FontWeight.w700,
+        height: 1.25,
+        letterSpacing: 0,
       ),
-      titleMedium: text.titleMedium?.copyWith(
+      titleLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+        letterSpacing: 0,
+      ),
+      titleMedium: TextStyle(
+        fontFamily: 'PlusJakartaSans',
         fontSize: 16,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+        height: 1.5,
+        letterSpacing: 0,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
+        letterSpacing: 0,
+      ),
+      bodySmall: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        height: 20 / 12,
+        letterSpacing: 0,
       ),
     ),
+    colorScheme: scheme,
+    scaffoldBackgroundColor: AppColors.background,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.pasirHangat,
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.textPrimary,
       surfaceTintColor: Colors.transparent,
-      foregroundColor: AppColors.arangMalam,
       elevation: 0,
       scrolledUnderElevation: 0,
     ),
     cardTheme: CardThemeData(
-      color: Colors.white,
+      color: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.embunPagi),
+        borderRadius: BorderRadius.circular(24),
       ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: border(AppColors.kabutBaja.withValues(alpha: .25)),
-      enabledBorder: border(AppColors.kabutBaja.withValues(alpha: .25)),
-      focusedBorder: border(AppColors.ombakTua, 1.5),
-      errorBorder: border(scheme.error),
-      focusedErrorBorder: border(scheme.error, 1.5),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(64, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: 14,
+        ),
+        shape: const StadiumBorder(),
         textStyle: const TextStyle(
-          fontFamily: _fontFamily,
-          fontSize: 16,
+          fontFamily: 'PlusJakartaSans',
+          fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(64, 48),
-        foregroundColor: AppColors.ombakTua,
-        side: const BorderSide(color: AppColors.ombakTua),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(
-          fontFamily: _fontFamily,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-        ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: AppColors.primary,
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 16,
+      ),
+      border: inputBorder,
+      enabledBorder: inputBorder,
+      focusedBorder: inputBorder.copyWith(
+        borderSide: const BorderSide(
+          color: AppColors.primary,
+          width: 2,
+        ),
+      ),
+      errorBorder: inputBorder.copyWith(
+        borderSide: BorderSide(color: scheme.error),
+      ),
+      focusedErrorBorder: inputBorder.copyWith(
+        borderSide: BorderSide(
+          color: scheme.error,
+          width: 2,
+        ),
+      ),
+      errorMaxLines: 3,
+    ),
   );
 }

@@ -13,12 +13,14 @@ class DashboardPage extends StatefulWidget {
     required this.openSetup,
     required this.isDemo,
     required this.openCompanion,
+    this.refreshRevision = 0,
   });
 
   final Future<FinanceSummary?> Function() loadSummary;
   final Future<void> Function(BuildContext) openSetup;
   final Future<bool?> Function(BuildContext) openCompanion;
   final bool Function() isDemo;
+  final int refreshRevision;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -33,9 +35,20 @@ class _DashboardPageState extends State<DashboardPage> {
     _summary = widget.loadSummary();
   }
 
-  Future<void> _reload() async {
-    setState(() {
+  @override
+  void didUpdateWidget(covariant DashboardPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.refreshRevision != widget.refreshRevision) {
       _summary = widget.loadSummary();
+    }
+  }
+
+  Future<void> _reload() async {
+    final nextSummary = widget.loadSummary();
+
+    setState(() {
+      _summary = nextSummary;
     });
     try {
       await _summary;

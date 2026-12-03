@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../auth/token_store.dart';
+import '../storage/secure_session_store.dart';
 
 class ApiFailure implements Exception {
   const ApiFailure(this.message, this.statusCode);
@@ -13,69 +13,56 @@ class ApiFailure implements Exception {
   final int statusCode;
 }
 
-const _sessionEnded = ApiFailure(
-  'Sesi berakhir. Masuk kembali untuk melanjutkan.',
-  401,
-);
-
-/// Klien API Go. Memberi tahu pendengar saat status masuk berubah.
-class RantauApi extends ChangeNotifier {
-  RantauApi({required this.client, required this.baseUrl, TokenStore? tokens})
-    : tokens = tokens ?? MemoryTokenStore();
+class RantauApi {
+  RantauApi({
+    required this.client,
+    required this.baseUrl,
+    this.sessionStore,
+  });
 
   final http.Client client;
   final Uri baseUrl;
-  final TokenStore tokens;
+  final SessionStore? sessionStore;
+  bool _rememberSession = false;
   ({String access, String refresh})? _session;
   Future<void>? _refreshing;
   bool _remember = false;
 
   bool get signedIn => _session != null;
 
-  /// Dengan [remember], refresh token disimpan agar sesi pulih saat aplikasi
-  /// dibuka lagi. Tanpanya, token lama di perangkat dihapus.
   Future<void> login(
     String email,
     String password, {
-    bool remember = false,
+    bool rememberMe = false,
   }) async {
     final response = await request(
       'POST',
       '/api/v1/auth/login',
-      body: {'email': email, 'password': password},
+      body: {'email': email.trim(), 'password': password},
     );
-    final payload = data(response);
-    _remember = remember;
-    if (!remember) await tokens.clear();
-    await _storeTokens(payload);
+    await _storeTokens(data(response), remember: rememberMe);
   }
 
-  /// Memulihkan sesi dari refresh token tersimpan. Bernilai false jika tidak
-  /// ada sesi tersimpan atau server menolaknya. Gangguan jaringan diteruskan
-  /// sebagai error agar pengguna bisa mencoba lagi tanpa kehilangan sesi.
-  Future<bool> restore() async {
+  // Restore before displaying protected pages. Transient failures retain
+  // the saved token and can be retried without signing the user out.
+  Future<bool> restoreSession() async {
     if (signedIn) return true;
-    final refresh = await tokens.readRefreshToken();
+    final refresh = await sessionStore?.readRefreshToken();
     if (refresh == null || refresh.isEmpty) return false;
-    _remember = true;
+    _rememberSession = true;
     try {
       await _renew(refresh);
+      return signedIn;
     } on ApiFailure catch (error) {
       if (error.statusCode == 401) return false;
       rethrow;
     }
-    return signedIn;
   }
 
-  /// Mencabut sesi di server bila bisa, lalu selalu menghapus sesi lokal.
-  Future<void> logout() async {
-    if (!signedIn) return;
-    try {
-      check(await request('POST', '/api/v1/auth/logout', private: true));
-    } catch (_) {
-      // Sesi lokal tetap dihapus walau server tidak terjangkau.
-    }
-    if (signedIn) _expire();
+  Future<void> clearSession() async {
+    _session = null;
+    _rememberSession = false;
+    await sessionStore?.clear();
   }
 
   Future<http.Response> request(
@@ -101,7 +88,7 @@ class RantauApi extends ChangeNotifier {
       if (access != null) {
         response = await _send(method, path, body, token: access);
         if (response.statusCode == 401 && _session?.access == access) {
-          _expire();
+          await clearSession();
         }
       }
       if (response.statusCode == 401) throw _sessionEnded;
@@ -114,30 +101,39 @@ class RantauApi extends ChangeNotifier {
       final response = await _send('POST', '/api/v1/auth/refresh', {
         'refresh_token': refresh,
       });
-      await _storeTokens(data(response));
+      await _storeTokens(data(response), remember: _rememberSession);
     } on ApiFailure catch (error) {
       if (error.statusCode == 401) {
-        _expire();
-        throw _sessionEnded;
+        await clearSession();
+        throw const ApiFailure(
+          'Sesi berakhir. Masuk kembali untuk melanjutkan.',
+          401,
+        );
       }
       rethrow;
     }
   }
 
-  Future<void> _storeTokens(Map<String, dynamic> payload) async {
-    final wasSignedIn = signedIn;
-    final refresh = payload['refresh_token'] as String;
-    _session = (access: payload['access_token'] as String, refresh: refresh);
-    // Refresh token berganti setiap dipakai, jadi salinan tersimpan diperbarui.
-    if (_remember) await tokens.writeRefreshToken(refresh);
-    if (!wasSignedIn) notifyListeners();
-  }
-
-  void _expire() {
-    _session = null;
-    _remember = false;
-    unawaited(tokens.clear());
-    notifyListeners();
+  Future<void> _storeTokens(
+    Map<String, dynamic> payload, {
+    required bool remember,
+  }) async {
+    final access = payload['access_token'];
+    final refresh = payload['refresh_token'];
+    if (access is! String || access.isEmpty ||
+        refresh is! String || refresh.isEmpty) {
+      throw const ApiFailure('Respons sesi tidak valid. Coba lagi.', 502);
+    }
+    final store = sessionStore;
+    if (remember) {
+      if (store == null) throw const SessionStorageFailure();
+      await store.writeRefreshToken(refresh);
+    } else {
+      // Clear any older saved account before accepting a temporary login.
+      await store?.clear();
+    }
+    _rememberSession = remember;
+    _session = (access: access, refresh: refresh);
   }
 
   Future<http.Response> _send(

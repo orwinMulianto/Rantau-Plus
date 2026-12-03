@@ -62,13 +62,15 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 | `backend/database/` | Entity GORM, koneksi, migrasi |
 | `ai-service/src/skills/` | Companion (tool calling) dan skill finance |
 | `ai-service/src/rag/`, `src/providers/`, `knowledge/` | Retrieval, adapter model, korpus |
-| `mobile/lib/core/` | Konfigurasi, jaringan, format, tema |
-| `mobile/lib/features/` | `dashboard`, `financial_setup`, `ai_companion` (lapisan `data/` dan `presentation/`) |
+| `mobile/lib/app/` | Gerbang sesi (`rantau_app.dart`) dan kerangka navigasi bawah (`app_shell.dart`) |
+| `mobile/lib/core/` | Konfigurasi, jaringan, penyimpanan token, format, tema, widget bersama |
+| `mobile/lib/features/` | `auth`, `dashboard`, `financial_setup`, `ai_companion`, `profile` (lapisan `data/` dan `presentation/`) |
 
 ## API
 
 - `/api/v1/auth/*`: daftar, verifikasi email, login, refresh, sesi, password. Kontrak ada di `docs/autentikasi-backend.md`.
 - `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE), `/api/v1/finance/obligations` (GET, POST), `/obligations/:id` (PATCH, DELETE), `/obligations/:id/pay` (POST): perlu bearer token.
+- `/api/v1/finance/simulations/daily-spending` (POST): perlu bearer token dan periode aktif; body `{"daily_spending":65000}` (rupiah bulat positif). Menggunakan ringkasan akun/zona waktu sesi dan fungsi domain Simulasi Hemat, tanpa mencatat transaksi atau menyimpan anggaran. Kontrak respons dan error ada di README.
 - `/api/v1/assistant/chat` (POST): perlu bearer token.
 - `/api/v1/demo/finance/summary` dan `/api/v1/demo/assistant/chat`: aktif jika `RANTAU_DEMO=true`.
 - AI Service (internal): `/internal/v1/chat`, `/internal/v1/companion`.
@@ -114,9 +116,9 @@ flutter run
 
 ## Status dan prioritas
 
-Sudah ada: autentikasi, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, dan fungsi domain Simulasi Hemat (`domain/finance/savings.go`, belum ada endpoint).
+  Sudah ada: autentikasi (Flutter: masuk, daftar dan verifikasi, lupa sandi, Ingat saya lewat `flutter_secure_storage`, keluar), kerangka navigasi bawah dengan tema Figma, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, serta Simulasi Hemat: fungsi domain (`domain/finance/savings.go`) dan endpoint personal (`POST /api/v1/finance/simulations/daily-spending`). Layar Flutter Simulasi Hemat belum disambungkan.
 
-Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil, dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil lengkap (baru ada nama, email, dan Keluar), dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
 ## Cara kerja (human in the loop)
 - Untuk tugas yang menyentuh lebih dari satu file, auth, migrasi, atau perhitungan keuangan: tulis rencana singkat (file yang diubah, pendekatan, cara menguji), lalu tunggu persetujuan sebelum mengedit.

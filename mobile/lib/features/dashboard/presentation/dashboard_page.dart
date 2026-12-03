@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/format/finance_format.dart';
 import '../../../core/network/rantau_api.dart';
+import '../../../core/theme/risk_status_style.dart';
+import '../../../core/widgets/brand.dart';
 import '../data/finance_summary.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -64,7 +66,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rantau+'),
+        title: const RantauLogo(height: 28),
         actions: [
           IconButton(
             tooltip: 'Muat ulang ringkasan',
@@ -175,12 +177,6 @@ class _SummaryContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final risk = switch (summary.riskStatus) {
-      'AMAN' => 'Aman',
-      'WASPADA' => 'Waspada',
-      'BERISIKO' => 'Berisiko',
-      _ => 'Belum cukup data',
-    };
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
@@ -221,7 +217,14 @@ class _SummaryContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text('Status keuangan · $risk'),
+                Row(
+                  children: [
+                    const Text('Status keuangan'),
+                    const SizedBox(width: 8),
+                    RiskStatusChip(status: summary.riskStatus),
+                  ],
+                ),
+                const SizedBox(height: 4),
                 Text(
                   'Pemasukan berikutnya ${displayDate(summary.nextIncomeDate)}'
                   ' (${summary.remainingDays} hari lagi)',

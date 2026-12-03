@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+/// Label dan warna untuk `risk_status` dari Financial Engine.
+class RiskStatusStyle {
+  const RiskStatusStyle._(this.label, this.background, this.foreground);
+
+  factory RiskStatusStyle.of(String status) => switch (status) {
+    'AMAN' => const RiskStatusStyle._(
+      'Aman',
+      AppColors.jejakMint,
+      AppColors.batuLaut,
+    ),
+    'WASPADA' => const RiskStatusStyle._(
+      'Waspada',
+      AppColors.suryaPlus,
+      AppColors.batuLaut,
+    ),
+    'BERISIKO' => const RiskStatusStyle._(
+      'Berisiko',
+      AppColors.karang,
+      Colors.white,
+    ),
+    _ => const RiskStatusStyle._(
+      'Belum cukup data',
+      AppColors.embunPagi,
+      AppColors.ombakTua,
+    ),
+  };
+
+  final String label;
+  final Color background;
+  final Color foreground;
+}
+
+class RiskStatusChip extends StatelessWidget {
+  const RiskStatusChip({super.key, required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = RiskStatusStyle.of(status);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: style.background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Text(
+          style.label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: style.foreground,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}

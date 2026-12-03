@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../storage/secure_session_store.dart';
@@ -24,6 +26,7 @@ class RantauApi {
   bool _rememberSession = false;
   ({String access, String refresh})? _session;
   Future<void>? _refreshing;
+  bool _remember = false;
 
   bool get signedIn => _session != null;
 
@@ -88,12 +91,7 @@ class RantauApi {
           await clearSession();
         }
       }
-      if (response.statusCode == 401) {
-        throw const ApiFailure(
-          'Sesi berakhir. Masuk kembali untuk melanjutkan.',
-          401,
-        );
-      }
+      if (response.statusCode == 401) throw _sessionEnded;
     }
     return response;
   }
@@ -178,3 +176,8 @@ class RantauApi {
     return payload['data'] as Map<String, dynamic>;
   }
 }
+
+/// Pesan yang aman ditampilkan untuk error dari [RantauApi].
+String describeError(Object error) => error is ApiFailure
+    ? error.message
+    : 'Gagal terhubung. Periksa koneksi lalu coba lagi.';

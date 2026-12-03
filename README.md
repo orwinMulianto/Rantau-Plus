@@ -93,7 +93,7 @@ Untuk pencarian tempat makan, aktifkan Places API (New) di proyek Google dan isi
 
 ## AI Companion di Flutter
 
-Ketuk ikon maskot di dashboard untuk membuka chat. Masuk dengan akun Rantau+ dan simpan Financial Setup untuk mencoba pertanyaan personal seperti “Berapa Safe-to-Spend saya?” dan “Kalau beli barang Rp300 ribu, uangku masih cukup?”
+Ketuk tombol Companion di Beranda untuk membuka chat. Masuk dengan akun Rantau+ dan simpan Financial Setup untuk mencoba pertanyaan personal seperti “Berapa Safe-to-Spend saya?” dan “Kalau beli barang Rp300 ribu, uangku masih cukup?”
 
 Flutter mengirim pesan ke `POST /api/v1/assistant/chat` memakai bearer token. Go mengambil ringkasan periode aktif milik akun tersebut dan menghitung simulasi satu kali belanja. Hasilnya memuat dana tersedia, batas harian, proyeksi saldo, dan saran tindakan. Simulasi tidak mencatat pengeluaran.
 
@@ -101,7 +101,15 @@ AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediaka
 
 ## Dashboard Flutter
 
-Pilih **Financial Setup** di dashboard, lalu masuk atau daftar dengan akun Rantau+. Isi saldo awal, tanggal pemasukan berikutnya, dana cadangan, dan kewajiban utama. Pilih **Lihat pratinjau** untuk memeriksa dana tersedia dan batas harian, lalu **Simpan pengaturan** untuk kembali ke dashboard pribadi. Pengaturan disimpan di PostgreSQL. Sesi masuk Flutter digunakan selama aplikasi berjalan.
+Aplikasi dibuka dengan layar Masuk. Dari sana pengguna bisa masuk, daftar, memulihkan kata sandi, atau memilih **Lihat demo** untuk membuka Beranda dengan data demo hanya-baca. Pendaftaran memakai satu form (nama, email, kata sandi, konfirmasi). Setelah itu pengguna menempel token verifikasi dari email, lalu langsung masuk. Lupa kata sandi juga memakai token dari email. Token masih ditempel manual karena deep link belum dibuat.
+
+Jika **Ingat saya** dicentang, refresh token disimpan di Keychain (iOS) atau Keystore (Android) lewat `flutter_secure_storage`, lalu sesi dipulihkan saat aplikasi dibuka lagi. Access token hanya disimpan di memori. Jika tidak dicentang, sesi berakhir saat aplikasi ditutup. **Keluar** di tab Profil mencabut sesi di server dan menghapus token dari perangkat.
+
+Setelah masuk, navigasi bawah berisi Beranda, Transaksi, tombol **Catat**, Rencana, dan Profil. Transaksi, Rencana, dan Catat masih berupa placeholder.
+
+Pilih **Financial Setup** di Beranda. Isi saldo awal, tanggal pemasukan berikutnya, dana cadangan, dan kewajiban utama. Pilih **Lihat pratinjau** untuk memeriksa dana tersedia dan batas harian, lalu **Simpan pengaturan** untuk kembali ke Beranda. Pengaturan disimpan di PostgreSQL.
+
+Tema mengikuti token warna dan tipografi Figma. Font Plus Jakarta Sans (lisensi OFL, `mobile/assets/fonts/OFL.txt`) serta logo dan maskot ada di `mobile/assets/`.
 
 Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000006_obligation_notes` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
 
@@ -122,6 +130,39 @@ Ringkasan memuat batas harian yang dikunci sejak awal hari: `daily_limit`, `spen
 Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupiah bulat > 0), `category_id`, `date` (opsional, default hari ini, tidak boleh sebelum awal periode atau di masa depan), dan `note` (opsional, maksimal 200 karakter). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Setiap transaksi punya `title` (catatan, atau nama kategori jika catatan kosong) dan `obligation_payment`. Pencarian `q` mencocokkan catatan dan nama kategori, serta nominal persis jika berupa angka seperti `25.000` atau `Rp25.000`.
 
 `PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
+
+### Simulasi Hemat personal
+
+`POST /api/v1/finance/simulations/daily-spending` memakai bearer token dan periode aktif akun. Kirim satu objek JSON dengan tepat satu field `daily_spending`: angka rupiah bulat positif dalam rentang `int64`, bukan string. Body maksimal 4.096 byte; field lain, field ganda, dan JSON lanjutan ditolak.
+
+```powershell
+# $headers berisi bearer token hasil login seperti contoh di atas.
+Invoke-RestMethod -Method Post `
+  -Uri 'http://127.0.0.1:8080/api/v1/finance/simulations/daily-spending' `
+  -Headers $headers -ContentType 'application/json' `
+  -Body '{"daily_spending":65000}' |
+  ConvertTo-Json -Depth 6
+```
+
+Respons sukses `200` dibungkus `{"data": ...}` dengan field:
+
+| Field | Isi |
+| --- | --- |
+| `currency`, `available_funds` | Mata uang dan dana tersedia dari ringkasan akun |
+| `daily_spending`, `remaining_days` | Anggaran yang disimulasikan dan sisa hari menuju pemasukan |
+| `current_runway_days`, `current_runway_gap_days` | Runway historis dan selisihnya terhadap sisa hari; keduanya `null` jika belum ada pengeluaran |
+| `simulated_runway_days`, `simulated_runway_gap_days` | `max(dana tersedia, 0) / daily_spending`, serta selisih runway simulasi terhadap sisa hari |
+| `enough_until_next_income` | Apakah dana mencukupi rencana belanja selama sisa hari; diperiksa tanpa pembulatan desimal |
+
+Selisih positif berarti surplus hari, negatif berarti dana diperkirakan habis lebih awal. Contoh dengan dana Rp1.300.000, sisa 20 hari, dan runway historis 16,25 hari: anggaran Rp65.000/hari menghasilkan runway simulasi 20 hari, selisih 0, dan `enough_until_next_income: true`. Dana nol/defisit tetap ditampilkan dengan nominal aslinya, tetapi runway simulasi nol dan kecukupan `false`.
+
+Backend hanya membaca identitas dan zona waktu dari sesi, lalu memakai `SummaryForAccount` serta Financial Engine; klien tidak mengirim saldo atau ID akun. Pembaca ringkasan tersebut mengambil periode dan total pada satu snapshot transaksi baca-saja `REPEATABLE READ`: jika Financial Setup berubah di tengah pembacaan, hasil tetap berasal dari kondisi awal yang utuh, bukan campuran lama/baru. Request berikutnya dapat melihat perubahan yang sudah commit. Simulasi **tidak mencatat transaksi, mengubah saldo, atau menyimpan anggaran**. Respons memakai `Cache-Control: no-store`.
+
+Error berbentuk `{"error":{"code":"...","message":"..."}}`: `400 INVALID_SIMULATION` untuk input tidak valid (termasuk Content-Type bukan JSON), `401 INVALID_SESSION` untuk sesi hilang/kedaluwarsa/dicabut, `409 SETUP_REQUIRED` tanpa periode aktif, dan `500 SIMULATION_ERROR` untuk kegagalan internal tanpa detail privat. Endpoint aktif bersama route keuangan personal lain; perlu konfigurasi autentikasi/database seperti panduan di atas. Tidak ada migrasi baru atau kebutuhan LLM untuk simulasi ini.
+
+Untuk tes HTTP personal dengan PostgreSQL sintetis, isi `FINANCE_TEST_DATABASE_URL` dengan database khusus tes lalu jalankan `go test ./internal/modules/finance -run '^TestDailySpendingPersonalAPI$' -count=1 -v`. Tes membuat dan menghapus schema terisolasi, memakai sesi bearer sintetis yang diverifikasi middleware auth asli, serta membandingkan isi tabel sebelum/sesudah simulasi. Jangan menunjuk database produksi. Tes tidak mencakup layar Flutter.
+
+Tes tambahan memakai `go test ./internal/modules/finance -run 'TestSummaryKeepsSnapshotAcrossSetupChange|TestDailySpendingCalendarBoundaries|TestUserTodayFallsBackToJakarta' -count=1 -v` dengan database tes yang sama. Tes snapshot memaksa Financial Setup baru commit lewat koneksi terpisah setelah query periode, sebelum query total, tanpa mengandalkan sleep. Tes kalender memakai jam tetap melalui endpoint dengan middleware auth asli: sebelum/tepat tengah malam zona akun, perbedaan hari pada waktu UTC yang sama, dan `409 SETUP_REQUIRED` ketika tanggal pemasukan dimulai. Clock produksi tetap `time.Now`; hanya fixture tes yang menyuntikkan waktu.
 
 ### Tagihan
 
@@ -146,7 +187,7 @@ Daftar `obligations` pada `PUT` menjadi daftar lengkap kewajiban setup yang belu
 
 Endpoint `GET /api/v1/demo/finance/summary` berjalan dengan data sintetis. Contoh ini menghasilkan Rp1.300.000 dana tersedia, Rp65.000 per hari Safe-to-Spend, serta 16,25 hari Financial Runway.
 
-Untuk menyiapkan platform Flutter sekali dari root proyek, jalankan `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`. Jalankan `flutter pub get` dari `mobile/` setelahnya. Tambahkan elemen `<application android:usesCleartextTraffic="true" />` ke manifest Android debug untuk mengizinkan demo HTTP lokal, lalu jalankan `flutter run` di emulator Android. Alamat backend dapat diatur melalui `--dart-define=API_BASE_URL=...`.
+Untuk menyiapkan platform Flutter sekali dari root proyek, jalankan `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`. Jalankan `flutter pub get` dari `mobile/` setelahnya. `flutter_secure_storage` membutuhkan Android `minSdk` 24 atau lebih tinggi. Default Flutter terbaru sudah memenuhinya. Jika belum, ubah `minSdk` di `mobile/android/app/build.gradle.kts`. Tambahkan elemen `<application android:usesCleartextTraffic="true" />` ke manifest Android debug untuk mengizinkan demo HTTP lokal, lalu jalankan `flutter run` di emulator Android. Alamat backend dapat diatur melalui `--dart-define=API_BASE_URL=...`.
 
 ## Database PostgreSQL dan API Gin
 

@@ -6,6 +6,8 @@ backend/rantau-plus.exe
 *.log
 
 mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins-dependencies
 .claude/settings.local.json
 CLAUDE.local.md
 .mcp.json

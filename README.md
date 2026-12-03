@@ -131,6 +131,39 @@ Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupi
 
 `PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
 
+### Simulasi Hemat personal
+
+`POST /api/v1/finance/simulations/daily-spending` memakai bearer token dan periode aktif akun. Kirim satu objek JSON dengan tepat satu field `daily_spending`: angka rupiah bulat positif dalam rentang `int64`, bukan string. Body maksimal 4.096 byte; field lain, field ganda, dan JSON lanjutan ditolak.
+
+```powershell
+# $headers berisi bearer token hasil login seperti contoh di atas.
+Invoke-RestMethod -Method Post `
+  -Uri 'http://127.0.0.1:8080/api/v1/finance/simulations/daily-spending' `
+  -Headers $headers -ContentType 'application/json' `
+  -Body '{"daily_spending":65000}' |
+  ConvertTo-Json -Depth 6
+```
+
+Respons sukses `200` dibungkus `{"data": ...}` dengan field:
+
+| Field | Isi |
+| --- | --- |
+| `currency`, `available_funds` | Mata uang dan dana tersedia dari ringkasan akun |
+| `daily_spending`, `remaining_days` | Anggaran yang disimulasikan dan sisa hari menuju pemasukan |
+| `current_runway_days`, `current_runway_gap_days` | Runway historis dan selisihnya terhadap sisa hari; keduanya `null` jika belum ada pengeluaran |
+| `simulated_runway_days`, `simulated_runway_gap_days` | `max(dana tersedia, 0) / daily_spending`, serta selisih runway simulasi terhadap sisa hari |
+| `enough_until_next_income` | Apakah dana mencukupi rencana belanja selama sisa hari; diperiksa tanpa pembulatan desimal |
+
+Selisih positif berarti surplus hari, negatif berarti dana diperkirakan habis lebih awal. Contoh dengan dana Rp1.300.000, sisa 20 hari, dan runway historis 16,25 hari: anggaran Rp65.000/hari menghasilkan runway simulasi 20 hari, selisih 0, dan `enough_until_next_income: true`. Dana nol/defisit tetap ditampilkan dengan nominal aslinya, tetapi runway simulasi nol dan kecukupan `false`.
+
+Backend hanya membaca identitas dan zona waktu dari sesi, lalu memakai `SummaryForAccount` serta Financial Engine; klien tidak mengirim saldo atau ID akun. Pembaca ringkasan tersebut mengambil periode dan total pada satu snapshot transaksi baca-saja `REPEATABLE READ`: jika Financial Setup berubah di tengah pembacaan, hasil tetap berasal dari kondisi awal yang utuh, bukan campuran lama/baru. Request berikutnya dapat melihat perubahan yang sudah commit. Simulasi **tidak mencatat transaksi, mengubah saldo, atau menyimpan anggaran**. Respons memakai `Cache-Control: no-store`.
+
+Error berbentuk `{"error":{"code":"...","message":"..."}}`: `400 INVALID_SIMULATION` untuk input tidak valid (termasuk Content-Type bukan JSON), `401 INVALID_SESSION` untuk sesi hilang/kedaluwarsa/dicabut, `409 SETUP_REQUIRED` tanpa periode aktif, dan `500 SIMULATION_ERROR` untuk kegagalan internal tanpa detail privat. Endpoint aktif bersama route keuangan personal lain; perlu konfigurasi autentikasi/database seperti panduan di atas. Tidak ada migrasi baru atau kebutuhan LLM untuk simulasi ini.
+
+Untuk tes HTTP personal dengan PostgreSQL sintetis, isi `FINANCE_TEST_DATABASE_URL` dengan database khusus tes lalu jalankan `go test ./internal/modules/finance -run '^TestDailySpendingPersonalAPI$' -count=1 -v`. Tes membuat dan menghapus schema terisolasi, memakai sesi bearer sintetis yang diverifikasi middleware auth asli, serta membandingkan isi tabel sebelum/sesudah simulasi. Jangan menunjuk database produksi. Tes tidak mencakup layar Flutter.
+
+Tes tambahan memakai `go test ./internal/modules/finance -run 'TestSummaryKeepsSnapshotAcrossSetupChange|TestDailySpendingCalendarBoundaries|TestUserTodayFallsBackToJakarta' -count=1 -v` dengan database tes yang sama. Tes snapshot memaksa Financial Setup baru commit lewat koneksi terpisah setelah query periode, sebelum query total, tanpa mengandalkan sleep. Tes kalender memakai jam tetap melalui endpoint dengan middleware auth asli: sebelum/tepat tengah malam zona akun, perbedaan hari pada waktu UTC yang sama, dan `409 SETUP_REQUIRED` ketika tanggal pemasukan dimulai. Clock produksi tetap `time.Now`; hanya fixture tes yang menyuntikkan waktu.
+
 ### Tagihan
 
 | Endpoint | Kegunaan |

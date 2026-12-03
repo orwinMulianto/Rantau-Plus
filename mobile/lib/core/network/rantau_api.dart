@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
+import '../auth/token_store.dart';
 
 class ApiFailure implements Exception {
   const ApiFailure(this.message, this.statusCode);
@@ -9,23 +13,69 @@ class ApiFailure implements Exception {
   final int statusCode;
 }
 
-class RantauApi {
-  RantauApi({required this.client, required this.baseUrl});
+const _sessionEnded = ApiFailure(
+  'Sesi berakhir. Masuk kembali untuk melanjutkan.',
+  401,
+);
+
+/// Klien API Go. Memberi tahu pendengar saat status masuk berubah.
+class RantauApi extends ChangeNotifier {
+  RantauApi({required this.client, required this.baseUrl, TokenStore? tokens})
+    : tokens = tokens ?? MemoryTokenStore();
 
   final http.Client client;
   final Uri baseUrl;
+  final TokenStore tokens;
   ({String access, String refresh})? _session;
   Future<void>? _refreshing;
+  bool _remember = false;
 
   bool get signedIn => _session != null;
 
-  Future<void> login(String email, String password) async {
+  /// Dengan [remember], refresh token disimpan agar sesi pulih saat aplikasi
+  /// dibuka lagi. Tanpanya, token lama di perangkat dihapus.
+  Future<void> login(
+    String email,
+    String password, {
+    bool remember = false,
+  }) async {
     final response = await request(
       'POST',
       '/api/v1/auth/login',
       body: {'email': email, 'password': password},
     );
-    _storeTokens(data(response));
+    final payload = data(response);
+    _remember = remember;
+    if (!remember) await tokens.clear();
+    await _storeTokens(payload);
+  }
+
+  /// Memulihkan sesi dari refresh token tersimpan. Bernilai false jika tidak
+  /// ada sesi tersimpan atau server menolaknya. Gangguan jaringan diteruskan
+  /// sebagai error agar pengguna bisa mencoba lagi tanpa kehilangan sesi.
+  Future<bool> restore() async {
+    if (signedIn) return true;
+    final refresh = await tokens.readRefreshToken();
+    if (refresh == null || refresh.isEmpty) return false;
+    _remember = true;
+    try {
+      await _renew(refresh);
+    } on ApiFailure catch (error) {
+      if (error.statusCode == 401) return false;
+      rethrow;
+    }
+    return signedIn;
+  }
+
+  /// Mencabut sesi di server bila bisa, lalu selalu menghapus sesi lokal.
+  Future<void> logout() async {
+    if (!signedIn) return;
+    try {
+      check(await request('POST', '/api/v1/auth/logout', private: true));
+    } catch (_) {
+      // Sesi lokal tetap dihapus walau server tidak terjangkau.
+    }
+    if (signedIn) _expire();
   }
 
   Future<http.Response> request(
@@ -51,15 +101,10 @@ class RantauApi {
       if (access != null) {
         response = await _send(method, path, body, token: access);
         if (response.statusCode == 401 && _session?.access == access) {
-          _session = null;
+          _expire();
         }
       }
-      if (response.statusCode == 401) {
-        throw const ApiFailure(
-          'Sesi berakhir. Masuk kembali untuk melanjutkan.',
-          401,
-        );
-      }
+      if (response.statusCode == 401) throw _sessionEnded;
     }
     return response;
   }
@@ -69,24 +114,30 @@ class RantauApi {
       final response = await _send('POST', '/api/v1/auth/refresh', {
         'refresh_token': refresh,
       });
-      _storeTokens(data(response));
+      await _storeTokens(data(response));
     } on ApiFailure catch (error) {
       if (error.statusCode == 401) {
-        _session = null;
-        throw const ApiFailure(
-          'Sesi berakhir. Masuk kembali untuk melanjutkan.',
-          401,
-        );
+        _expire();
+        throw _sessionEnded;
       }
       rethrow;
     }
   }
 
-  void _storeTokens(Map<String, dynamic> payload) {
-    _session = (
-      access: payload['access_token'] as String,
-      refresh: payload['refresh_token'] as String,
-    );
+  Future<void> _storeTokens(Map<String, dynamic> payload) async {
+    final wasSignedIn = signedIn;
+    final refresh = payload['refresh_token'] as String;
+    _session = (access: payload['access_token'] as String, refresh: refresh);
+    // Refresh token berganti setiap dipakai, jadi salinan tersimpan diperbarui.
+    if (_remember) await tokens.writeRefreshToken(refresh);
+    if (!wasSignedIn) notifyListeners();
+  }
+
+  void _expire() {
+    _session = null;
+    _remember = false;
+    unawaited(tokens.clear());
+    notifyListeners();
   }
 
   Future<http.Response> _send(
@@ -129,3 +180,8 @@ class RantauApi {
     return payload['data'] as Map<String, dynamic>;
   }
 }
+
+/// Pesan yang aman ditampilkan untuk error dari [RantauApi].
+String describeError(Object error) => error is ApiFailure
+    ? error.message
+    : 'Gagal terhubung. Periksa koneksi lalu coba lagi.';

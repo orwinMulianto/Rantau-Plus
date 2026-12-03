@@ -62,8 +62,9 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 | `backend/database/` | Entity GORM, koneksi, migrasi |
 | `ai-service/src/skills/` | Companion (tool calling) dan skill finance |
 | `ai-service/src/rag/`, `src/providers/`, `knowledge/` | Retrieval, adapter model, korpus |
-| `mobile/lib/core/` | Konfigurasi, jaringan, format, tema |
-| `mobile/lib/features/` | `dashboard`, `financial_setup`, `ai_companion` (lapisan `data/` dan `presentation/`) |
+| `mobile/lib/app/` | Gerbang sesi (`rantau_app.dart`) dan kerangka navigasi bawah (`app_shell.dart`) |
+| `mobile/lib/core/` | Konfigurasi, jaringan, penyimpanan token, format, tema, widget bersama |
+| `mobile/lib/features/` | `auth`, `dashboard`, `financial_setup`, `ai_companion`, `profile` (lapisan `data/` dan `presentation/`) |
 
 ## API
 
@@ -114,9 +115,9 @@ flutter run
 
 ## Status dan prioritas
 
-Sudah ada: autentikasi, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, dan fungsi domain Simulasi Hemat (`domain/finance/savings.go`, belum ada endpoint).
+Sudah ada: autentikasi (Flutter: masuk, daftar dan verifikasi, lupa sandi, Ingat saya lewat `flutter_secure_storage`, keluar), kerangka navigasi bawah dengan tema Figma, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, dan fungsi domain Simulasi Hemat (`domain/finance/savings.go`, belum ada endpoint).
 
-Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil, dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil lengkap (baru ada nama, email, dan Keluar), dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
 ## Cara kerja (human in the loop)
 - Untuk tugas yang menyentuh lebih dari satu file, auth, migrasi, atau perhitungan keuangan: tulis rencana singkat (file yang diubah, pendekatan, cara menguji), lalu tunggu persetujuan sebelum mengedit.

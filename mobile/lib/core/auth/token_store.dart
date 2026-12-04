@@ -1,12 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../storage/secure_session_store.dart';
 
 /// Menyimpan refresh token saat pengguna memilih "Ingat saya".
 /// Access token hanya dipegang di memori.
-abstract interface class TokenStore {
-  Future<String?> readRefreshToken();
-  Future<void> writeRefreshToken(String token);
-  Future<void> clear();
-}
+abstract interface class TokenStore implements SessionStore {}
 
 /// Keychain di iOS dan Keystore di Android.
 class SecureTokenStore implements TokenStore {

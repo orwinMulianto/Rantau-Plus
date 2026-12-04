@@ -20,6 +20,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/branding/
+    - assets/images/
 
   fonts:
     - family: PlusJakartaSans

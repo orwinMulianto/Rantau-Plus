@@ -96,7 +96,7 @@ Kolom cari di desain bertuliskan "Cari transaksi atau nominal…".
 | 6 | Tagihan: API, pelunasan dalam transaksi database, catatan dan pengulangan | Selesai di backend (migrasi `000006`, lihat README bagian Tagihan) |
 | 7 | Kerangka Flutter, tema desain, aset maskot, penyimpanan token, alur auth lengkap | Selesai di Flutter (lihat README bagian Dashboard Flutter). Masuk dengan Google dan deep link token ditunda |
 | 8 | Layar Flutter: Beranda baru, Transaksi, Setup wizard, Detail Safe-to-Spend | Belum |
-| 9 | Detail Runway, grafik, Simulasi Hemat | Domain Simulasi Hemat selesai (PR #16). Endpoint menunggu persetujuan kontrak |
+| 9 | Detail Runway, grafik, Simulasi Hemat | Simulasi Hemat selesai (PR #16, #19). Detail Runway (`GET /finance/runway`: selisih runway dan pengeluaran harian) di branch `feat/runway-harian` |
 | 10 | Rekomendasi Makan (endpoint dan layar), Companion layar penuh, rekap AI | Belum |
 | 11 | Pengingat dan notifikasi lokal | Belum |
 | 12 | Profil, edit profil, preferensi, periode baru, hapus akun | Belum |

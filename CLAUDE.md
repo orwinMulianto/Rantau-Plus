@@ -69,7 +69,7 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 ## API
 
 - `/api/v1/auth/*`: daftar, verifikasi email, login, refresh, sesi, password. Kontrak ada di `docs/autentikasi-backend.md`.
-- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE), `/api/v1/finance/obligations` (GET, POST), `/obligations/:id` (PATCH, DELETE), `/obligations/:id/pay` (POST): perlu bearer token.
+- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/runway` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE), `/api/v1/finance/obligations` (GET, POST), `/obligations/:id` (PATCH, DELETE), `/obligations/:id/pay` (POST): perlu bearer token.
 - `/api/v1/finance/simulations/daily-spending` (POST): perlu bearer token dan periode aktif; body `{"daily_spending":65000}` (rupiah bulat positif). Menggunakan ringkasan akun/zona waktu sesi dan fungsi domain Simulasi Hemat, tanpa mencatat transaksi atau menyimpan anggaran. Kontrak respons dan error ada di README.
 - `/api/v1/assistant/chat` (POST): perlu bearer token.
 - `/api/v1/demo/finance/summary` dan `/api/v1/demo/assistant/chat`: aktif jika `RANTAU_DEMO=true`.

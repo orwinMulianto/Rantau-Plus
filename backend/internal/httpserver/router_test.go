@@ -28,6 +28,7 @@ func TestPersonalRoutesRequireSession(t *testing.T) {
 		{http.MethodPost, "/finance/setup/preview"},
 		{http.MethodPut, "/finance/setup"},
 		{http.MethodGet, "/finance/summary"},
+		{http.MethodGet, "/finance/runway"},
 		{http.MethodPost, "/finance/simulations/daily-spending"},
 		{http.MethodPost, "/assistant/chat"},
 	} {

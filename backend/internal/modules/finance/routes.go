@@ -19,6 +19,7 @@ func RegisterSetupRoutes(api *gin.RouterGroup, sessions *auth.Service, setup *Se
 	routes.POST("/setup/preview", setup.previewSetup)
 	routes.PUT("/setup", setup.saveSetup)
 	routes.GET("/summary", setup.getSummary)
+	routes.GET("/runway", setup.getRunway)
 	routes.POST("/simulations/daily-spending", dailySpendingHandler(setup))
 
 	transactions := NewTransactionService(setup.db)

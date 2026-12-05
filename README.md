@@ -119,6 +119,7 @@ Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) da
 | `POST /api/v1/finance/setup/preview` | Menghitung dampak perubahan pengaturan tanpa menulis ke database |
 | `PUT /api/v1/finance/setup` | Menyimpan periode dan daftar kewajiban setup dalam satu transaksi database |
 | `GET /api/v1/finance/summary` | Mengambil ringkasan periode aktif untuk dashboard pribadi |
+| `GET /api/v1/finance/runway` | Data layar Detail Runway: ringkasan, selisih runway, dan pengeluaran per hari |
 | `GET /api/v1/finance/categories` | Daftar kategori bawaan dan milik pengguna: pengeluaran dulu, "Lainnya" di akhir tiap jenis |
 | `GET /api/v1/finance/transactions` | Riwayat periode aktif, terbaru di atas, 50 per halaman. Parameter: `type`, `category_id`, `q`, `page` |
 | `POST /api/v1/finance/transactions` | Mencatat transaksi dan mengembalikan transaksi beserta ringkasan terbaru (`201`) |
@@ -130,6 +131,18 @@ Ringkasan memuat batas harian yang dikunci sejak awal hari: `daily_limit`, `spen
 Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupiah bulat > 0), `category_id`, `date` (opsional, default hari ini, tidak boleh sebelum awal periode atau di masa depan), dan `note` (opsional, maksimal 200 karakter). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Setiap transaksi punya `title` (catatan, atau nama kategori jika catatan kosong) dan `obligation_payment`. Pencarian `q` mencocokkan catatan dan nama kategori, serta nominal persis jika berupa angka seperti `25.000` atau `Rp25.000`.
 
 `PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
+
+### Detail Runway
+
+`GET /api/v1/finance/runway` memakai bearer token dan periode aktif akun. Respons `{"data": ...}` berisi:
+
+| Field | Isi |
+| --- | --- |
+| `summary` | Ringkasan yang sama dengan `GET /finance/summary` |
+| `runway_gap_days` | Runway dikurangi sisa hari, dihitung tanpa pembulatan antara. Negatif berarti dana diperkirakan habis sebelum pemasukan. `null` jika belum ada pengeluaran |
+| `daily_spending` | Satu baris per hari berjalan, dari awal periode sampai hari ini: `date`, `amount` (semua pengeluaran hari itu, termasuk pelunasan tagihan), dan `obligation_amount` (bagian pelunasan tagihan). Hari tanpa pengeluaran bernilai 0 |
+
+Jumlah `amount` selalu sama dengan `summary.expenses`, karena ringkasan dan data harian dibaca dalam satu snapshot. Dengan data demo, `runway_gap_days` bernilai −3,75 (runway 16,25 hari, sisa 20 hari). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Kegagalan internal dibalas `500 RUNWAY_ERROR`. Endpoint ini hanya membaca data. Tes PostgreSQL-nya: `go test ./internal/modules/finance -run '^TestRunwayPersonalAPI$' -count=1 -v` dengan `FINANCE_TEST_DATABASE_URL`.
 
 ### Simulasi Hemat personal
 

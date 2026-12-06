@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/format/finance_format.dart';
@@ -64,19 +65,21 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const RantauLogo(height: 28),
         actions: [
           IconButton(
-            tooltip: 'Muat ulang ringkasan',
+            tooltip: tr("Muat ulang ringkasan"),
             onPressed: _reload,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Buka AI Companion',
+        tooltip: tr("Buka AI Companion"),
         onPressed: () async {
           final wasDemo = widget.isDemo();
           final needsSetup = await widget.openCompanion(context);
@@ -103,7 +106,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   return _StatusMessage(
                     message: snapshot.error is ApiFailure
                         ? (snapshot.error as ApiFailure).message
-                        : 'Ringkasan gagal dimuat. Periksa koneksi ke backend.',
+                        : tr(
+                            "Ringkasan gagal dimuat. Periksa koneksi ke backend.",
+                          ),
                     onRetry: _reload,
                     onSetup: _openSetup,
                   );
@@ -111,8 +116,9 @@ class _DashboardPageState extends State<DashboardPage> {
                 final summary = snapshot.data;
                 if (summary == null) {
                   return _StatusMessage(
-                    message:
-                        'Isi Financial Setup untuk melihat dana tersedia dan batas harian.',
+                    message: tr(
+                      "Isi Financial Setup untuk melihat dana tersedia dan batas harian.",
+                    ),
                     onSetup: _openSetup,
                   );
                 }
@@ -143,6 +149,8 @@ class _StatusMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -155,7 +163,7 @@ class _StatusMessage extends StatelessWidget {
             child: const Text('Financial Setup'),
           ),
           if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
+            TextButton(onPressed: onRetry, child: Text(tr("Coba lagi"))),
         ],
       ),
     );
@@ -175,16 +183,18 @@ class _SummaryContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
       children: [
-        Text('Ringkasan keuangan', style: theme.textTheme.headlineMedium),
+        Text(tr("Ringkasan keuangan"), style: theme.textTheme.headlineMedium),
         const SizedBox(height: 6),
         Text(
-          '${isDemo ? 'Data demo · ' : ''}${displayDate(summary.asOfDate)}',
+          '${isDemo ? tr("Data demo · ") : ''}${displayDate(summary.asOfDate)}',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -207,7 +217,7 @@ class _SummaryContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Dana tersedia', style: theme.textTheme.titleMedium),
+                Text(tr("Dana tersedia"), style: theme.textTheme.titleMedium),
                 const SizedBox(height: 6),
                 Text(
                   formatRupiah(summary.availableFunds),
@@ -219,15 +229,17 @@ class _SummaryContent extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Text('Status keuangan'),
+                    Text(tr("Status keuangan")),
                     const SizedBox(width: 8),
                     RiskStatusChip(status: summary.riskStatus),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Pemasukan berikutnya ${displayDate(summary.nextIncomeDate)}'
-                  ' (${summary.remainingDays} hari lagi)',
+                  tr("Pemasukan berikutnya {p0} ({p1} hari lagi)", [
+                    displayDate(summary.nextIncomeDate),
+                    summary.remainingDays,
+                  ]),
                 ),
               ],
             ),
@@ -247,7 +259,9 @@ class _SummaryContent extends StatelessWidget {
                   width: metricWidth,
                   child: _MetricCard(
                     title: 'Safe-to-Spend',
-                    value: '${formatRupiah(summary.safeToSpendDaily)}/hari',
+                    value: tr("{p0}/hari", [
+                      formatRupiah(summary.safeToSpendDaily),
+                    ]),
                   ),
                 ),
                 SizedBox(
@@ -255,8 +269,8 @@ class _SummaryContent extends StatelessWidget {
                   child: _MetricCard(
                     title: 'Financial Runway',
                     value: runway == null
-                        ? 'Belum cukup data'
-                        : '${runway.toStringAsFixed(2).replaceAll('.', ',')} hari',
+                        ? tr("Belum cukup data")
+                        : tr("{p0} hari", [formatDecimal(runway)]),
                   ),
                 ),
               ],
@@ -264,19 +278,19 @@ class _SummaryContent extends StatelessWidget {
           },
         ),
         const SizedBox(height: 24),
-        Text('Rincian periode', style: theme.textTheme.titleLarge),
+        Text(tr("Rincian periode"), style: theme.textTheme.titleLarge),
         const SizedBox(height: 6),
         _AmountRow(
-          label: 'Kewajiban belum dibayar',
+          label: tr("Kewajiban belum dibayar"),
           value: summary.unpaidObligations,
         ),
-        _AmountRow(label: 'Dana cadangan', value: summary.reserve),
+        _AmountRow(label: tr("Dana cadangan"), value: summary.reserve),
         _AmountRow(
-          label: 'Rata-rata pengeluaran harian',
+          label: tr("Rata-rata pengeluaran harian"),
           value: summary.averageDailySpending,
         ),
         _AmountRow(
-          label: 'Proyeksi saldo akhir',
+          label: tr("Proyeksi saldo akhir"),
           value: summary.projectedBalance,
         ),
       ],
@@ -292,6 +306,8 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     return Card(
       margin: EdgeInsets.zero,
@@ -320,6 +336,8 @@ class _AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(

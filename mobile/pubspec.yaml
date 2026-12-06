@@ -5,22 +5,32 @@ version: 0.1.0+1
 environment:
   sdk: ^3.11.0
 dependencies:
+  shared_preferences: 2.5.3
+  intl: 0.20.2
+  flutter_localizations:
+    sdk: flutter
   flutter:
     sdk: flutter
   flutter_secure_storage: 11.2.0
   flutter_svg: ^2.3.4
   http: ^1.6.0
+  geolocator: ^14.1.2
+  url_launcher: ^6.3.3
 dev_dependencies:
+  flutter_launcher_icons: 0.14.4
   flutter_lints: ^6.0.0
+  flutter_native_splash: 2.4.7
   flutter_test:
     sdk: flutter
 flutter:
+  generate: true
   uses-material-design: true
 
   assets:
     - assets/icons/
     - assets/branding/
     - assets/images/
+    - assets/finance/
 
   fonts:
     - family: PlusJakartaSans

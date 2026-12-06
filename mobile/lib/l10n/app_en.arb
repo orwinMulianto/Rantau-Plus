@@ -1,0 +1,2867 @@
+{
+  "@@locale": "en",
+  "message000": "1 day before",
+  "@message000": {
+    "description": "Indonesian UI source: 1 hari sebelumnya"
+  },
+  "message001": "1 hour before",
+  "@message001": {
+    "description": "Indonesian UI source: 1 jam sebelumnya"
+  },
+  "message002": "15 minutes before",
+  "@message002": {
+    "description": "Indonesian UI source: 15 menit sebelumnya"
+  },
+  "message003": "Last 7 days · recorded expenses",
+  "@message003": {
+    "description": "Indonesian UI source: 7 hari terakhir · pengeluaran tercatat"
+  },
+  "message004": "8–128 characters, including at least 1 uppercase letter (A–Z) and 1 symbol, with no spaces.",
+  "@message004": {
+    "description": "Indonesian UI source: 8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi."
+  },
+  "message005": "The access token is kept in memory. When you choose Remember me, the refresh token is stored using secure device storage.\n\nPersonal chat requires an account session. Do not share passwords or verification codes in chat.\n\nPermission management, the privacy policy, and account deletion are not available at this stage.",
+  "@message005": {
+    "description": "Indonesian UI source: Access token disimpan di memori. Jika memilih Ingat saya, refresh token disimpan melalui penyimpanan aman perangkat. /  / Chat personal memerlukan sesi akun. Jangan membagikan kata sandi atau kode verifikasi di chat. /  / Pengelolaan izin, kebijakan privasi, dan penghapusan akun belum tersedia pada tahap ini."
+  },
+  "message006": "Some bills are due after this period ends. Tap a bill to update its due date.",
+  "@message006": {
+    "description": "Indonesian UI source: Ada kewajiban yang jatuh temponya melewati akhir periode. Ketuk kewajiban tersebut untuk memperbaikinya."
+  },
+  "message007": "How can I help?",
+  "@message007": {
+    "description": "Indonesian UI source: Ada yang bisa kubantu?"
+  },
+  "message008": "End of period",
+  "@message008": {
+    "description": "Indonesian UI source: Akhir periode"
+  },
+  "message009": "Your RANTAU+ account and preferences.",
+  "@message009": {
+    "description": "Indonesian UI source: Akun dan preferensi RANTAU+."
+  },
+  "message010": "Your account is active. Sign in to set up your finances.",
+  "@message010": {
+    "description": "Indonesian UI source: Akunmu aktif. Lanjutkan masuk untuk menyiapkan keuangan."
+  },
+  "message011": "Address unavailable",
+  "@message011": {
+    "description": "Indonesian UI source: Alamat belum tersedia"
+  },
+  "message012": "Allocation Exceeds Balance",
+  "@message012": {
+    "description": "Indonesian UI source: Alokasi Melebihi Saldo"
+  },
+  "message013": "On Track",
+  "@message013": {
+    "description": "Indonesian UI source: Aman"
+  },
+  "message014": "Maximum budget",
+  "@message014": {
+    "description": "Indonesian UI source: Anggaran maksimal"
+  },
+  "message015": "These figures are calculated by the system. Bill payments are not counted twice in daily spending.",
+  "@message015": {
+    "description": "Indonesian UI source: Angka dihitung oleh sistem. Pelunasan tagihan tidak dihitung dua kali dalam belanja harian."
+  },
+  "message016": "What is Financial Runway?",
+  "@message016": {
+    "description": "Indonesian UI source: Apa itu Financial Runway?"
+  },
+  "message017": "Search area",
+  "@message017": {
+    "description": "Indonesian UI source: Area pencarian"
+  },
+  "message018": "Set Up Finances",
+  "@message018": {
+    "description": "Indonesian UI source: Atur Keuangan"
+  },
+  "message019": "Set Up Your Planning Period",
+  "@message019": {
+    "description": "Indonesian UI source: Atur Periode Keuangan"
+  },
+  "message020": "Set up this period before recording a transaction.",
+  "@message020": {
+    "description": "Indonesian UI source: Atur keuangan periode ini terlebih dahulu sebelum mencatat transaksi."
+  },
+  "message021": "Set up period",
+  "@message021": {
+    "description": "Indonesian UI source: Atur periode"
+  },
+  "message022": "Set up your planning period first.",
+  "@message022": {
+    "description": "Indonesian UI source: Atur periode keuangan terlebih dahulu."
+  },
+  "message023": "Set your current balance and planning period to see your financial summary.",
+  "@message023": {
+    "description": "Indonesian UI source: Atur saldo aktual dan periode untuk melihat ringkasan keuangan."
+  },
+  "message024": "Reset planning period",
+  "@message024": {
+    "description": "Indonesian UI source: Atur ulang periode"
+  },
+  "message025": "Language",
+  "@message025": {
+    "description": "Indonesian UI source: Bahasa"
+  },
+  "message026": "Bahasa Indonesia",
+  "@message026": {
+    "description": "Indonesian UI source: Bahasa Indonesia"
+  },
+  "message027": "Cancel",
+  "@message027": {
+    "description": "Indonesian UI source: Batal"
+  },
+  "message028": "Daily Limit",
+  "@message028": {
+    "description": "Indonesian UI source: Batas Harian"
+  },
+  "message029": "Today''s limit: {p0}",
+  "@message029": {
+    "description": "Indonesian UI source: Batas hari ini: {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message030": "Daily limit",
+  "@message030": {
+    "description": "Indonesian UI source: Batas harian"
+  },
+  "message031": "New daily limit",
+  "@message031": {
+    "description": "Indonesian UI source: Batas harian baru"
+  },
+  "message032": "Not yet",
+  "@message032": {
+    "description": "Indonesian UI source: Belum"
+  },
+  "message033": "Unable to Continue",
+  "@message033": {
+    "description": "Indonesian UI source: Belum Dapat Melanjutkan"
+  },
+  "message034": "Unpaid",
+  "@message034": {
+    "description": "Indonesian UI source: Belum Lunas"
+  },
+  "message035": "No spending data yet.",
+  "@message035": {
+    "description": "Indonesian UI source: Belum ada data pengeluaran."
+  },
+  "message036": "No categories are available for this transaction type.",
+  "@message036": {
+    "description": "Indonesian UI source: Belum ada kategori untuk jenis transaksi ini."
+  },
+  "message037": "No unpaid bills.",
+  "@message037": {
+    "description": "Indonesian UI source: Belum ada kewajiban yang belum lunas."
+  },
+  "message038": "No bills yet. Add any unpaid bills, or continue if you have none.",
+  "@message038": {
+    "description": "Indonesian UI source: Belum ada kewajiban. Tambahkan tagihan yang belum dibayar, atau lanjutkan jika memang tidak ada."
+  },
+  "message039": "No bills yet. Add bills you need to set money aside for.",
+  "@message039": {
+    "description": "Indonesian UI source: Belum ada kewajiban. Tambahkan tagihan yang perlu disisihkan."
+  },
+  "message040": "No expenses recorded today.",
+  "@message040": {
+    "description": "Indonesian UI source: Belum ada pengeluaran hari ini."
+  },
+  "message041": "No completed reminders",
+  "@message041": {
+    "description": "Indonesian UI source: Belum ada pengingat selesai"
+  },
+  "message042": "No reminders yet!",
+  "@message042": {
+    "description": "Indonesian UI source: Belum ada pengingat, nih!"
+  },
+  "message043": "No recommendations yet",
+  "@message043": {
+    "description": "Indonesian UI source: Belum ada rekomendasi"
+  },
+  "message044": "No bills yet!",
+  "@message044": {
+    "description": "Indonesian UI source: Belum ada tagihan, nih!"
+  },
+  "message045": "No transactions yet!",
+  "@message045": {
+    "description": "Indonesian UI source: Belum ada transaksi, nih!"
+  },
+  "message046": "Sign-in failed. Please try again.",
+  "@message046": {
+    "description": "Indonesian UI source: Belum berhasil masuk. Silakan coba lagi."
+  },
+  "message047": "Unable to connect",
+  "@message047": {
+    "description": "Indonesian UI source: Belum bisa terhubung"
+  },
+  "message048": "Not enough data",
+  "@message048": {
+    "description": "Indonesian UI source: Belum cukup data"
+  },
+  "message049": "Not enough spending history yet.",
+  "@message049": {
+    "description": "Indonesian UI source: Belum cukup riwayat pengeluaran."
+  },
+  "message050": "Not enough to last until your next income.",
+  "@message050": {
+    "description": "Indonesian UI source: Belum cukup sampai pemasukan berikutnya."
+  },
+  "message051": "Unpaid",
+  "@message051": {
+    "description": "Indonesian UI source: Belum lunas"
+  },
+  "message052": "New here?",
+  "@message052": {
+    "description": "Indonesian UI source: Belum punya akun?"
+  },
+  "message053": "New here? Sign up",
+  "@message053": {
+    "description": "Indonesian UI source: Belum punya akun? Daftar"
+  },
+  "message054": "Unavailable",
+  "@message054": {
+    "description": "Indonesian UI source: Belum tersedia"
+  },
+  "message055": "Home",
+  "@message055": {
+    "description": "Indonesian UI source: Beranda"
+  },
+  "message056": "What is my Safe-to-Spend amount?",
+  "@message056": {
+    "description": "Indonesian UI source: Berapa Safe-to-Spend saya?"
+  },
+  "message057": "What Is Your Starting Balance?",
+  "@message057": {
+    "description": "Indonesian UI source: Berapa Saldo Awalmu?"
+  },
+  "message058": "How much can I spend today?",
+  "@message058": {
+    "description": "Indonesian UI source: Berapa batas belanjaku hari ini?"
+  },
+  "message059": "Transaction recorded!",
+  "@message059": {
+    "description": "Indonesian UI source: Berhasil dicatat!"
+  },
+  "message060": "Changes saved!",
+  "@message060": {
+    "description": "Indonesian UI source: Berhasil diperbarui!"
+  },
+  "message061": "At Risk",
+  "@message061": {
+    "description": "Indonesian UI source: Berisiko"
+  },
+  "message062": "May we use your location?",
+  "@message062": {
+    "description": "Indonesian UI source: Boleh gunakan lokasimu?"
+  },
+  "message063": "Discard changes?",
+  "@message063": {
+    "description": "Indonesian UI source: Buang perubahan?"
+  },
+  "message064": "Create Your Account!",
+  "@message064": {
+    "description": "Indonesian UI source: Buat Akunmu!"
+  },
+  "message065": "Create a new password",
+  "@message065": {
+    "description": "Indonesian UI source: Buat kata sandi baru"
+  },
+  "message066": "Add reminders so you never forget.",
+  "@message066": {
+    "description": "Indonesian UI source: Buat pengingat supaya tidak lupa."
+  },
+  "message067": "Add reminders for your daily life away from home.",
+  "@message067": {
+    "description": "Indonesian UI source: Buat pengingat untuk kehidupan rantau."
+  },
+  "message068": "Open AI Companion",
+  "@message068": {
+    "description": "Indonesian UI source: Buka AI Companion"
+  },
+  "message069": "Open Financial Setup",
+  "@message069": {
+    "description": "Indonesian UI source: Buka Financial Setup"
+  },
+  "message070": "Open Settings",
+  "@message070": {
+    "description": "Indonesian UI source: Buka Pengaturan"
+  },
+  "message071": "Get Directions in Maps",
+  "@message071": {
+    "description": "Indonesian UI source: Buka Rute di Maps"
+  },
+  "message072": "Need someone to talk to?",
+  "@message072": {
+    "description": "Indonesian UI source: Butuh teman diskusi?"
+  },
+  "message073": "Search",
+  "@message073": {
+    "description": "Indonesian UI source: Cari"
+  },
+  "message074": "Find Food",
+  "@message074": {
+    "description": "Indonesian UI source: Cari Resto"
+  },
+  "message075": "Search for food or places",
+  "@message075": {
+    "description": "Indonesian UI source: Cari makanan atau tempat"
+  },
+  "message076": "Search transactions or amounts…",
+  "@message076": {
+    "description": "Indonesian UI source: Cari transaksi atau nominal…"
+  },
+  "message077": "Search, filter, and track your money activity.",
+  "@message077": {
+    "description": "Indonesian UI source: Cari, filter, dan pantau aktivitas uangmu."
+  },
+  "message078": "Cash, bank accounts, and e-wallets combined",
+  "@message078": {
+    "description": "Indonesian UI source: Cash, bank, dan e-wallet digabung"
+  },
+  "message079": "Record",
+  "@message079": {
+    "description": "Indonesian UI source: Catat"
+  },
+  "message080": "Record Transaction",
+  "@message080": {
+    "description": "Indonesian UI source: Catat Transaksi"
+  },
+  "message081": "Record your first expense to improve your reports and estimates.",
+  "@message081": {
+    "description": "Indonesian UI source: Catat pengeluaran pertamamu supaya laporan dan estimasi semakin akurat."
+  },
+  "message082": "Record expenses to estimate how long your money will last.",
+  "@message082": {
+    "description": "Indonesian UI source: Catat pengeluaran untuk memperoleh estimasi ketahanan dana."
+  },
+  "message083": "Enter current balance",
+  "@message083": {
+    "description": "Indonesian UI source: Catat saldo aktual"
+  },
+  "message084": "Track bills so you never miss a payment.",
+  "@message084": {
+    "description": "Indonesian UI source: Catat tagihan agar tidak kelewat."
+  },
+  "message085": "Add your bills so you do not forget them.",
+  "@message085": {
+    "description": "Indonesian UI source: Catat tagihanmu supaya tidak lupa."
+  },
+  "message086": "Note",
+  "@message086": {
+    "description": "Indonesian UI source: Catatan"
+  },
+  "message087": "Note (optional)",
+  "@message087": {
+    "description": "Indonesian UI source: Catatan (opsional)"
+  },
+  "message088": "Your financial records have been updated.",
+  "@message088": {
+    "description": "Indonesian UI source: Catatan keuanganmu telah diperbarui."
+  },
+  "message089": "Use up to 200 characters with no control characters.",
+  "@message089": {
+    "description": "Indonesian UI source: Catatan maksimal 200 karakter tanpa karakter kosong."
+  },
+  "message090": "Notes can contain up to 200 characters.",
+  "@message090": {
+    "description": "Indonesian UI source: Catatan maksimal 200 karakter."
+  },
+  "message091": "Check your schedule and complete payments.",
+  "@message091": {
+    "description": "Indonesian UI source: Cek jadwal dan selesaikan pembayaran."
+  },
+  "message092": "Find places to eat nearby within your budget.",
+  "@message092": {
+    "description": "Indonesian UI source: Cek tempat makan sesuai anggaran di sekitarmu."
+  },
+  "message093": "Try Again",
+  "@message093": {
+    "description": "Indonesian UI source: Coba Lagi"
+  },
+  "message094": "Try Asking",
+  "@message094": {
+    "description": "Indonesian UI source: Coba Tanyakan"
+  },
+  "message095": "Try another area, change your search, or adjust your budget.",
+  "@message095": {
+    "description": "Indonesian UI source: Coba area lain, ubah pencarian, atau sesuaikan anggaran."
+  },
+  "message096": "Try another search or different filters.",
+  "@message096": {
+    "description": "Indonesian UI source: Coba kata pencarian atau filter lainnya."
+  },
+  "message097": "Try again",
+  "@message097": {
+    "description": "Indonesian UI source: Coba lagi"
+  },
+  "message098": "Try another amount",
+  "@message098": {
+    "description": "Indonesian UI source: Coba nominal lain"
+  },
+  "message099": "Try a spending simulation",
+  "@message099": {
+    "description": "Indonesian UI source: Coba simulasi belanja"
+  },
+  "message100": "Example: Pay Rent",
+  "@message100": {
+    "description": "Indonesian UI source: Contoh: Bayar Uang Kos"
+  },
+  "message101": "Example: UNAIR Campus B, Surabaya",
+  "@message101": {
+    "description": "Indonesian UI source: Contoh: Kampus B UNAIR, Surabaya"
+  },
+  "message102": "Example: Paid by bank transfer",
+  "@message102": {
+    "description": "Indonesian UI source: Contoh: Pembayaran via transfer bank"
+  },
+  "message103": "Example: Rent Bill",
+  "@message103": {
+    "description": "Indonesian UI source: Contoh: Tagihan Kos"
+  },
+  "message104": "Example: Rent",
+  "@message104": {
+    "description": "Indonesian UI source: Contoh: Uang kos"
+  },
+  "message105": "Example: lunch at the canteen",
+  "@message105": {
+    "description": "Indonesian UI source: Contoh: makan siang di kantin"
+  },
+  "message106": "Lasts {count0, plural, =1{{p0} day} other{{p0} days}} · target {count1, plural, =1{{p1} day} other{{p1} days}}",
+  "@message106": {
+    "description": "Indonesian UI source: Cukup {p0} hari · target {p1} hari",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      },
+      "count1": {
+        "type": "num",
+        "description": "Absolute numeric value of p1 for English plurals."
+      }
+    }
+  },
+  "message107": "Sign Up",
+  "@message107": {
+    "description": "Indonesian UI source: Daftar"
+  },
+  "message108": "Bills",
+  "@message108": {
+    "description": "Indonesian UI source: Daftar Tagihan"
+  },
+  "message109": "Reserve Funds",
+  "@message109": {
+    "description": "Indonesian UI source: Dana Cadangan"
+  },
+  "message110": "Available Funds",
+  "@message110": {
+    "description": "Indonesian UI source: Dana Tersedia"
+  },
+  "message111": "Reserve funds",
+  "@message111": {
+    "description": "Indonesian UI source: Dana cadangan"
+  },
+  "message112": "Your money is estimated to last {count0, plural, =1{{p0} day} other{{p0} days}}.",
+  "@message112": {
+    "description": "Indonesian UI source: Dana diperkirakan cukup {p0} hari.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message113": "Your money is estimated to last until the end of the period.",
+  "@message113": {
+    "description": "Indonesian UI source: Dana diperkirakan mencukupi hingga akhir periode."
+  },
+  "message114": "Available funds",
+  "@message114": {
+    "description": "Indonesian UI source: Dana tersedia"
+  },
+  "message115": "Available funds are still negative.",
+  "@message115": {
+    "description": "Indonesian UI source: Dana tersedia masih negatif."
+  },
+  "message116": "Funds left after spending",
+  "@message116": {
+    "description": "Indonesian UI source: Dana tersedia setelah belanja"
+  },
+  "message117": "Available funds: {p0}. Reduce bills or reserves, or check your current balance.",
+  "@message117": {
+    "description": "Indonesian UI source: Dana tersedia {p0}. Kurangi kewajiban atau cadangan, atau periksa kembali saldo aktual.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message118": "Money set aside",
+  "@message118": {
+    "description": "Indonesian UI source: Dana yang disisihkan"
+  },
+  "message119": "Your data and session will be checked again when a connection is available.",
+  "@message119": {
+    "description": "Indonesian UI source: Data dan sesi akan diperiksa kembali saat koneksi tersedia."
+  },
+  "message120": "Sample data · ",
+  "@message120": {
+    "description": "Indonesian UI source: Data demo · "
+  },
+  "message121": "Bill Details",
+  "@message121": {
+    "description": "Indonesian UI source: Detail Tagihan"
+  },
+  "message122": "Place Details",
+  "@message122": {
+    "description": "Indonesian UI source: Detail Tempat Makan"
+  },
+  "message123": "Transaction Details",
+  "@message123": {
+    "description": "Indonesian UI source: Detail Transaksi"
+  },
+  "message124": "Estimated to last until your next income.",
+  "@message124": {
+    "description": "Indonesian UI source: Diperkirakan cukup sampai pemasukan berikutnya."
+  },
+  "message125": "Planning duration",
+  "@message125": {
+    "description": "Indonesian UI source: Durasi perencanaan"
+  },
+  "message126": "Edit Profile",
+  "@message126": {
+    "description": "Indonesian UI source: Edit Profil"
+  },
+  "message127": "Edit Transaction",
+  "@message127": {
+    "description": "Indonesian UI source: Edit Transaksi"
+  },
+  "message128": "Email (cannot be changed)",
+  "@message128": {
+    "description": "Indonesian UI source: Email (tidak dapat diubah)"
+  },
+  "message129": "Email Verified",
+  "@message129": {
+    "description": "Indonesian UI source: Email Terverifikasi"
+  },
+  "message130": "Email is required.",
+  "@message130": {
+    "description": "Indonesian UI source: Email wajib diisi."
+  },
+  "message131": "English",
+  "@message131": {
+    "description": "Indonesian UI source: English · segera hadir"
+  },
+  "message132": "Simulation Estimate",
+  "@message132": {
+    "description": "Indonesian UI source: Estimasi Simulasi"
+  },
+  "message133": "How long your money may last, based on transactions.",
+  "@message133": {
+    "description": "Indonesian UI source: Estimasi ketahanan dana berdasarkan transaksi."
+  },
+  "message134": "Filter by category",
+  "@message134": {
+    "description": "Indonesian UI source: Filter kategori"
+  },
+  "message135": "This form is not available yet.",
+  "@message135": {
+    "description": "Indonesian UI source: Form belum tersedia."
+  },
+  "message136": "Local preview photo",
+  "@message136": {
+    "description": "Indonesian UI source: Foto pada preview lokal"
+  },
+  "message137": "Unable to load the reply.",
+  "@message137": {
+    "description": "Indonesian UI source: Gagal memuat jawaban."
+  },
+  "message138": "Unable to connect. Try again.",
+  "@message138": {
+    "description": "Indonesian UI source: Gagal terhubung. Coba lagi."
+  },
+  "message139": "Unable to connect. Check your connection and try again.",
+  "@message139": {
+    "description": "Indonesian UI source: Gagal terhubung. Periksa koneksi lalu coba lagi."
+  },
+  "message140": "Set a New Password",
+  "@message140": {
+    "description": "Indonesian UI source: Ganti Kata Sandi Baru"
+  },
+  "message141": "Choose an area manually",
+  "@message141": {
+    "description": "Indonesian UI source: Ganti ke area manual"
+  },
+  "message142": "Spending Chart",
+  "@message142": {
+    "description": "Indonesian UI source: Grafik Pengeluaran"
+  },
+  "message143": "Use another email",
+  "@message143": {
+    "description": "Indonesian UI source: Gunakan email lain"
+  },
+  "message144": "Use the sample Figma photo",
+  "@message144": {
+    "description": "Indonesian UI source: Gunakan foto contoh Figma"
+  },
+  "message145": "Use name initials",
+  "@message145": {
+    "description": "Indonesian UI source: Gunakan inisial nama"
+  },
+  "message146": "Use your new password to sign in again.",
+  "@message146": {
+    "description": "Indonesian UI source: Gunakan kata sandi baru untuk masuk kembali."
+  },
+  "message147": "Use device location",
+  "@message147": {
+    "description": "Indonesian UI source: Gunakan lokasi perangkat"
+  },
+  "message148": "Use at least 8 characters.",
+  "@message148": {
+    "description": "Indonesian UI source: Gunakan minimal 8 karakter."
+  },
+  "message149": "Enter a whole rupiah amount of up to 15 digits, with no negative values.",
+  "@message149": {
+    "description": "Indonesian UI source: Gunakan nominal rupiah bulat, maksimal 15 digit, tanpa nilai negatif."
+  },
+  "message150": "Invalid history page. Try again.",
+  "@message150": {
+    "description": "Indonesian UI source: Halaman riwayat tidak valid. Coba lagi."
+  },
+  "message151": "The {p0} page is not available yet.",
+  "@message151": {
+    "description": "Indonesian UI source: Halaman {p0} belum tersedia.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message152": "Hello, Rantau Friend",
+  "@message152": {
+    "description": "Indonesian UI source: Halo, Teman Rantau"
+  },
+  "message153": "Hello, {p0}",
+  "@message153": {
+    "description": "Indonesian UI source: Halo, {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message154": "Delete",
+  "@message154": {
+    "description": "Indonesian UI source: Hapus"
+  },
+  "message155": "Clear Filters",
+  "@message155": {
+    "description": "Indonesian UI source: Hapus Filter"
+  },
+  "message156": "Delete Reminder",
+  "@message156": {
+    "description": "Indonesian UI source: Hapus Pengingat"
+  },
+  "message157": "Delete Bill",
+  "@message157": {
+    "description": "Indonesian UI source: Hapus Tagihan"
+  },
+  "message158": "Delete Transaction",
+  "@message158": {
+    "description": "Indonesian UI source: Hapus Transaksi"
+  },
+  "message159": "Delete bill {p0}",
+  "@message159": {
+    "description": "Indonesian UI source: Hapus kewajiban {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message160": "Delete bill?",
+  "@message160": {
+    "description": "Indonesian UI source: Hapus kewajiban?"
+  },
+  "message161": "Delete reminder?",
+  "@message161": {
+    "description": "Indonesian UI source: Hapus pengingat?"
+  },
+  "message162": "Delete bill?",
+  "@message162": {
+    "description": "Indonesian UI source: Hapus tagihan?"
+  },
+  "message163": "Delete transaction?",
+  "@message163": {
+    "description": "Indonesian UI source: Hapus transaksi?"
+  },
+  "message164": "Delete {p0}",
+  "@message164": {
+    "description": "Indonesian UI source: Hapus {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message165": "Price unavailable",
+  "@message165": {
+    "description": "Indonesian UI source: Harga belum tersedia"
+  },
+  "message166": "Today",
+  "@message166": {
+    "description": "Indonesian UI source: Hari ini"
+  },
+  "message167": "Transaction History",
+  "@message167": {
+    "description": "Indonesian UI source: Histori Transaksi"
+  },
+  "message168": "Calculate",
+  "@message168": {
+    "description": "Indonesian UI source: Hitung"
+  },
+  "message169": "Use income date",
+  "@message169": {
+    "description": "Indonesian UI source: Ikuti tanggal pemasukan"
+  },
+  "message170": "Design illustration · not a photo of this place",
+  "@message170": {
+    "description": "Indonesian UI source: Ilustrasi desain · bukan foto tempat ini"
+  },
+  "message171": "Information from Google Maps may change.",
+  "@message171": {
+    "description": "Indonesian UI source: Informasi dari Google Maps dapat berubah."
+  },
+  "message172": "Data protection information",
+  "@message172": {
+    "description": "Indonesian UI source: Informasi perlindungan data"
+  },
+  "message173": "Remember me",
+  "@message173": {
+    "description": "Indonesian UI source: Ingat saya"
+  },
+  "message174": "Remind me",
+  "@message174": {
+    "description": "Indonesian UI source: Ingatkan"
+  },
+  "message175": "Remind me on time",
+  "@message175": {
+    "description": "Indonesian UI source: Ingatkan tepat waktu"
+  },
+  "message176": "Remind me {count0, plural, =1{{p0} minute} other{{p0} minutes}} before",
+  "@message176": {
+    "description": "Indonesian UI source: Ingatkan {p0} menit sebelumnya",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message177": "This is only a simulation. Actual spending determines the outcome. No transaction is saved.",
+  "@message177": {
+    "description": "Indonesian UI source: Ini hanya simulasi. Perilaku belanja aktual akan menentukan hasil. Tidak ada transaksi yang disimpan."
+  },
+  "message178": "This is a bill payment. Only its note can be edited; the transaction cannot be deleted.",
+  "@message178": {
+    "description": "Indonesian UI source: Ini transaksi pelunasan tagihan. Hanya catatan yang dapat diubah; transaksi tidak dapat dihapus."
+  },
+  "message179": "Weekly financial insights",
+  "@message179": {
+    "description": "Indonesian UI source: Insight keuangan mingguan"
+  },
+  "message180": "Complete Financial Setup to see your available funds and daily limit.",
+  "@message180": {
+    "description": "Indonesian UI source: Isi Financial Setup untuk melihat dana tersedia dan batas harian."
+  },
+  "message181": "Enter a reminder title of up to 100 characters.",
+  "@message181": {
+    "description": "Indonesian UI source: Isi judul pengingat, maksimal 100 karakter."
+  },
+  "message182": "Enter a bill title of up to 100 characters.",
+  "@message182": {
+    "description": "Indonesian UI source: Isi judul tagihan, maksimal 100 karakter."
+  },
+  "message183": "Enter a name (up to 100 characters).",
+  "@message183": {
+    "description": "Indonesian UI source: Isi nama (maksimal 100 karakter)."
+  },
+  "message184": "Enter an area name between 2 and 120 characters.",
+  "@message184": {
+    "description": "Indonesian UI source: Isi nama area antara 2–120 karakter."
+  },
+  "message185": "Your entries have not been saved. You can continue setting up now.",
+  "@message185": {
+    "description": "Indonesian UI source: Isian belum disimpan. Kamu dapat melanjutkan pengaturan sekarang."
+  },
+  "message186": "Location access was not granted. You can still search by choosing an area manually.",
+  "@message186": {
+    "description": "Indonesian UI source: Izin lokasi belum diberikan. Kamu tetap bisa mencari dengan memilih area secara manual."
+  },
+  "message187": "Location access is disabled. Change it in Settings or choose an area manually.",
+  "@message187": {
+    "description": "Indonesian UI source: Izin lokasi dinonaktifkan. Kamu bisa mengubahnya di pengaturan atau memilih area secara manual."
+  },
+  "message188": "Allow Location",
+  "@message188": {
+    "description": "Indonesian UI source: Izinkan Lokasi"
+  },
+  "message189": "Schedules and activities to remember.",
+  "@message189": {
+    "description": "Indonesian UI source: Jadwal dan aktivitas yang perlu diingat."
+  },
+  "message190": "Do Not Count It Twice",
+  "@message190": {
+    "description": "Indonesian UI source: Jangan Dihitung Dua Kali"
+  },
+  "message191": "Keep track of essential expenses.",
+  "@message191": {
+    "description": "Indonesian UI source: Jangan sampai lupa kebutuhan wajib."
+  },
+  "message192": "Distance from location",
+  "@message192": {
+    "description": "Indonesian UI source: Jarak dari lokasi"
+  },
+  "message193": "Due Date",
+  "@message193": {
+    "description": "Indonesian UI source: Jatuh Tempo"
+  },
+  "message194": "Due ",
+  "@message194": {
+    "description": "Indonesian UI source: Jatuh tempo "
+  },
+  "message195": "Due date (optional)",
+  "@message195": {
+    "description": "Indonesian UI source: Jatuh tempo (opsional)"
+  },
+  "message196": "The due date must be on or before the end of the period.",
+  "@message196": {
+    "description": "Indonesian UI source: Jatuh tempo harus pada atau sebelum akhir periode."
+  },
+  "message197": "Bill due date",
+  "@message197": {
+    "description": "Indonesian UI source: Jatuh tempo kewajiban"
+  },
+  "message198": "Bill due date",
+  "@message198": {
+    "description": "Indonesian UI source: Jatuh tempo tagihan"
+  },
+  "message199": "Due {p0}",
+  "@message199": {
+    "description": "Indonesian UI source: Jatuh tempo {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message200": "Rantau Reply",
+  "@message200": {
+    "description": "Indonesian UI source: Jawaban Rantau"
+  },
+  "message201": "If this address is registered, recovery instructions will be sent. Check your inbox and spam folder.",
+  "@message201": {
+    "description": "Indonesian UI source: Jika alamat ini terdaftar, instruksi pemulihan akan dikirim. Periksa kotak masuk dan folder spam."
+  },
+  "message202": "If you spend {p0} per day",
+  "@message202": {
+    "description": "Indonesian UI source: Jika belanja {p0} per hari",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message203": "If your income date is unknown, the period ends after the duration you choose.",
+  "@message203": {
+    "description": "Indonesian UI source: Jika belum tahu tanggal pemasukan, akhir periode mengikuti durasi yang dipilih."
+  },
+  "message204": "If your income is irregular, choose how many days you want your money to last.",
+  "@message204": {
+    "description": "Indonesian UI source: Jika pemasukan tidak teratur, tentukan berapa hari uangmu ingin bertahan."
+  },
+  "message205": "If {p0} is registered, a reset token has been sent to that address. The token expires in 30 minutes.",
+  "@message205": {
+    "description": "Indonesian UI source: Jika {p0} terdaftar, token reset sudah dikirim ke email itu. Token berlaku 30 menit.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message206": "Title",
+  "@message206": {
+    "description": "Indonesian UI source: Judul"
+  },
+  "message207": "Bills and reserves exceed your available funds.",
+  "@message207": {
+    "description": "Indonesian UI source: Jumlah kewajiban dan cadangan melebihi dana yang tersedia."
+  },
+  "message208": "Add up your remaining cash, bank balances, and e-wallets. Exclude money already spent.",
+  "@message208": {
+    "description": "Indonesian UI source: Jumlahkan sisa cash, bank, dan e-wallet. Jangan masukkan uang yang sudah dibelanjakan."
+  },
+  "message209": "If I spend Rp",
+  "@message209": {
+    "description": "Indonesian UI source: Kalau beli Rp"
+  },
+  "message210": "If I buy something for Rp300,000, will I still have enough money?",
+  "@message210": {
+    "description": "Indonesian UI source: Kalau beli barang Rp300 ribu, uangku masih cukup?"
+  },
+  "message211": "Password",
+  "@message211": {
+    "description": "Indonesian UI source: Kata Sandi"
+  },
+  "message212": "New Password",
+  "@message212": {
+    "description": "Indonesian UI source: Kata Sandi Baru"
+  },
+  "message213": "Password Updated",
+  "@message213": {
+    "description": "Indonesian UI source: Kata Sandi Diperbarui"
+  },
+  "message214": "Password",
+  "@message214": {
+    "description": "Indonesian UI source: Kata sandi"
+  },
+  "message215": "New password",
+  "@message215": {
+    "description": "Indonesian UI source: Kata sandi baru"
+  },
+  "message216": "Passwords do not match.",
+  "@message216": {
+    "description": "Indonesian UI source: Kata sandi belum sama."
+  },
+  "message217": "Password updated. Sign in with your new password.",
+  "@message217": {
+    "description": "Indonesian UI source: Kata sandi diperbarui. Masuk dengan kata sandi baru."
+  },
+  "message218": "Passwords can contain up to 128 characters.",
+  "@message218": {
+    "description": "Indonesian UI source: Kata sandi maksimal 128 karakter."
+  },
+  "message219": "Use at least 15 characters.",
+  "@message219": {
+    "description": "Indonesian UI source: Kata sandi minimal 15 karakter."
+  },
+  "message220": "Passwords cannot contain spaces.",
+  "@message220": {
+    "description": "Indonesian UI source: Kata sandi tidak boleh mengandung spasi."
+  },
+  "message221": "Password is required.",
+  "@message221": {
+    "description": "Indonesian UI source: Kata sandi wajib diisi."
+  },
+  "message222": "Category",
+  "@message222": {
+    "description": "Indonesian UI source: Kategori"
+  },
+  "message223": "Unable to load categories. Try again.",
+  "@message223": {
+    "description": "Indonesian UI source: Kategori belum dapat dimuat. Coba lagi."
+  },
+  "message224": "Selected category",
+  "@message224": {
+    "description": "Indonesian UI source: Kategori dipilih"
+  },
+  "message225": "Daily Life",
+  "@message225": {
+    "description": "Indonesian UI source: Kebutuhan Harian"
+  },
+  "message226": "Sign Out",
+  "@message226": {
+    "description": "Indonesian UI source: Keluar"
+  },
+  "message227": "Leave setup?",
+  "@message227": {
+    "description": "Indonesian UI source: Keluar dari pengaturan?"
+  },
+  "message228": "Back",
+  "@message228": {
+    "description": "Indonesian UI source: Kembali"
+  },
+  "message229": "Back to Sign In",
+  "@message229": {
+    "description": "Indonesian UI source: Kembali ke Login"
+  },
+  "message230": "Health",
+  "@message230": {
+    "description": "Indonesian UI source: Kesehatan"
+  },
+  "message231": "Financial Runway Unchanged",
+  "@message231": {
+    "description": "Indonesian UI source: Ketahanan Dana Tetap"
+  },
+  "message232": "Finance",
+  "@message232": {
+    "description": "Indonesian UI source: Keuangan"
+  },
+  "message233": "Bills",
+  "@message233": {
+    "description": "Indonesian UI source: Kewajiban"
+  },
+  "message234": "Bills & Reserves",
+  "@message234": {
+    "description": "Indonesian UI source: Kewajiban & Dana Cadangan"
+  },
+  "message235": "Regular Bills",
+  "@message235": {
+    "description": "Indonesian UI source: Kewajiban Rutin"
+  },
+  "message236": "Upcoming Bills",
+  "@message236": {
+    "description": "Indonesian UI source: Kewajiban Terdekat"
+  },
+  "message237": "Unpaid bills",
+  "@message237": {
+    "description": "Indonesian UI source: Kewajiban belum dibayar"
+  },
+  "message238": "Main bills",
+  "@message238": {
+    "description": "Indonesian UI source: Kewajiban utama"
+  },
+  "message239": "You do not need to set money aside for bills already paid.",
+  "@message239": {
+    "description": "Indonesian UI source: Kewajiban yang sudah dibayar tidak perlu dicadangkan lagi."
+  },
+  "message240": "Bill {p0}",
+  "@message240": {
+    "description": "Indonesian UI source: Kewajiban {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message241": "Send",
+  "@message241": {
+    "description": "Indonesian UI source: Kirim"
+  },
+  "message242": "Send message",
+  "@message242": {
+    "description": "Indonesian UI source: Kirim pesan"
+  },
+  "message243": "Send reset token",
+  "@message243": {
+    "description": "Indonesian UI source: Kirim token reset"
+  },
+  "message244": "Resend in {count0, plural, =1{{p0} second} other{{p0} seconds}}",
+  "@message244": {
+    "description": "Indonesian UI source: Kirim ulang dalam {p0} detik",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message245": "Resend link",
+  "@message245": {
+    "description": "Indonesian UI source: Kirim ulang tautan"
+  },
+  "message246": "Resend token",
+  "@message246": {
+    "description": "Indonesian UI source: Kirim ulang token"
+  },
+  "message247": "Price Range",
+  "@message247": {
+    "description": "Indonesian UI source: Kisaran Harga"
+  },
+  "message248": "The provider''s price range is not a price per serving. Check prices at the venue. Menu and distance data are not available yet.",
+  "@message248": {
+    "description": "Indonesian UI source: Kisaran harga dari penyedia bukan harga per porsi. Periksa harga langsung di tempat. Data menu dan jarak belum tersedia."
+  },
+  "message249": "Financial Health",
+  "@message249": {
+    "description": "Indonesian UI source: Kondisi keuangan"
+  },
+  "message250": "The connection or AI service is unavailable. Your financial data is still saved.",
+  "@message250": {
+    "description": "Indonesian UI source: Koneksi atau layanan AI sedang bermasalah. Data keuanganmu tetap tersimpan."
+  },
+  "message251": "The connection timed out. Please try again.",
+  "@message251": {
+    "description": "Indonesian UI source: Koneksi terlalu lama. Silakan coba lagi."
+  },
+  "message252": "Confirm Password",
+  "@message252": {
+    "description": "Indonesian UI source: Konfirmasi Kata Sandi"
+  },
+  "message253": "Confirm new password",
+  "@message253": {
+    "description": "Indonesian UI source: Konfirmasi kata sandi baru"
+  },
+  "message254": "Passwords do not match.",
+  "@message254": {
+    "description": "Indonesian UI source: Konfirmasi kata sandi berbeda."
+  },
+  "message255": "Password confirmation is required.",
+  "@message255": {
+    "description": "Indonesian UI source: Konfirmasi kata sandi wajib diisi."
+  },
+  "message256": "Current City",
+  "@message256": {
+    "description": "Indonesian UI source: Kota Perantauan"
+  },
+  "message257": "Your current city is required.",
+  "@message257": {
+    "description": "Indonesian UI source: Kota perantauan wajib diisi."
+  },
+  "message258": "Study",
+  "@message258": {
+    "description": "Indonesian UI source: Kuliah"
+  },
+  "message259": "Looking for Affordable Food?",
+  "@message259": {
+    "description": "Indonesian UI source: Lagi Nyari Makanan Murah?"
+  },
+  "message260": "Other",
+  "@message260": {
+    "description": "Indonesian UI source: Lainnya"
+  },
+  "message261": "Step {p0} of 4",
+  "@message261": {
+    "description": "Indonesian UI source: Langkah {p0} dari 4",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message262": "Continue",
+  "@message262": {
+    "description": "Indonesian UI source: Lanjut"
+  },
+  "message263": "Keep Editing",
+  "@message263": {
+    "description": "Indonesian UI source: Lanjut Mengisi"
+  },
+  "message264": "Keep Editing",
+  "@message264": {
+    "description": "Indonesian UI source: Lanjutkan Mengisi"
+  },
+  "message265": "Continue Setup",
+  "@message265": {
+    "description": "Indonesian UI source: Lanjutkan Pengaturan"
+  },
+  "message266": "Location services are off. Turn them on or choose an area manually.",
+  "@message266": {
+    "description": "Indonesian UI source: Layanan lokasi belum aktif. Aktifkan lokasi atau pilih area secara manual."
+  },
+  "message267": "Runs Out Sooner",
+  "@message267": {
+    "description": "Indonesian UI source: Lebih Cepat Habis"
+  },
+  "message268": "Lasts {p0} Longer",
+  "@message268": {
+    "description": "Indonesian UI source: Lebih Lama {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message269": "View Safe-to-Spend",
+  "@message269": {
+    "description": "Indonesian UI source: Lihat Safe-To-Spend"
+  },
+  "message270": "View All",
+  "@message270": {
+    "description": "Indonesian UI source: Lihat Semuanya"
+  },
+  "message271": "View Simulation",
+  "@message271": {
+    "description": "Indonesian UI source: Lihat Simulasi"
+  },
+  "message272": "Check your available funds and daily limit before saving.",
+  "@message272": {
+    "description": "Indonesian UI source: Lihat dana tersedia dan batas harian sebelum menyimpan."
+  },
+  "message273": "View sample",
+  "@message273": {
+    "description": "Indonesian UI source: Lihat demo"
+  },
+  "message274": "View details →",
+  "@message274": {
+    "description": "Indonesian UI source: Lihat detail →"
+  },
+  "message275": "Preview",
+  "@message275": {
+    "description": "Indonesian UI source: Lihat pratinjau"
+  },
+  "message276": "Check your daily limit details",
+  "@message276": {
+    "description": "Indonesian UI source: Lihat rincian batas harianmu"
+  },
+  "message277": "View simulation",
+  "@message277": {
+    "description": "Indonesian UI source: Lihat simulasi"
+  },
+  "message278": "Rantau+ logo",
+  "@message278": {
+    "description": "Indonesian UI source: Logo Rantau+"
+  },
+  "message279": "Unable to get your location. Try again or choose an area manually.",
+  "@message279": {
+    "description": "Indonesian UI source: Lokasi belum berhasil diperoleh. Coba lagi atau pilih area secara manual."
+  },
+  "message280": "Your location helps find nearby places to eat. You can also choose an area manually.",
+  "@message280": {
+    "description": "Indonesian UI source: Lokasi digunakan untuk menemukan tempat makan terdekat. Kamu bisa memilih area secara manual."
+  },
+  "message281": "Paid",
+  "@message281": {
+    "description": "Indonesian UI source: Lunas"
+  },
+  "message282": "Paid · ",
+  "@message282": {
+    "description": "Indonesian UI source: Lunas · "
+  },
+  "message283": "Forgot Password?",
+  "@message283": {
+    "description": "Indonesian UI source: Lupa Kata Sandi?"
+  },
+  "message284": "Forgot password",
+  "@message284": {
+    "description": "Indonesian UI source: Lupa kata sandi"
+  },
+  "message285": "Forgot password?",
+  "@message285": {
+    "description": "Indonesian UI source: Lupa kata sandi?"
+  },
+  "message286": "Up to 200 characters.",
+  "@message286": {
+    "description": "Indonesian UI source: Maksimal 200 karakter."
+  },
+  "message287": "Up to 50 bills",
+  "@message287": {
+    "description": "Indonesian UI source: Maksimal 50 kewajiban"
+  },
+  "message288": "Sign In",
+  "@message288": {
+    "description": "Indonesian UI source: Masuk"
+  },
+  "message289": "Sign in or sign up",
+  "@message289": {
+    "description": "Indonesian UI source: Masuk atau daftar"
+  },
+  "message290": "Sign in with another account",
+  "@message290": {
+    "description": "Indonesian UI source: Masuk dengan akun lain"
+  },
+  "message291": "Sign in again to continue.",
+  "@message291": {
+    "description": "Indonesian UI source: Masuk kembali untuk melanjutkan."
+  },
+  "message292": "Sign in to ask about your finances.",
+  "@message292": {
+    "description": "Indonesian UI source: Masuk untuk bertanya tentang kondisi keuanganmu."
+  },
+  "message293": "Sign in to continue your financial plan.",
+  "@message293": {
+    "description": "Indonesian UI source: Masuk untuk melanjutkan rencana keuanganmu."
+  },
+  "message294": "Sign in to view your profile",
+  "@message294": {
+    "description": "Indonesian UI source: Masuk untuk melihat profilmu"
+  },
+  "message295": "Sign in to view your plans",
+  "@message295": {
+    "description": "Indonesian UI source: Masuk untuk melihat rencanamu"
+  },
+  "message296": "Sign in to view your transactions",
+  "@message296": {
+    "description": "Indonesian UI source: Masuk untuk melihat transaksimu"
+  },
+  "message297": "Enter a valid email address.",
+  "@message297": {
+    "description": "Indonesian UI source: Masukkan alamat email yang valid."
+  },
+  "message298": "Enter a budget",
+  "@message298": {
+    "description": "Indonesian UI source: Masukkan anggaran"
+  },
+  "message299": "Enter a budget greater than 0.",
+  "@message299": {
+    "description": "Indonesian UI source: Masukkan anggaran lebih dari 0."
+  },
+  "message300": "Enter your account email. We will send password reset instructions.",
+  "@message300": {
+    "description": "Indonesian UI source: Masukkan email akunmu. Kami akan mengirim instruksi untuk mengatur ulang kata sandi."
+  },
+  "message301": "Enter your account email. We will send a reset token.",
+  "@message301": {
+    "description": "Indonesian UI source: Masukkan email akunmu. Kami akan mengirim token reset."
+  },
+  "message302": "Enter a valid email address.",
+  "@message302": {
+    "description": "Indonesian UI source: Masukkan email yang valid."
+  },
+  "message303": "Enter the money you actually have left now, rather than your total income this month.",
+  "@message303": {
+    "description": "Indonesian UI source: Masukkan jumlah sisa uang aktualmu saat ini, bukan total uang masuk bulan ini."
+  },
+  "message304": "Enter your password",
+  "@message304": {
+    "description": "Indonesian UI source: Masukkan kata sandi"
+  },
+  "message305": "Enter your password.",
+  "@message305": {
+    "description": "Indonesian UI source: Masukkan kata sandi."
+  },
+  "message306": "Enter a valid city name of up to 100 characters.",
+  "@message306": {
+    "description": "Indonesian UI source: Masukkan nama kota yang valid, maksimal 100 karakter."
+  },
+  "message307": "Enter an amount",
+  "@message307": {
+    "description": "Indonesian UI source: Masukkan nominal"
+  },
+  "message308": "Enter an amount greater than 0.",
+  "@message308": {
+    "description": "Indonesian UI source: Masukkan nominal lebih dari 0."
+  },
+  "message309": "Enter an amount greater than Rp0.",
+  "@message309": {
+    "description": "Indonesian UI source: Masukkan nominal lebih dari Rp0."
+  },
+  "message310": "Enter a valid rupiah amount.",
+  "@message310": {
+    "description": "Indonesian UI source: Masukkan nominal rupiah yang valid."
+  },
+  "message311": "Enter a valid WhatsApp number (8–15 digits).",
+  "@message311": {
+    "description": "Indonesian UI source: Masukkan nomor WhatsApp yang valid (8–15 digit)."
+  },
+  "message312": "Enter a valid recovery link or token.",
+  "@message312": {
+    "description": "Indonesian UI source: Masukkan tautan atau token pemulihan yang valid."
+  },
+  "message313": "Enter a valid verification link or token.",
+  "@message313": {
+    "description": "Indonesian UI source: Masukkan tautan atau token verifikasi yang valid."
+  },
+  "message314": "Enter the reset token.",
+  "@message314": {
+    "description": "Indonesian UI source: Masukkan token reset."
+  },
+  "message315": "Want to check your daily limit or try a spending simulation?",
+  "@message315": {
+    "description": "Indonesian UI source: Mau cek batas harian atau coba simulasi belanja?"
+  },
+  "message316": "Checking financial setup",
+  "@message316": {
+    "description": "Indonesian UI source: Memeriksa pengaturan keuangan"
+  },
+  "message317": "Checking settings…",
+  "@message317": {
+    "description": "Indonesian UI source: Memeriksa pengaturan…"
+  },
+  "message318": "Processing",
+  "@message318": {
+    "description": "Indonesian UI source: Memproses"
+  },
+  "message319": "Processing…",
+  "@message319": {
+    "description": "Indonesian UI source: Memproses…"
+  },
+  "message320": "Loading form",
+  "@message320": {
+    "description": "Indonesian UI source: Memuat form"
+  },
+  "message321": "Loading reply",
+  "@message321": {
+    "description": "Indonesian UI source: Memuat jawaban"
+  },
+  "message322": "Loading finances",
+  "@message322": {
+    "description": "Indonesian UI source: Memuat keuangan"
+  },
+  "message323": "Loading session",
+  "@message323": {
+    "description": "Indonesian UI source: Memuat sesi"
+  },
+  "message324": "Loading transactions",
+  "@message324": {
+    "description": "Indonesian UI source: Memuat transaksi"
+  },
+  "message325": "Loading…",
+  "@message325": {
+    "description": "Indonesian UI source: Memuat…"
+  },
+  "message326": "Restoring session…",
+  "@message326": {
+    "description": "Indonesian UI source: Memulihkan sesi…"
+  },
+  "message327": "Upcoming",
+  "@message327": {
+    "description": "Indonesian UI source: Mendatang"
+  },
+  "message328": "Getting the financial information needed.",
+  "@message328": {
+    "description": "Indonesian UI source: Mengambil informasi keuangan yang diperlukan."
+  },
+  "message329": "Getting location…",
+  "@message329": {
+    "description": "Indonesian UI source: Mengambil lokasi…"
+  },
+  "message330": "Based on income date",
+  "@message330": {
+    "description": "Indonesian UI source: Mengikuti tanggal pemasukan"
+  },
+  "message331": "Based on the income date in your active period.",
+  "@message331": {
+    "description": "Indonesian UI source: Mengikuti tanggal pemasukan pada periode aktif."
+  },
+  "message332": "Waiting for AI reply",
+  "@message332": {
+    "description": "Indonesian UI source: Menunggu jawaban AI"
+  },
+  "message333": "At least 15 characters",
+  "@message333": {
+    "description": "Indonesian UI source: Minimal 15 karakter"
+  },
+  "message334": "At least 8 characters",
+  "@message334": {
+    "description": "Indonesian UI source: Minimal 8 karakter"
+  },
+  "message335": "Load more transactions",
+  "@message335": {
+    "description": "Indonesian UI source: Muat transaksi berikutnya"
+  },
+  "message336": "Refresh summary",
+  "@message336": {
+    "description": "Indonesian UI source: Muat ulang ringkasan"
+  },
+  "message337": "Get Started",
+  "@message337": {
+    "description": "Indonesian UI source: Mulai"
+  },
+  "message338": "Start with the money you actually have left. We will help you plan so it lasts through your chosen period.",
+  "@message338": {
+    "description": "Indonesian UI source: Mulai dari sisa uang yang benar-benar kamu miliki. Kami bantu mengatur agar cukup selama periode yang dipilih."
+  },
+  "message339": "Start your financial journey with a new account.",
+  "@message339": {
+    "description": "Indonesian UI source: Mulai perjalanan keuanganmu dengan akun baru."
+  },
+  "message340": "Starts {p0}",
+  "@message340": {
+    "description": "Indonesian UI source: Mulai {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message341": "Bill Name",
+  "@message341": {
+    "description": "Indonesian UI source: Nama Kewajiban"
+  },
+  "message342": "Full Name",
+  "@message342": {
+    "description": "Indonesian UI source: Nama Lengkap"
+  },
+  "message343": "Account name unavailable · Try again",
+  "@message343": {
+    "description": "Indonesian UI source: Nama akun belum dimuat · Coba lagi"
+  },
+  "message344": "Bill name",
+  "@message344": {
+    "description": "Indonesian UI source: Nama kewajiban"
+  },
+  "message345": "Bill name is required.",
+  "@message345": {
+    "description": "Indonesian UI source: Nama kewajiban wajib diisi."
+  },
+  "message346": "Full name is required.",
+  "@message346": {
+    "description": "Indonesian UI source: Nama lengkap wajib diisi."
+  },
+  "message347": "Your full name",
+  "@message347": {
+    "description": "Indonesian UI source: Nama lengkapmu"
+  },
+  "message348": "Names can contain up to 100 characters.",
+  "@message348": {
+    "description": "Indonesian UI source: Nama maksimal 100 karakter."
+  },
+  "message349": "The name contains invalid characters.",
+  "@message349": {
+    "description": "Indonesian UI source: Nama mengandung karakter yang tidak valid."
+  },
+  "message350": "Rice, food stalls, fried chicken…",
+  "@message350": {
+    "description": "Indonesian UI source: Nasi, warung, ayam geprek…"
+  },
+  "message351": "Amount",
+  "@message351": {
+    "description": "Indonesian UI source: Nominal"
+  },
+  "message352": "Bill Amount",
+  "@message352": {
+    "description": "Indonesian UI source: Nominal Kewajiban"
+  },
+  "message353": "The amount and category will be included automatically.",
+  "@message353": {
+    "description": "Indonesian UI source: Nominal dan kategori akan diperhitungkan otomatis."
+  },
+  "message354": "Enter a whole rupiah amount greater than 0.",
+  "@message354": {
+    "description": "Indonesian UI source: Nominal harus berupa rupiah bulat lebih dari 0."
+  },
+  "message355": "The amount must be greater than Rp0.",
+  "@message355": {
+    "description": "Indonesian UI source: Nominal harus lebih dari Rp0."
+  },
+  "message356": "Bill amount",
+  "@message356": {
+    "description": "Indonesian UI source: Nominal kewajiban"
+  },
+  "message357": "Simulated amount",
+  "@message357": {
+    "description": "Indonesian UI source: Nominal simulasi"
+  },
+  "message358": "An amount is required, even if it is Rp0.",
+  "@message358": {
+    "description": "Indonesian UI source: Nominal wajib diisi, termasuk jika Rp0."
+  },
+  "message359": "WhatsApp Number (optional)",
+  "@message359": {
+    "description": "Indonesian UI source: Nomor WhatsApp (opsional)"
+  },
+  "message360": "Notifications",
+  "@message360": {
+    "description": "Indonesian UI source: Notifikasi"
+  },
+  "message361": "Rantau+ Guide · {p0}",
+  "@message361": {
+    "description": "Indonesian UI source: Panduan Rantau+ · {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message362": "Keep your account information up to date.",
+  "@message362": {
+    "description": "Indonesian UI source: Pastikan informasi akun tetap akurat."
+  },
+  "message363": "Income",
+  "@message363": {
+    "description": "Indonesian UI source: Pemasukan"
+  },
+  "message364": "Next income {p0} (in {count1, plural, =1{{p1} day} other{{p1} days}})",
+  "@message364": {
+    "description": "Indonesian UI source: Pemasukan berikutnya {p0} ({p1} hari lagi)",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "count1": {
+        "type": "num",
+        "description": "Absolute numeric value of p1 for English plurals."
+      }
+    }
+  },
+  "message365": "Next income in {count0, plural, =1{{p0} day} other{{p0} days}}.",
+  "@message365": {
+    "description": "Indonesian UI source: Pemasukan berikutnya {p0} hari lagi.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message366": "Next income {p0} · in {count1, plural, =1{{p1} day} other{{p1} days}}",
+  "@message366": {
+    "description": "Indonesian UI source: Pemasukan berikutnya {p0} · {p1} hari lagi",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "count1": {
+        "type": "num",
+        "description": "Absolute numeric value of p1 for English plurals."
+      }
+    }
+  },
+  "message367": "Searches can contain up to 120 characters.",
+  "@message367": {
+    "description": "Indonesian UI source: Pencarian maksimal 120 karakter."
+  },
+  "message368": "Search uses Rantau AI and your chat quota. Results without prices are marked; check prices at the venue.",
+  "@message368": {
+    "description": "Indonesian UI source: Pencarian menggunakan AI Rantau dan kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat."
+  },
+  "message369": "Food search is not available yet.",
+  "@message369": {
+    "description": "Indonesian UI source: Pencarian tempat makan belum tersedia."
+  },
+  "message370": "Settings",
+  "@message370": {
+    "description": "Indonesian UI source: Pengaturan"
+  },
+  "message371": "Expense",
+  "@message371": {
+    "description": "Indonesian UI source: Pengeluaran"
+  },
+  "message372": "Daily Spending",
+  "@message372": {
+    "description": "Indonesian UI source: Pengeluaran per Hari"
+  },
+  "message373": "Essential expenses that are still unpaid.",
+  "@message373": {
+    "description": "Indonesian UI source: Pengeluaran wajib yang belum lunas."
+  },
+  "message374": "Reminders",
+  "@message374": {
+    "description": "Indonesian UI source: Pengingat"
+  },
+  "message375": "Saving reminders is not available yet.",
+  "@message375": {
+    "description": "Indonesian UI source: Pengingat belum tersedia untuk disimpan saat ini."
+  },
+  "message376": "Daily reminders",
+  "@message376": {
+    "description": "Indonesian UI source: Pengingat harian"
+  },
+  "message377": "Reminder {p0} will be deleted.",
+  "@message377": {
+    "description": "Indonesian UI source: Pengingat {p0} akan dihapus.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message378": "Repeat",
+  "@message378": {
+    "description": "Indonesian UI source: Pengulangan"
+  },
+  "message379": "Saving preferences is not available from the server yet.",
+  "@message379": {
+    "description": "Indonesian UI source: Penyimpanan preferensi belum tersedia dari server."
+  },
+  "message380": "Saving profile details and preferences is not available yet.",
+  "@message380": {
+    "description": "Indonesian UI source: Penyimpanan profil dan preferensi belum tersedia."
+  },
+  "message381": "Session storage is unavailable. Please try again.",
+  "@message381": {
+    "description": "Indonesian UI source: Penyimpanan sesi belum dapat diakses. Silakan coba lagi."
+  },
+  "message382": "Unable to access session storage. Try again.",
+  "@message382": {
+    "description": "Indonesian UI source: Penyimpanan sesi gagal diakses. Coba lagi."
+  },
+  "message383": "Update your name and personal details.",
+  "@message383": {
+    "description": "Indonesian UI source: Perbarui nama dan data pribadi."
+  },
+  "message384": "Watch your spending so your money lasts until your next income.",
+  "@message384": {
+    "description": "Indonesian UI source: Perhatikan pola belanjamu agar dana cukup sampai pemasukan berikutnya."
+  },
+  "message385": "Review Your Allocation",
+  "@message385": {
+    "description": "Indonesian UI source: Periksa Alokasi Dana"
+  },
+  "message386": "Check Your Email",
+  "@message386": {
+    "description": "Indonesian UI source: Periksa Emailmu"
+  },
+  "message387": "Check Safe-to-Spend",
+  "@message387": {
+    "description": "Indonesian UI source: Periksa Safe-to-Spend"
+  },
+  "message388": "Review the figures before getting started with RANTAU+.",
+  "@message388": {
+    "description": "Indonesian UI source: Periksa angka sebelum mulai menggunakan RANTAU+."
+  },
+  "message389": "Check your email",
+  "@message389": {
+    "description": "Indonesian UI source: Periksa emailmu"
+  },
+  "message390": "Check your spam folder if you cannot find the email. If you already have an account, choose Sign In below.",
+  "@message390": {
+    "description": "Indonesian UI source: Periksa folder spam jika email belum terlihat. Jika sudah memiliki akun, pilih Masuk di bawah."
+  },
+  "message391": "Check the highlighted fields and try again.",
+  "@message391": {
+    "description": "Indonesian UI source: Periksa kolom yang ditandai, lalu coba lagi."
+  },
+  "message392": "Planning Period",
+  "@message392": {
+    "description": "Indonesian UI source: Periode Perencanaan"
+  },
+  "message393": "An estimate of what is safe to spend today.",
+  "@message393": {
+    "description": "Indonesian UI source: Perkiraan aman untuk hari ini."
+  },
+  "message394": "The request could not be completed. Please try again.",
+  "@message394": {
+    "description": "Indonesian UI source: Permintaan belum berhasil. Silakan coba lagi."
+  },
+  "message395": "The request failed. Try again.",
+  "@message395": {
+    "description": "Indonesian UI source: Permintaan gagal. Coba lagi."
+  },
+  "message396": "Your sign-up request for {p0} was received. Copy the verification link from your email and paste it below.",
+  "@message396": {
+    "description": "Indonesian UI source: Permintaan pendaftaran untuk {p0} telah diterima. Salin tautan verifikasi dari emailmu, lalu tempel di bawah.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message397": "A new verification link has been requested.",
+  "@message397": {
+    "description": "Indonesian UI source: Permintaan tautan verifikasi telah dikirim."
+  },
+  "message398": "Your consent is required to continue.",
+  "@message398": {
+    "description": "Indonesian UI source: Persetujuan diperlukan untuk melanjutkan."
+  },
+  "message399": "Questions can contain up to 1,000 characters.",
+  "@message399": {
+    "description": "Indonesian UI source: Pertanyaan maksimal 1000 karakter."
+  },
+  "message400": "Profile updates are not available from the server yet. You can still view your account details.",
+  "@message400": {
+    "description": "Indonesian UI source: Perubahan profil belum tersedia dari server. Data akun tetap bisa dilihat."
+  },
+  "message401": "Your transaction changes have not been saved.",
+  "@message401": {
+    "description": "Indonesian UI source: Perubahan transaksi belum disimpan."
+  },
+  "message402": "Unsaved changes will be lost.",
+  "@message402": {
+    "description": "Indonesian UI source: Perubahan yang belum disimpan akan hilang."
+  },
+  "message403": "Choose",
+  "@message403": {
+    "description": "Indonesian UI source: Pilih"
+  },
+  "message404": "Choose an area manually",
+  "@message404": {
+    "description": "Indonesian UI source: Pilih area secara manual"
+  },
+  "message405": "Choose due date",
+  "@message405": {
+    "description": "Indonesian UI source: Pilih jatuh tempo"
+  },
+  "message406": "Choose category",
+  "@message406": {
+    "description": "Indonesian UI source: Pilih kategori"
+  },
+  "message407": "Choose a reminder category.",
+  "@message407": {
+    "description": "Indonesian UI source: Pilih kategori pengingat."
+  },
+  "message408": "Choose a category first.",
+  "@message408": {
+    "description": "Indonesian UI source: Pilih kategori terlebih dahulu."
+  },
+  "message409": "Choose the reminders you need.",
+  "@message409": {
+    "description": "Indonesian UI source: Pilih pengingat yang kamu butuhkan."
+  },
+  "message410": "Choose an income source",
+  "@message410": {
+    "description": "Indonesian UI source: Pilih sumber pemasukan"
+  },
+  "message411": "Choose date",
+  "@message411": {
+    "description": "Indonesian UI source: Pilih tanggal"
+  },
+  "message412": "Choose a date and time in the future.",
+  "@message412": {
+    "description": "Indonesian UI source: Pilih tanggal dan waktu yang belum lewat."
+  },
+  "message413": "Choose due date",
+  "@message413": {
+    "description": "Indonesian UI source: Pilih tanggal jatuh tempo"
+  },
+  "message414": "Choose a due date.",
+  "@message414": {
+    "description": "Indonesian UI source: Pilih tanggal jatuh tempo."
+  },
+  "message415": "Choose a date on or before your income date.",
+  "@message415": {
+    "description": "Indonesian UI source: Pilih tanggal pada atau sebelum pemasukan."
+  },
+  "message416": "Choose income date",
+  "@message416": {
+    "description": "Indonesian UI source: Pilih tanggal pemasukan"
+  },
+  "message417": "Choose an income date.",
+  "@message417": {
+    "description": "Indonesian UI source: Pilih tanggal pemasukan."
+  },
+  "message418": "Food options based on your budget and location.",
+  "@message418": {
+    "description": "Indonesian UI source: Pilihan makan berdasarkan anggaran dan lokasi."
+  },
+  "message419": "Your current spending may use up your money before the target date.",
+  "@message419": {
+    "description": "Indonesian UI source: Pola belanja saat ini berpotensi membuat dana habis sebelum target."
+  },
+  "message420": "Your current spending is estimated to last until your next income.",
+  "@message420": {
+    "description": "Indonesian UI source: Pola belanja saat ini diperkirakan cukup sampai pemasukan berikutnya."
+  },
+  "message421": "Your current spending may use up your money too soon.",
+  "@message421": {
+    "description": "Indonesian UI source: Pola belanjamu diperkirakan membuat dana cepat habis."
+  },
+  "message422": "Preview",
+  "@message422": {
+    "description": "Indonesian UI source: Pratinjau"
+  },
+  "message423": "These preferences do not schedule device notifications yet.",
+  "@message423": {
+    "description": "Indonesian UI source: Preferensi belum menjadwalkan notifikasi perangkat."
+  },
+  "message424": "Preferences saved in this preview. Notifications have not been scheduled.",
+  "@message424": {
+    "description": "Indonesian UI source: Preferensi tersimpan pada preview ini. Notifikasi belum dijadwalkan."
+  },
+  "message425": "Privacy and Security",
+  "@message425": {
+    "description": "Indonesian UI source: Privasi dan keamanan"
+  },
+  "message426": "Profile",
+  "@message426": {
+    "description": "Indonesian UI source: Profil"
+  },
+  "message427": "My Profile",
+  "@message427": {
+    "description": "Indonesian UI source: Profil Saya"
+  },
+  "message428": "Your profile and preferences are private.",
+  "@message428": {
+    "description": "Indonesian UI source: Profil dan preferensi bersifat pribadi."
+  },
+  "message429": "Projected balance",
+  "@message429": {
+    "description": "Indonesian UI source: Proyeksi saldo"
+  },
+  "message430": "Projected closing balance",
+  "@message430": {
+    "description": "Indonesian UI source: Proyeksi saldo akhir"
+  },
+  "message431": "Projected balance after spending",
+  "@message431": {
+    "description": "Indonesian UI source: Proyeksi saldo setelah belanja"
+  },
+  "message432": "The service currently uses a 2 km search radius. Distances to individual places are not available yet.",
+  "@message432": {
+    "description": "Indonesian UI source: Radius pencarian saat ini ditetapkan layanan: 2 km. Jarak tiap tempat belum tersedia."
+  },
+  "message433": "Average daily spending",
+  "@message433": {
+    "description": "Indonesian UI source: Rata-rata pengeluaran harian"
+  },
+  "message434": "Food Recommendations",
+  "@message434": {
+    "description": "Indonesian UI source: Rekomendasi Makan"
+  },
+  "message435": "Plans",
+  "@message435": {
+    "description": "Indonesian UI source: Rencana"
+  },
+  "message436": "Plans & Reminders",
+  "@message436": {
+    "description": "Indonesian UI source: Rencana & Pengingat"
+  },
+  "message437": "Planned daily spending",
+  "@message437": {
+    "description": "Indonesian UI source: Rencana belanja per hari"
+  },
+  "message438": "Plan your needs",
+  "@message438": {
+    "description": "Indonesian UI source: Rencanakan kebutuhan"
+  },
+  "message439": "Plan your money, stay on top of bills, and enjoy greater peace of mind.",
+  "@message439": {
+    "description": "Indonesian UI source: Rencanakan uang, ingat kewajiban, dan jalani hari dengan lebih tenang."
+  },
+  "message440": "Invalid session response. Try again.",
+  "@message440": {
+    "description": "Indonesian UI source: Respons sesi tidak valid. Coba lagi."
+  },
+  "message441": "Incomplete simulation response. Try again.",
+  "@message441": {
+    "description": "Indonesian UI source: Respons simulasi tidak lengkap. Coba lagi."
+  },
+  "message442": "Today''s Details",
+  "@message442": {
+    "description": "Indonesian UI source: Rincian Hari Ini"
+  },
+  "message443": "Details of your recorded activity.",
+  "@message443": {
+    "description": "Indonesian UI source: Rincian aktivitas yang telah dicatat."
+  },
+  "message444": "Daily details are not available from the server yet.",
+  "@message444": {
+    "description": "Indonesian UI source: Rincian harian belum tersedia dari server."
+  },
+  "message445": "Financial details",
+  "@message445": {
+    "description": "Indonesian UI source: Rincian keuangan"
+  },
+  "message446": "Period details",
+  "@message446": {
+    "description": "Indonesian UI source: Rincian periode"
+  },
+  "message447": "Your Financial Summary",
+  "@message447": {
+    "description": "Indonesian UI source: Ringkasan Keuanganmu"
+  },
+  "message448": "Unable to load the sample summary.",
+  "@message448": {
+    "description": "Indonesian UI source: Ringkasan demo gagal dimuat."
+  },
+  "message449": "Unable to load the summary. Check your connection and try again.",
+  "@message449": {
+    "description": "Indonesian UI source: Ringkasan gagal dimuat. Periksa koneksi ke backend."
+  },
+  "message450": "Financial summary",
+  "@message450": {
+    "description": "Indonesian UI source: Ringkasan keuangan"
+  },
+  "message451": "Transaction History",
+  "@message451": {
+    "description": "Indonesian UI source: Riwayat Transaksi"
+  },
+  "message452": "Your transaction history is private.",
+  "@message452": {
+    "description": "Indonesian UI source: Riwayat transaksi bersifat pribadi."
+  },
+  "message453": "Current Runway",
+  "@message453": {
+    "description": "Indonesian UI source: Runway Saat Ini"
+  },
+  "message454": "Simulated Runway",
+  "@message454": {
+    "description": "Indonesian UI source: Runway Simulasi"
+  },
+  "message455": "Runway decreases by {p0} compared with your current situation.",
+  "@message455": {
+    "description": "Indonesian UI source: Runway berkurang {p0} dari kondisi saat ini.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message456": "Simulated runway: {count0, plural, =1{{p0} day} other{{p0} days}}. {p1}",
+  "@message456": {
+    "description": "Indonesian UI source: Runway simulasi: {p0} hari. {p1}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message457": "Current Balance",
+  "@message457": {
+    "description": "Indonesian UI source: Saldo Aktual"
+  },
+  "message458": "Starting Balance",
+  "@message458": {
+    "description": "Indonesian UI source: Saldo Awal"
+  },
+  "message459": "Starting balance",
+  "@message459": {
+    "description": "Indonesian UI source: Saldo awal"
+  },
+  "message460": "Balance and income",
+  "@message460": {
+    "description": "Indonesian UI source: Saldo dan pemasukan"
+  },
+  "message461": "One Combined Balance",
+  "@message461": {
+    "description": "Indonesian UI source: Satu Saldo Gabungan"
+  },
+  "message462": "I Have a Recovery Link",
+  "@message462": {
+    "description": "Indonesian UI source: Saya Punya Tautan Pemulihan"
+  },
+  "message463": "I agree to the Terms & Conditions and Privacy Policy.",
+  "@message463": {
+    "description": "Indonesian UI source: Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi."
+  },
+  "message464": "Previously",
+  "@message464": {
+    "description": "Indonesian UI source: Sebelumnya"
+  },
+  "message465": "Open now",
+  "@message465": {
+    "description": "Indonesian UI source: Sedang buka"
+  },
+  "message466": "Preparing your reply...",
+  "@message466": {
+    "description": "Indonesian UI source: Sedang menyiapkan jawaban..."
+  },
+  "message467": "Closed now",
+  "@message467": {
+    "description": "Indonesian UI source: Sedang tutup"
+  },
+  "message468": "Coming soon",
+  "@message468": {
+    "description": "Indonesian UI source: Segera hadir"
+  },
+  "message469": "One-Time Payment",
+  "@message469": {
+    "description": "Indonesian UI source: Sekali Bayar"
+  },
+  "message470": "Welcome Back",
+  "@message470": {
+    "description": "Indonesian UI source: Selamat Datang Kembali"
+  },
+  "message471": "Welcome back",
+  "@message471": {
+    "description": "Indonesian UI source: Selamat datang kembali"
+  },
+  "message472": "Completed",
+  "@message472": {
+    "description": "Indonesian UI source: Selesai"
+  },
+  "message473": "Complete",
+  "@message473": {
+    "description": "Indonesian UI source: Selesaikan"
+  },
+  "message474": "Difference",
+  "@message474": {
+    "description": "Indonesian UI source: Selisih"
+  },
+  "message475": "Hide password",
+  "@message475": {
+    "description": "Indonesian UI source: Sembunyikan kata sandi"
+  },
+  "message476": "All",
+  "@message476": {
+    "description": "Indonesian UI source: Semua"
+  },
+  "message477": "All categories",
+  "@message477": {
+    "description": "Indonesian UI source: Semua kategori"
+  },
+  "message478": "Include at least 1 uppercase letter (A–Z).",
+  "@message478": {
+    "description": "Indonesian UI source: Sertakan minimal 1 huruf kapital (A–Z)."
+  },
+  "message479": "Include at least 1 symbol, such as !, @, #, or %.",
+  "@message479": {
+    "description": "Indonesian UI source: Sertakan minimal 1 simbol, misalnya !, @, #, atau %."
+  },
+  "message480": "Unable to save your session securely. Try again.",
+  "@message480": {
+    "description": "Indonesian UI source: Sesi belum dapat disimpan dengan aman. Coba lagi."
+  },
+  "message481": "Your session has expired. Sign in again to continue.",
+  "@message481": {
+    "description": "Indonesian UI source: Sesi berakhir. Masuk kembali untuk melanjutkan."
+  },
+  "message482": "Your local session was cleared. Server session revocation could not be confirmed.",
+  "@message482": {
+    "description": "Indonesian UI source: Sesi lokal sudah dihapus. Pencabutan sesi server belum dapat dikonfirmasi."
+  },
+  "message483": "Make It Work for You",
+  "@message483": {
+    "description": "Indonesian UI source: Sesuaikan Dengan Kondisimu"
+  },
+  "message484": "Adjust your search to fit your remaining budget.",
+  "@message484": {
+    "description": "Indonesian UI source: Sesuaikan pencarian dengan sisa uangmu."
+  },
+  "message485": "Customize your app experience.",
+  "@message485": {
+    "description": "Indonesian UI source: Sesuaikan pengalaman aplikasi."
+  },
+  "message486": "Every Month",
+  "@message486": {
+    "description": "Indonesian UI source: Setiap Bulan"
+  },
+  "message487": "Every Week",
+  "@message487": {
+    "description": "Indonesian UI source: Setiap Minggu"
+  },
+  "message488": "Every month",
+  "@message488": {
+    "description": "Indonesian UI source: Setiap bulan"
+  },
+  "message489": "Every week",
+  "@message489": {
+    "description": "Indonesian UI source: Setiap minggu"
+  },
+  "message490": "Set Up Your Finances",
+  "@message490": {
+    "description": "Indonesian UI source: Siapkan Keuanganmu"
+  },
+  "message491": "Set up your finances first",
+  "@message491": {
+    "description": "Indonesian UI source: Siapkan keuanganmu dulu"
+  },
+  "message492": "Please try again.",
+  "@message492": {
+    "description": "Indonesian UI source: Silakan coba lagi."
+  },
+  "message493": "Save",
+  "@message493": {
+    "description": "Indonesian UI source: Simpan"
+  },
+  "message494": "Save & Get Started",
+  "@message494": {
+    "description": "Indonesian UI source: Simpan & Mulai"
+  },
+  "message495": "Save Password",
+  "@message495": {
+    "description": "Indonesian UI source: Simpan Kata Sandi"
+  },
+  "message496": "Save Bill",
+  "@message496": {
+    "description": "Indonesian UI source: Simpan Kewajiban"
+  },
+  "message497": "Save Changes",
+  "@message497": {
+    "description": "Indonesian UI source: Simpan Perubahan"
+  },
+  "message498": "Save Preferences",
+  "@message498": {
+    "description": "Indonesian UI source: Simpan Preferensi"
+  },
+  "message499": "Save new password",
+  "@message499": {
+    "description": "Indonesian UI source: Simpan kata sandi baru"
+  },
+  "message500": "Save settings",
+  "@message500": {
+    "description": "Indonesian UI source: Simpan pengaturan"
+  },
+  "message501": "Simulation",
+  "@message501": {
+    "description": "Indonesian UI source: Simulasi"
+  },
+  "message502": "Savings Simulation",
+  "@message502": {
+    "description": "Indonesian UI source: Simulasi Hemat"
+  },
+  "message503": "Simulations do not save transactions.",
+  "@message503": {
+    "description": "Indonesian UI source: Simulasi tidak menyimpan transaksi."
+  },
+  "message504": "Safe to Spend Today",
+  "@message504": {
+    "description": "Indonesian UI source: Sisa Aman Hari Ini"
+  },
+  "message505": "Combined remaining funds",
+  "@message505": {
+    "description": "Indonesian UI source: Sisa dana gabungan"
+  },
+  "message506": "Remaining today: {p0}",
+  "@message506": {
+    "description": "Indonesian UI source: Sisa hari ini: {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message507": "Daily remainder",
+  "@message507": {
+    "description": "Indonesian UI source: Sisa harian"
+  },
+  "message508": "Time until next income",
+  "@message508": {
+    "description": "Indonesian UI source: Sisa waktu hingga pemasukan"
+  },
+  "message509": "Set aside money for essential bills first.",
+  "@message509": {
+    "description": "Indonesian UI source: Sisihkan kebutuhan yang wajib dibayar terlebih dahulu."
+  },
+  "message510": "Financial status",
+  "@message510": {
+    "description": "Indonesian UI source: Status keuangan"
+  },
+  "message511": "Status: {p0}",
+  "@message511": {
+    "description": "Indonesian UI source: Status {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message512": "Have you paid this bill?",
+  "@message512": {
+    "description": "Indonesian UI source: Sudah membayar tagihan?"
+  },
+  "message513": "Already have an account?",
+  "@message513": {
+    "description": "Indonesian UI source: Sudah punya akun?"
+  },
+  "message514": "Already have an account? Sign in",
+  "@message514": {
+    "description": "Indonesian UI source: Sudah punya akun? Masuk"
+  },
+  "message515": "Already verified? Sign in",
+  "@message515": {
+    "description": "Indonesian UI source: Sudah terverifikasi? Masuk"
+  },
+  "message516": "Income Source",
+  "@message516": {
+    "description": "Indonesian UI source: Sumber Pemasukan"
+  },
+  "message517": "Source: Google Maps",
+  "@message517": {
+    "description": "Indonesian UI source: Sumber: Google Maps"
+  },
+  "message518": "Sources: {p0}",
+  "@message518": {
+    "description": "Indonesian UI source: Sumber: {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message519": "Active Bills",
+  "@message519": {
+    "description": "Indonesian UI source: Tagihan Aktif"
+  },
+  "message520": "Bills and reserves",
+  "@message520": {
+    "description": "Indonesian UI source: Tagihan dan dana cadangan"
+  },
+  "message521": "Your bills and reminders are private.",
+  "@message521": {
+    "description": "Indonesian UI source: Tagihan dan pengingat bersifat pribadi."
+  },
+  "message522": "Bills approaching their due date",
+  "@message522": {
+    "description": "Indonesian UI source: Tagihan mendekati jatuh tempo"
+  },
+  "message523": "Bill {p0} will be deleted. Your available funds will be updated.",
+  "@message523": {
+    "description": "Indonesian UI source: Tagihan {p0} akan dihapus. Dana tersedia akan diperbarui.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message524": "Bill {p0} will be deleted. Its payment transaction will remain in your history.",
+  "@message524": {
+    "description": "Indonesian UI source: Tagihan {p0} akan dihapus. Transaksi pelunasannya tetap ada di riwayat.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message525": "Add Bill",
+  "@message525": {
+    "description": "Indonesian UI source: Tambah Kewajiban"
+  },
+  "message526": "Add Reminder",
+  "@message526": {
+    "description": "Indonesian UI source: Tambah Pengingat"
+  },
+  "message527": "Add Bill",
+  "@message527": {
+    "description": "Indonesian UI source: Tambah Tagihan"
+  },
+  "message528": "Add bill",
+  "@message528": {
+    "description": "Indonesian UI source: Tambah kewajiban"
+  },
+  "message529": "Record more expenses so the system can estimate your average spending.",
+  "@message529": {
+    "description": "Indonesian UI source: Tambah riwayat pengeluaran agar sistem bisa mengestimasi rata-rata belanjamu."
+  },
+  "message530": "Appearance",
+  "@message530": {
+    "description": "Indonesian UI source: Tampilan"
+  },
+  "message531": "Show password",
+  "@message531": {
+    "description": "Indonesian UI source: Tampilkan kata sandi"
+  },
+  "message532": "Mark as Paid",
+  "@message532": {
+    "description": "Indonesian UI source: Tandai Lunas"
+  },
+  "message533": "Mark as Completed",
+  "@message533": {
+    "description": "Indonesian UI source: Tandai Selesai"
+  },
+  "message534": "Date",
+  "@message534": {
+    "description": "Indonesian UI source: Tanggal"
+  },
+  "message535": "Unable to load the account date.",
+  "@message535": {
+    "description": "Indonesian UI source: Tanggal akun belum dapat dimuat."
+  },
+  "message536": "The date must be after today.",
+  "@message536": {
+    "description": "Indonesian UI source: Tanggal harus setelah hari ini."
+  },
+  "message537": "Next income date",
+  "@message537": {
+    "description": "Indonesian UI source: Tanggal pemasukan berikutnya"
+  },
+  "message538": "Next income date (optional)",
+  "@message538": {
+    "description": "Indonesian UI source: Tanggal pemasukan berikutnya (opsional)"
+  },
+  "message539": "Reminder date",
+  "@message539": {
+    "description": "Indonesian UI source: Tanggal pengingat"
+  },
+  "message540": "The date cannot be in the future.",
+  "@message540": {
+    "description": "Indonesian UI source: Tanggal tidak boleh di masa depan."
+  },
+  "message541": "Transaction date",
+  "@message541": {
+    "description": "Indonesian UI source: Tanggal transaksi"
+  },
+  "message542": "Ask AI",
+  "@message542": {
+    "description": "Indonesian UI source: Tanya AI"
+  },
+  "message543": "Ask Rantau AI about your finances.",
+  "@message543": {
+    "description": "Indonesian UI source: Tanya AI Rantau tentang kondisi uangmu."
+  },
+  "message544": "Ask about your finances or find calmer ways to manage your spending.",
+  "@message544": {
+    "description": "Indonesian UI source: Tanya kondisi uangmu atau cari cara mengatur pengeluaran dengan lebih tenang."
+  },
+  "message545": "Ask something...",
+  "@message545": {
+    "description": "Indonesian UI source: Tanyakan sesuatu..."
+  },
+  "message546": "Ask about your money and daily needs.",
+  "@message546": {
+    "description": "Indonesian UI source: Tanyakan tentang uang dan kebutuhanmu."
+  },
+  "message547": "Recovery link or token",
+  "@message547": {
+    "description": "Indonesian UI source: Tautan atau token pemulihan"
+  },
+  "message548": "Verification link or token",
+  "@message548": {
+    "description": "Indonesian UI source: Tautan atau token verifikasi"
+  },
+  "message549": "Unable to open the link. Try again.",
+  "@message549": {
+    "description": "Indonesian UI source: Tautan belum dapat dibuka. Coba lagi."
+  },
+  "message550": "A link for this place is not available yet.",
+  "@message550": {
+    "description": "Indonesian UI source: Tautan tempat belum tersedia."
+  },
+  "message551": "Spent: {p0}",
+  "@message551": {
+    "description": "Indonesian UI source: Telah digunakan: {p0}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message552": "Your Financial\nJourney Companion.",
+  "@message552": {
+    "description": "Indonesian UI source: Teman Perjalanan / Finansialmu."
+  },
+  "message553": "Paste the link from your email",
+  "@message553": {
+    "description": "Indonesian UI source: Tempel tautan dari email"
+  },
+  "message554": "Paste the link from your email, then create a new password.",
+  "@message554": {
+    "description": "Indonesian UI source: Tempel tautan dari email, lalu buat kata sandi baru."
+  },
+  "message555": "On time",
+  "@message555": {
+    "description": "Indonesian UI source: Tepat waktu"
+  },
+  "message556": "Light Mode",
+  "@message556": {
+    "description": "Indonesian UI source: Terang (Light Mode)"
+  },
+  "message557": "Overdue by {count0, plural, =1{{p0} day} other{{p0} days}}",
+  "@message557": {
+    "description": "Indonesian UI source: Terlewat {p0} hari",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message558": "Includes bill payments; this differs from the daily spending calculation.",
+  "@message558": {
+    "description": "Indonesian UI source: Termasuk transaksi pelunasan tagihan; berbeda dari perhitungan belanja harian."
+  },
+  "message559": "Spent today",
+  "@message559": {
+    "description": "Indonesian UI source: Terpakai hari ini"
+  },
+  "message560": "No notes",
+  "@message560": {
+    "description": "Indonesian UI source: Tidak ada catatan"
+  },
+  "message561": "No bills match this filter",
+  "@message561": {
+    "description": "Indonesian UI source: Tidak ada tagihan pada filter ini"
+  },
+  "message562": "Unable to connect. Check your connection and try again.",
+  "@message562": {
+    "description": "Indonesian UI source: Tidak dapat terhubung. Periksa koneksi lalu coba lagi."
+  },
+  "message563": "Leave",
+  "@message563": {
+    "description": "Indonesian UI source: Tinggalkan"
+  },
+  "message564": "Leave this form?",
+  "@message564": {
+    "description": "Indonesian UI source: Tinggalkan isian?"
+  },
+  "message565": "Write a question",
+  "@message565": {
+    "description": "Indonesian UI source: Tulis pertanyaan"
+  },
+  "message566": "Write a question first.",
+  "@message566": {
+    "description": "Indonesian UI source: Tulis pertanyaan terlebih dahulu."
+  },
+  "message567": "Close",
+  "@message567": {
+    "description": "Indonesian UI source: Tutup"
+  },
+  "message568": "Close chat",
+  "@message568": {
+    "description": "Indonesian UI source: Tutup chat"
+  },
+  "message569": "Transactions",
+  "@message569": {
+    "description": "Indonesian UI source: Transaksi"
+  },
+  "message570": "Transaction Saved",
+  "@message570": {
+    "description": "Indonesian UI source: Transaksi Tersimpan"
+  },
+  "message571": "Only the note of a bill payment can be edited.",
+  "@message571": {
+    "description": "Indonesian UI source: Transaksi pelunasan tagihan hanya dapat diubah catatannya."
+  },
+  "message572": "Transaction not found",
+  "@message572": {
+    "description": "Indonesian UI source: Transaksi tidak ditemukan"
+  },
+  "message573": "Transaction {p0} for {p1} will be deleted. Your available funds will be recalculated.",
+  "@message573": {
+    "description": "Indonesian UI source: Transaksi {p0} sebesar {p1} akan dihapus. Dana tersedia ikut dihitung ulang.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "message574": "Money available after setting aside bills and reserves.",
+  "@message574": {
+    "description": "Indonesian UI source: Uang yang bisa digunakan setelah menyisihkan kewajiban dan cadangan."
+  },
+  "message575": "Edit Allocation",
+  "@message575": {
+    "description": "Indonesian UI source: Ubah Alokasi"
+  },
+  "message576": "Edit Bill",
+  "@message576": {
+    "description": "Indonesian UI source: Ubah Kewajiban"
+  },
+  "message577": "Change profile photo",
+  "@message577": {
+    "description": "Indonesian UI source: Ubah foto profil"
+  },
+  "message578": "Repeat your password",
+  "@message578": {
+    "description": "Indonesian UI source: Ulangi kata sandi"
+  },
+  "message579": "Photo uploads are not available from the server yet.",
+  "@message579": {
+    "description": "Indonesian UI source: Unggah foto belum tersedia dari server."
+  },
+  "message580": "Verify & Sign In",
+  "@message580": {
+    "description": "Indonesian UI source: Verifikasi & Masuk"
+  },
+  "message581": "Time",
+  "@message581": {
+    "description": "Indonesian UI source: Waktu"
+  },
+  "message582": "The reminder time has passed. Choose a shorter lead time.",
+  "@message582": {
+    "description": "Indonesian UI source: Waktu pengingat sudah lewat. Pilih jeda yang lebih singkat."
+  },
+  "message583": "Watch Spending",
+  "@message583": {
+    "description": "Indonesian UI source: Waspada"
+  },
+  "message584": "Yes, Discard",
+  "@message584": {
+    "description": "Indonesian UI source: Ya, Buang"
+  },
+  "message585": "Yes, Delete",
+  "@message585": {
+    "description": "Indonesian UI source: Ya, Hapus"
+  },
+  "message586": "Yes, Sign Out",
+  "@message586": {
+    "description": "Indonesian UI source: Ya, Keluar"
+  },
+  "message587": "Yes, It Is Paid",
+  "@message587": {
+    "description": "Indonesian UI source: Ya, Sudah Lunas"
+  },
+  "message588": "Are You Sure You Want to Sign Out?",
+  "@message588": {
+    "description": "Indonesian UI source: Yakin Untuk Keluar Dari Akun?"
+  },
+  "message589": "Let us check your finances today.",
+  "@message589": {
+    "description": "Indonesian UI source: Yuk, lihat kondisi keuanganmu hari ini."
+  },
+  "message590": "A new token has been sent.",
+  "@message590": {
+    "description": "Indonesian UI source: Token baru dikirim."
+  },
+  "message591": "Reset token",
+  "@message591": {
+    "description": "Indonesian UI source: Token reset"
+  },
+  "message592": "days",
+  "@message592": {
+    "description": "Indonesian UI source: hari"
+  },
+  "message593": "months",
+  "@message593": {
+    "description": "Indonesian UI source: bulan"
+  },
+  "message594": "{count0, plural, =1{{p0} day} other{{p0} days}}",
+  "@message594": {
+    "description": "Indonesian UI source: {p0} hari",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message595": "In {count0, plural, =1{{p0} day} other{{p0} days}}",
+  "@message595": {
+    "description": "Indonesian UI source: {p0} hari lagi",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message596": "{count0, plural, =1{{p0} day} other{{p0} days}} remaining",
+  "@message596": {
+    "description": "Indonesian UI source: {p0} hari tersisa",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message597": "{count0, plural, =1{{p0} second} other{{p0} seconds}}",
+  "@message597": {
+    "description": "Indonesian UI source: {p0} detik",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message598": "{count0, plural, =1{{p0} minute} other{{p0} minutes}} before",
+  "@message598": {
+    "description": "Indonesian UI source: {p0} menit sebelumnya",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message599": "{p0}/day",
+  "@message599": {
+    "description": "Indonesian UI source: {p0}/hari",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message600": "{p0} ÷ {p1} per day",
+  "@message600": {
+    "description": "Indonesian UI source: {p0} ÷ {p1} per hari",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "message601": "{p0} spent out of {p1}",
+  "@message601": {
+    "description": "Indonesian UI source: {p0} telah digunakan dari {p1}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "message602": "{count0, plural, =1{{p0} day} other{{p0} days}}, starting {p1}",
+  "@message602": {
+    "description": "Indonesian UI source: {p0} hari, mulai {p1}",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message603": "AI Companion tips",
+  "@message603": {
+    "description": "Indonesian UI source: Tips AI Companion"
+  },
+  "message604": "{p0} will be removed from this plan.",
+  "@message604": {
+    "description": "Indonesian UI source: {p0} akan dikeluarkan dari rencana ini.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "message605": "{count0, plural, =1{{p0} day} other{{p0} days}} until your next income.",
+  "@message605": {
+    "description": "Indonesian UI source: {p0} hari hingga pemasukan berikutnya.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message606": "{count0, plural, =1{{p0} day} other{{p0} days}} until income",
+  "@message606": {
+    "description": "Indonesian UI source: {p0} hari sampai pemasukan",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "count0": {
+        "type": "num",
+        "description": "Absolute numeric value of p0 for English plurals."
+      }
+    }
+  },
+  "message607": "{p0} {p1} will be recorded as an expense and will no longer reduce available funds as a pending bill.",
+  "@message607": {
+    "description": "Indonesian UI source: {p0} {p1} akan menjadi pengeluaran dan tidak lagi mengurangi dana tersedia sebagai kewajiban tertunda.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "message608": "{p0} {p1} {p2} in your history. The system has updated your financial summary.",
+  "@message608": {
+    "description": "Indonesian UI source: {p0} {p1} {p2} di riwayat. Ringkasan keuangan telah diperbarui oleh sistem.",
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "message609": "Language follows your device",
+  "@message609": {
+    "description": "Indonesian UI source: Bahasa mengikuti perangkat"
+  },
+  "message610": "Language saved on this device.",
+  "@message610": {
+    "description": "Indonesian UI source: Bahasa tersimpan di perangkat ini."
+  },
+  "message611": "Language changed, but could not be saved. Try again.",
+  "@message611": {
+    "description": "Indonesian UI source: Bahasa berubah, tetapi belum dapat disimpan. Coba lagi."
+  },
+  "message612": "Follow device",
+  "@message612": {
+    "description": "Indonesian UI source: Mengikuti perangkat"
+  },
+  "message613": "The email or password is incorrect.",
+  "@message613": {
+    "description": "Indonesian UI source: Email atau kata sandi tidak sesuai."
+  },
+  "message614": "Too many requests. Try again later.",
+  "@message614": {
+    "description": "Indonesian UI source: Terlalu banyak permintaan. Coba lagi nanti."
+  },
+  "message615": "The link or token is invalid or has expired.",
+  "@message615": {
+    "description": "Indonesian UI source: Tautan atau token sudah tidak valid."
+  },
+  "message616": "The AI service is unavailable.",
+  "@message616": {
+    "description": "Indonesian UI source: Layanan AI sedang tidak tersedia."
+  },
+  "message617": "was added",
+  "@message617": {
+    "description": "Transaction success verb"
+  },
+  "message618": "was updated",
+  "@message618": {
+    "description": "Transaction success verb"
+  },
+  "message619": "Food & Drinks",
+  "@message619": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message620": "Transport",
+  "@message620": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message621": "Essentials",
+  "@message621": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message622": "Rent & Housing",
+  "@message622": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message623": "Internet & Phone",
+  "@message623": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message624": "Education",
+  "@message624": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message625": "Entertainment",
+  "@message625": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message626": "Bills",
+  "@message626": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message627": "Family Support",
+  "@message627": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message628": "Scholarship",
+  "@message628": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message629": "Salary / Part-Time",
+  "@message629": {
+    "description": "Built-in category label, only when is_default is true."
+  },
+  "message630": "name@example.com",
+  "@message630": {
+    "description": "Email input example, not user data"
+  }
+}

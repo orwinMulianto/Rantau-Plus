@@ -14,21 +14,22 @@ abstract final class AppColors {
 }
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.primary,
-    brightness: Brightness.light,
-  ).copyWith(
-    primary: AppColors.primary,
-    onPrimary: AppColors.surface,
-    primaryContainer: AppColors.lightBlue,
-    onPrimaryContainer: AppColors.primary,
-    tertiary: AppColors.orange,
-    onTertiary: AppColors.textPrimary,
-    surface: AppColors.surface,
-    onSurface: AppColors.textPrimary,
-    onSurfaceVariant: AppColors.textSecondary,
-    outline: AppColors.inputBorder,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: AppColors.primary,
+        onPrimary: AppColors.surface,
+        primaryContainer: AppColors.lightBlue,
+        onPrimaryContainer: AppColors.primary,
+        tertiary: AppColors.orange,
+        onTertiary: AppColors.textPrimary,
+        surface: AppColors.surface,
+        onSurface: AppColors.textPrimary,
+        onSurfaceVariant: AppColors.textSecondary,
+        outline: AppColors.inputBorder,
+      );
 
   final inputBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
@@ -95,17 +96,12 @@ ThemeData buildAppTheme() {
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 24,
-          vertical: 14,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: const StadiumBorder(),
         textStyle: const TextStyle(
           fontFamily: 'PlusJakartaSans',
@@ -123,26 +119,17 @@ ThemeData buildAppTheme() {
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: inputBorder,
       enabledBorder: inputBorder,
       focusedBorder: inputBorder.copyWith(
-        borderSide: const BorderSide(
-          color: AppColors.primary,
-          width: 2,
-        ),
+        borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
       errorBorder: inputBorder.copyWith(
         borderSide: BorderSide(color: scheme.error),
       ),
       focusedErrorBorder: inputBorder.copyWith(
-        borderSide: BorderSide(
-          color: scheme.error,
-          width: 2,
-        ),
+        borderSide: BorderSide(color: scheme.error, width: 2),
       ),
       errorMaxLines: 3,
     ),

@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -7,23 +8,23 @@ class RiskStatusStyle {
   const RiskStatusStyle._(this.label, this.background, this.foreground);
 
   factory RiskStatusStyle.of(String status) => switch (status) {
-    'AMAN' => const RiskStatusStyle._(
-      'Aman',
+    'AMAN' => RiskStatusStyle._(
+      tr("Aman"),
       AppColors.jejakMint,
       AppColors.batuLaut,
     ),
-    'WASPADA' => const RiskStatusStyle._(
-      'Waspada',
+    'WASPADA' => RiskStatusStyle._(
+      tr("Waspada"),
       AppColors.suryaPlus,
       AppColors.batuLaut,
     ),
-    'BERISIKO' => const RiskStatusStyle._(
-      'Berisiko',
+    'BERISIKO' => RiskStatusStyle._(
+      tr("Berisiko"),
       AppColors.karang,
       Colors.white,
     ),
-    _ => const RiskStatusStyle._(
-      'Belum cukup data',
+    _ => RiskStatusStyle._(
+      tr("Belum cukup data"),
       AppColors.embunPagi,
       AppColors.ombakTua,
     ),
@@ -41,6 +42,8 @@ class RiskStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final style = RiskStatusStyle.of(status);
     return DecoratedBox(
       decoration: BoxDecoration(

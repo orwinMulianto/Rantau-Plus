@@ -1,3 +1,4 @@
+import '../../l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,6 +14,8 @@ class RantauTextFormField extends FormField<String> {
     super.validator,
     super.forceErrorText,
     super.enabled = true,
+    Color? borderColor,
+    double borderWidth = 1,
     TextStyle? style,
     TextInputType? keyboardType,
     TextInputAction? textInputAction,
@@ -32,6 +35,8 @@ class RantauTextFormField extends FormField<String> {
          builder: (field) => _InputSurface(
            focusNode: focusNode,
            error: field.errorText,
+           normalBorderColor: borderColor,
+           normalBorderWidth: borderWidth,
            child: TextField(
              controller: controller,
              focusNode: focusNode,
@@ -98,6 +103,12 @@ class _RantauTextFormFieldState extends FormFieldState<String> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    Localizations.maybeLocaleOf(context);
+  }
+
+  @override
   void reset() {
     _field.controller.text = widget.initialValue ?? '';
     super.reset();
@@ -115,11 +126,15 @@ class _InputSurface extends StatelessWidget {
     required this.focusNode,
     required this.error,
     required this.child,
+    this.normalBorderColor,
+    this.normalBorderWidth = 1,
   });
 
   final FocusNode focusNode;
   final String? error;
   final Widget child;
+  final Color? normalBorderColor;
+  final double normalBorderWidth;
 
   // Shared error red matches the requested input state.
   static const errorColor = Color(0xFFFF4D5A);
@@ -136,7 +151,7 @@ class _InputSurface extends StatelessWidget {
             ? errorColor
             : focusNode.hasFocus
             ? AppColors.primary
-            : AppColors.inputBorder;
+            : normalBorderColor ?? AppColors.inputBorder;
         return AnimatedContainer(
           duration: reduceMotion
               ? Duration.zero
@@ -158,7 +173,13 @@ class _InputSurface extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: borderColor,
-              width: invalid || focusNode.hasFocus ? 2 : 1,
+              width: invalid
+                  ? 2
+                  : normalBorderWidth > 1
+                  ? normalBorderWidth
+                  : focusNode.hasFocus
+                  ? 2
+                  : 1,
             ),
           ),
           // Fixed inset prevents the text shifting as the border changes width.
@@ -210,6 +231,7 @@ class _InputErrorPanelState extends State<_InputErrorPanel> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
     final visible = widget.message?.isNotEmpty ?? false;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return ExcludeSemantics(
@@ -227,7 +249,7 @@ class _InputErrorPanelState extends State<_InputErrorPanel> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 7, 12, 8),
               child: Text(
-                _lastMessage,
+                localizeError(_lastMessage),
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,

@@ -19,6 +19,7 @@ import (
 	"rantauplus/backend/internal/modules/assistant"
 	"rantauplus/backend/internal/modules/auth"
 	"rantauplus/backend/internal/modules/finance"
+	"rantauplus/backend/internal/modules/food"
 )
 
 func main() {
@@ -75,16 +76,17 @@ func run() error {
 	}
 
 	gin.SetMode(gin.ReleaseMode)
+	placesClient := places.New(cfg.PlacesAPIKey)
 	var assistantService *assistant.Service
 	if cfg.AIServiceURL != "" {
 		client, err := assistantclient.NewClient(cfg.AIServiceURL)
 		if err != nil {
 			return err
 		}
-		assistantService = assistant.NewCompanion(client, places.New(cfg.PlacesAPIKey))
+		assistantService = assistant.NewCompanion(client, placesClient)
 	}
 	chatLimit := assistant.ChatLimit{Messages: cfg.ChatRateLimit, Window: cfg.ChatRateWindow}
-	routes := httpserver.New(cfg.DemoEnabled, assistantService, checkDatabase, authService, setupService, chatLimit)
+	routes := httpserver.New(cfg.DemoEnabled, assistantService, checkDatabase, authService, setupService, chatLimit, food.NewService(placesClient, authService))
 	if cfg.Auth != nil {
 		if err := routes.SetTrustedProxies(cfg.Auth.TrustedProxies); err != nil {
 			return errors.New("AUTH_TRUSTED_PROXIES harus berisi IP atau CIDR yang valid")

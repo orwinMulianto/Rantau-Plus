@@ -4,7 +4,9 @@ import 'financial_setup_api.dart';
 
 class FinancialOnboardingContext {
   const FinancialOnboardingContext({
-    required this.today, required this.setup, required this.carryOver,
+    required this.today,
+    required this.setup,
+    required this.carryOver,
   });
   final DateTime today;
   final SetupDraft? setup;
@@ -18,15 +20,21 @@ class FinancialOnboardingApi {
 
   Future<FinancialOnboardingContext> load() async {
     final response = await api.request(
-      'GET', '/api/v1/finance/setup', private: true);
+      'GET',
+      '/api/v1/finance/setup',
+      private: true,
+    );
     final payload = RantauApi.data(response);
     final setup = payload['setup'] as Map<String, dynamic>?;
     final carryOver = payload['carry_over'] as List<dynamic>? ?? const [];
     return FinancialOnboardingContext(
       today: DateTime.parse(payload['today'] as String),
       setup: setup == null ? null : SetupDraft.fromJson(setup),
-      carryOver: List.unmodifiable(carryOver.map((item) =>
-        SetupObligation.fromJson(item as Map<String, dynamic>))),
+      carryOver: List.unmodifiable(
+        carryOver.map(
+          (item) => SetupObligation.fromJson(item as Map<String, dynamic>),
+        ),
+      ),
     );
   }
 

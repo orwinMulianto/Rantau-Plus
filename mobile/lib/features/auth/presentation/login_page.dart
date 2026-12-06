@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -40,9 +41,9 @@ class _LoginPageState extends State<LoginPage> {
 
   String? _validateEmail(String? value) {
     final email = (value ?? '').trim();
-    if (email.isEmpty) return 'Email wajib diisi.';
+    if (email.isEmpty) return tr("Email wajib diisi.");
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      return 'Masukkan alamat email yang valid.';
+      return tr("Masukkan alamat email yang valid.");
     }
     // An empty error marks the email border without duplicating the shared
     // credential message, which appears below the password field.
@@ -52,7 +53,7 @@ class _LoginPageState extends State<LoginPage> {
   String? _validatePassword(String? value) {
     // Login must still accept passwords from existing accounts.
     return value == null || value.isEmpty
-        ? 'Kata sandi wajib diisi.'
+        ? tr("Kata sandi wajib diisi.")
         : _credentialError;
   }
 
@@ -104,16 +105,16 @@ class _LoginPageState extends State<LoginPage> {
       _showError(error.message, credentials: error.statusCode == 401);
       return;
     } on SessionStorageFailure {
-      _showError('Sesi belum dapat disimpan dengan aman. Coba lagi.');
+      _showError(tr("Sesi belum dapat disimpan dengan aman. Coba lagi."));
       return;
     } on TimeoutException {
-      _showError('Koneksi terlalu lama. Silakan coba lagi.');
+      _showError(tr("Koneksi terlalu lama. Silakan coba lagi."));
       return;
     } on http.ClientException {
-      _showError('Tidak dapat terhubung. Periksa koneksi lalu coba lagi.');
+      _showError(tr("Tidak dapat terhubung. Periksa koneksi lalu coba lagi."));
       return;
     } catch (_) {
-      _showError('Belum berhasil masuk. Silakan coba lagi.');
+      _showError(tr("Belum berhasil masuk. Silakan coba lagi."));
       return;
     }
     if (!mounted) return;
@@ -132,115 +133,122 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) => AuthPageScaffold(
-    busy: _busy,
-    child: AutofillGroup(
-      onDisposeAction: AutofillContextAction.cancel,
-      child: Form(
-        key: _form,
-        autovalidateMode: _submitted
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AuthHeading(
-              'Selamat Datang Kembali',
-              'Masuk untuk melanjutkan rencana keuanganmu.',
-            ),
-            const SizedBox(height: 32),
-            RantauLabeledField(
-              fieldKey: const Key('login-email'),
-              label: 'Email',
-              controller: _email,
-              focusNode: _emailFocus,
-              enabled: !_busy,
-              hint: 'nama@email.com',
-              validator: _validateEmail,
-              onChanged: _clearError,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.username],
-              onSubmitted: (_) => _passwordFocus.requestFocus(),
-            ),
-            const SizedBox(height: 24),
-            RantauLabeledField(
-              fieldKey: const Key('login-password'),
-              label: 'Kata Sandi',
-              controller: _password,
-              focusNode: _passwordFocus,
-              enabled: !_busy,
-              hint: 'Masukkan kata sandi',
-              password: true,
-              validator: _validatePassword,
-              onChanged: _clearError,
-              autofillHints: const [AutofillHints.password],
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 140,
-                  child: CheckboxListTile(
-                    key: const Key('login-remember'),
-                    value: _remember,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    dense: true,
-                    onChanged: _busy
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return AuthPageScaffold(
+      busy: _busy,
+      child: AutofillGroup(
+        onDisposeAction: AutofillContextAction.cancel,
+        child: Form(
+          key: _form,
+          autovalidateMode: _submitted
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthHeading(
+                tr("Selamat Datang Kembali"),
+                tr("Masuk untuk melanjutkan rencana keuanganmu."),
+              ),
+              const SizedBox(height: 32),
+              RantauLabeledField(
+                fieldKey: const Key('login-email'),
+                label: 'Email',
+                controller: _email,
+                focusNode: _emailFocus,
+                enabled: !_busy,
+                hint: tr('nama@email.com'),
+                validator: _validateEmail,
+                onChanged: _clearError,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.username],
+                onSubmitted: (_) => _passwordFocus.requestFocus(),
+              ),
+              const SizedBox(height: 24),
+              RantauLabeledField(
+                fieldKey: const Key('login-password'),
+                label: tr("Kata Sandi"),
+                controller: _password,
+                focusNode: _passwordFocus,
+                enabled: !_busy,
+                hint: tr("Masukkan kata sandi"),
+                password: true,
+                validator: _validatePassword,
+                onChanged: _clearError,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 140,
+                    child: CheckboxListTile(
+                      key: const Key('login-remember'),
+                      value: _remember,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      dense: true,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(() {
+                              _remember = value ?? false;
+                            }),
+                      title: Text(
+                        tr("Ingat saya"),
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy
                         ? null
-                        : (value) => setState(() {
-                            _remember = value ?? false;
-                          }),
-                    title: const Text(
-                      'Ingat saya',
-                      style: TextStyle(fontSize: 12),
+                        : () {
+                            _password.clear();
+                            _clearError('');
+                            widget.onForgotPassword();
+                          },
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      textStyle: const TextStyle(
+                        fontSize: 12,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
+                    child: Text(tr("Lupa Kata Sandi?")),
                   ),
-                ),
-                TextButton(
-                  onPressed: _busy
-                      ? null
-                      : () {
-                          _password.clear();
-                          _clearError('');
-                          widget.onForgotPassword();
-                        },
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    textStyle: const TextStyle(
-                      fontSize: 12,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                  child: const Text('Lupa Kata Sandi?'),
+                ],
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                RantauNotice(
+                  _error!,
+                  error: true,
+                  key: const Key('login-error'),
                 ),
               ],
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 16),
-              RantauNotice(_error!, error: true, key: const Key('login-error')),
-            ],
-            const SizedBox(height: 32),
-            AuthPrimaryButton(
-              buttonKey: const Key('login-submit'),
-              label: 'Masuk',
-              busy: _busy,
-              onPressed: _submit,
-            ),
-            if (widget.onRegister != null) ...[
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: _busy ? null : widget.onRegister,
-                child: const Text('Belum punya akun? Daftar'),
+              const SizedBox(height: 32),
+              AuthPrimaryButton(
+                buttonKey: const Key('login-submit'),
+                label: tr("Masuk"),
+                busy: _busy,
+                onPressed: _submit,
               ),
+              if (widget.onRegister != null) ...[
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: _busy ? null : widget.onRegister,
+                  child: Text(tr("Belum punya akun? Daftar")),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

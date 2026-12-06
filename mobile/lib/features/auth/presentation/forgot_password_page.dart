@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/labeled_field.dart';
@@ -37,9 +38,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return AuthLayout(
-      title: 'Lupa kata sandi',
-      subtitle: 'Masukkan email akunmu. Kami akan mengirim token reset.',
+      title: tr("Lupa kata sandi"),
+      subtitle: tr("Masukkan email akunmu. Kami akan mengirim token reset."),
       children: [
         Form(
           key: formKey,
@@ -58,7 +61,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
           ),
         ),
         if (error != null) AuthMessage(error!),
-        SubmitButton(label: 'Kirim token reset', busy: busy, onPressed: _send),
+        SubmitButton(
+          label: tr("Kirim token reset"),
+          busy: busy,
+          onPressed: _send,
+        ),
       ],
     );
   }
@@ -101,24 +108,29 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).popUntil((route) => route.isFirst);
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Kata sandi diperbarui. Masuk dengan kata sandi baru.'),
+      SnackBar(
+        content: Text(
+          tr("Kata sandi diperbarui. Masuk dengan kata sandi baru."),
+        ),
       ),
     );
   });
 
   Future<void> _resend() => submit(() async {
     await widget.authApi.forgotPassword(widget.email);
-    if (mounted) setState(() => notice = 'Token baru dikirim.');
+    if (mounted) setState(() => notice = tr("Token baru dikirim."));
   }, validate: false);
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return AuthLayout(
-      title: 'Buat kata sandi baru',
-      subtitle:
-          'Jika ${widget.email} terdaftar, token reset sudah dikirim ke email '
-          'itu. Token berlaku 30 menit.',
+      title: tr("Buat kata sandi baru"),
+      subtitle: tr(
+        "Jika {p0} terdaftar, token reset sudah dikirim ke email itu. Token berlaku 30 menit.",
+        [widget.email],
+      ),
       children: [
         Form(
           key: formKey,
@@ -127,7 +139,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LabeledField(
-                  label: 'Token reset',
+                  label: tr("Token reset"),
                   child: TextFormField(
                     controller: _token,
                     enabled: !busy,
@@ -140,18 +152,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
                 ),
                 const SizedBox(height: 20),
                 LabeledField(
-                  label: 'Kata sandi baru',
+                  label: tr("Kata sandi baru"),
                   child: PasswordField(
                     controller: _password,
                     enabled: !busy,
                     newPassword: true,
-                    helperText: 'Minimal 15 karakter',
+                    helperText: tr("Minimal 15 karakter"),
                     validator: AuthValidators.newPassword,
                   ),
                 ),
                 const SizedBox(height: 20),
                 LabeledField(
-                  label: 'Konfirmasi kata sandi baru',
+                  label: tr("Konfirmasi kata sandi baru"),
                   child: PasswordField(
                     controller: _confirm,
                     enabled: !busy,
@@ -167,14 +179,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage>
         if (error != null) AuthMessage(error!),
         if (notice != null) AuthMessage(notice!, isError: false),
         SubmitButton(
-          label: 'Simpan kata sandi baru',
+          label: tr("Simpan kata sandi baru"),
           busy: busy,
           onPressed: _reset,
         ),
         Center(
           child: TextButton(
             onPressed: busy ? null : _resend,
-            child: const Text('Kirim ulang token'),
+            child: Text(tr("Kirim ulang token")),
           ),
         ),
       ],

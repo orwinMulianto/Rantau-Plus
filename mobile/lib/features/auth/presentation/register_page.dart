@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rantau_plus/core/network/rantau_api.dart';
@@ -98,149 +99,154 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   @override
-  Widget build(BuildContext context) => AuthPageScaffold(
-    busy: _busy,
-    child: AutofillGroup(
-      onDisposeAction: AutofillContextAction.cancel,
-      child: Form(
-        key: _form,
-        autovalidateMode: _submitted
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AuthHeading(
-              'Buat Akunmu!',
-              'Mulai perjalanan keuanganmu dengan akun baru.',
-            ),
-            const SizedBox(height: 32),
-            RantauLabeledField(
-              fieldKey: const Key('register-name'),
-              label: 'Nama Lengkap',
-              controller: _name,
-              enabled: !_busy,
-              validator: AuthValidation.name,
-              hint: 'Nama lengkapmu',
-              textCapitalization: TextCapitalization.words,
-              autofillHints: const [AutofillHints.name],
-            ),
-            const SizedBox(height: 20),
-            RantauLabeledField(
-              fieldKey: const Key('register-email'),
-              label: 'Email',
-              controller: _email,
-              enabled: !_busy,
-              validator: AuthValidation.email,
-              hint: 'nama@email.com',
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-            ),
-            const SizedBox(height: 20),
-            RantauLabeledField(
-              fieldKey: const Key('register-password'),
-              label: 'Kata Sandi',
-              controller: _password,
-              enabled: !_busy,
-              focusNode: _passwordFocus,
-              serverError: _serverPasswordError,
-              validator: AuthValidation.password,
-              password: true,
-              hint: 'Minimal 8 karakter',
-              helperText: AuthValidation.passwordRules,
-              autofillHints: const [AutofillHints.newPassword],
-              onChanged: (_) {
-                if (_serverPasswordError != null) {
-                  setState(() => _serverPasswordError = null);
-                }
-                if (_submitted) _form.currentState?.validate();
-              },
-            ),
-            const SizedBox(height: 20),
-            RantauLabeledField(
-              fieldKey: const Key('register-confirm'),
-              label: 'Konfirmasi Kata Sandi',
-              controller: _confirm,
-              enabled: !_busy,
-              password: true,
-              hint: 'Ulangi kata sandi',
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
-              validator: (value) => (value ?? '').isEmpty
-                  ? 'Konfirmasi kata sandi wajib diisi.'
-                  : value != _password.text
-                  ? 'Kata sandi belum sama.'
-                  : null,
-              onSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: 16),
-            FormField<bool>(
-              initialValue: false,
-              validator: (value) => value == true
-                  ? null
-                  : 'Persetujuan diperlukan untuk melanjutkan.',
-              builder: (field) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CheckboxListTile(
-                    key: const Key('register-consent'),
-                    value: field.value ?? false,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    onChanged: _busy ? null : field.didChange,
-                    title: const Text(
-                      'Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi.',
-                      style: TextStyle(fontSize: 12, height: 1.5),
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return AuthPageScaffold(
+      busy: _busy,
+      child: AutofillGroup(
+        onDisposeAction: AutofillContextAction.cancel,
+        child: Form(
+          key: _form,
+          autovalidateMode: _submitted
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthHeading(
+                tr("Buat Akunmu!"),
+                tr("Mulai perjalanan keuanganmu dengan akun baru."),
+              ),
+              const SizedBox(height: 32),
+              RantauLabeledField(
+                fieldKey: const Key('register-name'),
+                label: tr("Nama Lengkap"),
+                controller: _name,
+                enabled: !_busy,
+                validator: AuthValidation.name,
+                hint: tr("Nama lengkapmu"),
+                textCapitalization: TextCapitalization.words,
+                autofillHints: const [AutofillHints.name],
+              ),
+              const SizedBox(height: 20),
+              RantauLabeledField(
+                fieldKey: const Key('register-email'),
+                label: 'Email',
+                controller: _email,
+                enabled: !_busy,
+                validator: AuthValidation.email,
+                hint: tr('nama@email.com'),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+              ),
+              const SizedBox(height: 20),
+              RantauLabeledField(
+                fieldKey: const Key('register-password'),
+                label: tr("Kata Sandi"),
+                controller: _password,
+                enabled: !_busy,
+                focusNode: _passwordFocus,
+                serverError: _serverPasswordError,
+                validator: AuthValidation.password,
+                password: true,
+                hint: tr("Minimal 8 karakter"),
+                helperText: AuthValidation.passwordRules,
+                autofillHints: const [AutofillHints.newPassword],
+                onChanged: (_) {
+                  if (_serverPasswordError != null) {
+                    setState(() => _serverPasswordError = null);
+                  }
+                  if (_submitted) _form.currentState?.validate();
+                },
+              ),
+              const SizedBox(height: 20),
+              RantauLabeledField(
+                fieldKey: const Key('register-confirm'),
+                label: tr("Konfirmasi Kata Sandi"),
+                controller: _confirm,
+                enabled: !_busy,
+                password: true,
+                hint: tr("Ulangi kata sandi"),
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                validator: (value) => (value ?? '').isEmpty
+                    ? 'Konfirmasi kata sandi wajib diisi.'
+                    : value != _password.text
+                    ? 'Kata sandi belum sama.'
+                    : null,
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: 16),
+              FormField<bool>(
+                initialValue: false,
+                validator: (value) => value == true
+                    ? null
+                    : 'Persetujuan diperlukan untuk melanjutkan.',
+                builder: (field) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CheckboxListTile(
+                      key: const Key('register-consent'),
+                      value: field.value ?? false,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: _busy ? null : field.didChange,
+                      title: Text(
+                        tr(
+                          "Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi.",
+                        ),
+                        style: TextStyle(fontSize: 12, height: 1.5),
+                      ),
                     ),
-                  ),
-                  AnimatedSize(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    alignment: Alignment.topCenter,
-                    child: field.hasError
-                        ? Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF4D5A),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                field.errorText!,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
+                    AnimatedSize(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 220),
+                      alignment: Alignment.topCenter,
+                      child: field.hasError
+                          ? Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFF4D5A),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  localizeError(field.errorText!),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (_error != null) ...[
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                RantauNotice(_error!, error: true),
+              ],
+              const SizedBox(height: 32),
+              AuthPrimaryButton(
+                buttonKey: const Key('register-submit'),
+                label: tr("Daftar"),
+                busy: _busy,
+                onPressed: _submit,
+              ),
               const SizedBox(height: 16),
-              RantauNotice(_error!, error: true),
+              TextButton(
+                onPressed: _busy ? null : (widget.onSignIn ?? _returnToRoot),
+                child: Text(tr("Sudah punya akun? Masuk")),
+              ),
             ],
-            const SizedBox(height: 32),
-            AuthPrimaryButton(
-              buttonKey: const Key('register-submit'),
-              label: 'Daftar',
-              busy: _busy,
-              onPressed: _submit,
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: _busy ? null : (widget.onSignIn ?? _returnToRoot),
-              child: const Text('Sudah punya akun? Masuk'),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

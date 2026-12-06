@@ -1,6 +1,9 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rantau_plus/core/format/finance_format.dart';
+import 'package:rantau_plus/core/format/finance_dates.dart';
+import 'package:rantau_plus/core/widgets/finance_widgets.dart';
 import 'package:rantau_plus/core/widgets/auth_widgets.dart';
 import 'package:rantau_plus/features/dashboard/data/finance_summary.dart';
 import '../data/financial_onboarding_api.dart';
@@ -80,6 +83,13 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    Localizations.maybeLocaleOf(context);
+    _date.text = displayDate(dateKey(_income));
+  }
+
+  @override
   void dispose() {
     _opening.dispose();
     _reserve.dispose();
@@ -105,18 +115,20 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
         final leave = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Keluar dari pengaturan?'),
-            content: const Text(
-              'Isian belum disimpan. Kamu dapat melanjutkan pengaturan sekarang.',
+            title: Text(tr("Keluar dari pengaturan?")),
+            content: Text(
+              tr(
+                "Isian belum disimpan. Kamu dapat melanjutkan pengaturan sekarang.",
+              ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Lanjutkan Pengaturan'),
+                child: Text(tr("Lanjutkan Pengaturan")),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Keluar'),
+                child: Text(tr("Keluar")),
               ),
             ],
           ),
@@ -141,9 +153,9 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
       initialDate: _income,
       firstDate: DateTime(_today.year, _today.month, _today.day + 1),
       lastDate: DateTime(_today.year + 10, _today.month, _today.day),
-      helpText: 'Tanggal pemasukan berikutnya',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
+      helpText: tr("Tanggal pemasukan berikutnya"),
+      cancelText: tr("Batal"),
+      confirmText: tr("Pilih"),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -183,18 +195,18 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
     final remove = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Hapus kewajiban?'),
+        title: Text(tr("Hapus kewajiban?")),
         content: Text(
-          '${_items[index].name} akan dikeluarkan dari rencana ini.',
+          tr("{p0} akan dikeluarkan dari rencana ini.", [_items[index].name]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: Text(tr("Batal")),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Hapus'),
+            child: Text(tr("Hapus")),
           ),
         ],
       ),
@@ -328,22 +340,23 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
             ),
           ),
           const SizedBox(height: 24),
-          const AuthHeading(
-            'Siapkan Keuanganmu',
-            'Mulai dari sisa uang yang benar-benar kamu miliki. Kami bantu '
-                'mengatur agar cukup selama periode yang dipilih.',
+          AuthHeading(
+            tr("Siapkan Keuanganmu"),
+            tr(
+              "Mulai dari sisa uang yang benar-benar kamu miliki. Kami bantu mengatur agar cukup selama periode yang dipilih.",
+            ),
           ),
           const SizedBox(height: 24),
-          const SetupInfoRow(
+          SetupInfoRow(
             icon: 'setup_wallet',
-            title: 'Catat saldo aktual',
-            subtitle: 'Cash, bank, dan e-wallet digabung',
+            title: tr("Catat saldo aktual"),
+            subtitle: tr("Cash, bank, dan e-wallet digabung"),
           ),
           const SizedBox(height: 12),
-          const SetupInfoRow(
+          SetupInfoRow(
             icon: 'setup_calendar',
-            title: 'Rencanakan kebutuhan',
-            subtitle: 'Tagihan dan dana cadangan',
+            title: tr("Rencanakan kebutuhan"),
+            subtitle: tr("Tagihan dan dana cadangan"),
           ),
         ];
       case 0:
@@ -356,22 +369,24 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
             excludeFromSemantics: true,
           ),
           const SizedBox(height: 12),
-          const AuthHeading(
-            'Berapa Saldo Awalmu?',
-            'Masukkan jumlah sisa uang aktualmu saat ini, '
-                'bukan total uang masuk bulan ini.',
+          AuthHeading(
+            tr("Berapa Saldo Awalmu?"),
+            tr(
+              "Masukkan jumlah sisa uang aktualmu saat ini, bukan total uang masuk bulan ini.",
+            ),
           ),
           const SizedBox(height: 12),
           _moneyField(
-            label: 'Saldo Awal',
+            label: tr("Saldo Awal"),
             controller: _opening,
             key: const Key('setup-opening'),
           ),
           const SizedBox(height: 32),
-          const RantauNotice(
-            'Jumlahkan sisa cash, bank, dan e-wallet. Jangan masukkan uang '
-            'yang sudah dibelanjakan.',
-            title: 'Satu Saldo Gabungan',
+          RantauNotice(
+            tr(
+              "Jumlahkan sisa cash, bank, dan e-wallet. Jangan masukkan uang yang sudah dibelanjakan.",
+            ),
+            title: tr("Satu Saldo Gabungan"),
           ),
         ];
       case 1:
@@ -384,13 +399,15 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
             excludeFromSemantics: true,
           ),
           const SizedBox(height: 12),
-          const AuthHeading(
-            'Atur Periode Keuangan',
-            'Jika pemasukan tidak teratur, tentukan berapa hari uangmu ingin bertahan.',
+          AuthHeading(
+            tr("Atur Periode Keuangan"),
+            tr(
+              "Jika pemasukan tidak teratur, tentukan berapa hari uangmu ingin bertahan.",
+            ),
           ),
           const SizedBox(height: 32),
           Text(
-            'Durasi perencanaan',
+            tr("Durasi perencanaan"),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -402,7 +419,7 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
                   child: ChoiceChip(
                     label: Center(
                       child: Text(
-                        '$days hari',
+                        tr("{p0} hari", [days]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -431,7 +448,7 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
           const SizedBox(height: 28),
           RantauLabeledField(
             fieldKey: const Key('setup-income-date'),
-            label: 'Tanggal pemasukan berikutnya (opsional)',
+            label: tr("Tanggal pemasukan berikutnya (opsional)"),
             controller: _date,
             enabled: !_busy,
             readOnly: true,
@@ -441,36 +458,43 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
                 : null,
           ),
           const SizedBox(height: 24),
-          const RantauNotice(
-            'Jika belum tahu tanggal pemasukan, akhir periode mengikuti '
-            'durasi yang dipilih.',
-            title: 'Sesuaikan Dengan Kondisimu',
+          RantauNotice(
+            tr(
+              "Jika belum tahu tanggal pemasukan, akhir periode mengikuti durasi yang dipilih.",
+            ),
+            title: tr("Sesuaikan Dengan Kondisimu"),
           ),
         ];
       case 2:
         return [
-          const AuthHeading(
-            'Kewajiban & Dana Cadangan',
-            'Sisihkan kebutuhan yang wajib dibayar terlebih dahulu.',
+          AuthHeading(
+            tr("Kewajiban & Dana Cadangan"),
+            tr("Sisihkan kebutuhan yang wajib dibayar terlebih dahulu."),
           ),
           const SizedBox(height: 32),
           Text(
-            'Kewajiban Terdekat',
-            style: Theme.of(context).textTheme.titleMedium,
+            tr("Kewajiban Rutin"),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontSize: 18),
           ),
           const SizedBox(height: 16),
           if (_items.isEmpty)
-            const RantauNotice(
-              'Belum ada kewajiban. Tambahkan tagihan yang belum dibayar, '
-              'atau lanjutkan jika memang tidak ada.',
+            RantauNotice(
+              tr(
+                "Belum ada kewajiban. Tambahkan tagihan yang belum dibayar, atau lanjutkan jika memang tidak ada.",
+              ),
             ),
           for (var index = 0; index < _items.length; index++) ...[
             SetupInfoRow(
               icon: 'setup_receipt',
+              leading: FinanceIcon(financeCategoryIcon(_items[index].name)),
               title: _items[index].name,
               subtitle: _items[index].dueDate == null
-                  ? 'Akhir periode'
-                  : 'Jatuh tempo ${displayDate(_items[index].dueDate!)}',
+                  ? tr("Akhir periode")
+                  : tr("Jatuh tempo {p0}", [
+                      financeDate(_items[index].dueDate!, short: true),
+                    ]),
               value: formatRupiah(_items[index].amount),
               onTap: _busy ? null : () => _editObligation(index),
               onDelete: _busy ? null : () => _deleteObligation(index),
@@ -484,20 +508,20 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
             icon: const Icon(Icons.add),
             label: Text(
               _items.length >= 50
-                  ? 'Maksimal 50 kewajiban'
-                  : 'Tambah kewajiban',
+                  ? tr("Maksimal 50 kewajiban")
+                  : tr("Tambah kewajiban"),
             ),
           ),
           const SizedBox(height: 24),
           _moneyField(
-            label: 'Dana Cadangan',
+            label: tr("Dana Cadangan"),
             controller: _reserve,
             key: const Key('setup-reserve'),
           ),
           const SizedBox(height: 32),
-          const RantauNotice(
-            'Kewajiban yang sudah dibayar tidak perlu dicadangkan lagi.',
-            title: 'Jangan Dihitung Dua Kali',
+          RantauNotice(
+            tr("Kewajiban yang sudah dibayar tidak perlu dicadangkan lagi."),
+            title: tr("Jangan Dihitung Dua Kali"),
           ),
         ];
       default:
@@ -505,92 +529,99 @@ class _FinancialOnboardingPageState extends State<FinancialOnboardingPage> {
         final invalid = summary.availableFunds < 0;
         return [
           AuthHeading(
-            invalid ? 'Periksa Alokasi Dana' : 'Ringkasan Keuanganmu',
+            invalid ? tr("Periksa Alokasi Dana") : tr("Ringkasan Keuanganmu"),
             invalid
-                ? 'Jumlah kewajiban dan cadangan melebihi dana yang tersedia.'
-                : 'Periksa angka sebelum mulai menggunakan RANTAU+.',
+                ? tr(
+                    "Jumlah kewajiban dan cadangan melebihi dana yang tersedia.",
+                  )
+                : tr("Periksa angka sebelum mulai menggunakan RANTAU+."),
           ),
           const SizedBox(height: 32),
           SetupInfoRow(
             icon: 'setup_wallet',
-            title: 'Saldo Aktual',
-            subtitle: 'Sisa dana gabungan',
+            title: tr("Saldo Aktual"),
+            subtitle: tr("Sisa dana gabungan"),
             value: formatRupiah(_previewDraft!.openingBalance),
           ),
           const SizedBox(height: 16),
           SetupInfoRow(
             icon: 'setup_receipt',
-            title: 'Kewajiban',
-            subtitle: 'Belum lunas',
+            title: tr("Kewajiban"),
+            subtitle: tr("Belum lunas"),
             value: formatRupiah(summary.unpaidObligations),
           ),
           const SizedBox(height: 16),
           SetupInfoRow(
             icon: 'setup_shield',
-            title: 'Dana Cadangan',
-            subtitle: 'Dana yang disisihkan',
+            title: tr("Dana Cadangan"),
+            subtitle: tr("Dana yang disisihkan"),
             value: formatRupiah(summary.reserve),
           ),
           const SizedBox(height: 24),
           if (invalid)
             RantauNotice(
-              'Dana tersedia ${formatRupiah(summary.availableFunds)}. '
-              'Kurangi kewajiban atau cadangan, atau periksa kembali saldo aktual.',
-              title: 'Alokasi Melebihi Saldo',
+              tr(
+                "Dana tersedia {p0}. Kurangi kewajiban atau cadangan, atau periksa kembali saldo aktual.",
+                [formatRupiah(summary.availableFunds)],
+              ),
+              title: tr("Alokasi Melebihi Saldo"),
               error: true,
             )
           else
             SetupAvailableCard(amount: formatRupiah(summary.availableFunds)),
           TextButton(
             onPressed: _busy ? null : _back,
-            child: const Text('Ubah Alokasi'),
+            child: Text(tr("Ubah Alokasi")),
           ),
         ];
     }
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: false,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && !_busy) _back();
-    },
-    child: AuthPageScaffold(
-      busy: _busy,
-      onBack: _back,
-      headerGap: _step < 0 ? 57 : 24,
-      child: Form(
-        key: _form,
-        autovalidateMode: _submitted
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_step >= 0) ...[
-              SetupProgress(step: _step + 1),
-              const SizedBox(height: 12),
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) _back();
+      },
+      child: AuthPageScaffold(
+        busy: _busy,
+        onBack: _back,
+        headerGap: _step < 0 ? 57 : 24,
+        child: Form(
+          key: _form,
+          autovalidateMode: _submitted
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_step >= 0) ...[
+                SetupProgress(step: _step + 1),
+                const SizedBox(height: 12),
+              ],
+              ..._content(),
+              if (_error != null) ...[
+                const SizedBox(height: 20),
+                RantauNotice(_error!, error: true),
+              ],
+              const SizedBox(height: 32),
+              AuthPrimaryButton(
+                buttonKey: const Key('setup-next'),
+                label: _step == 3 ? tr("Simpan & Mulai") : tr("Lanjut"),
+                busy: _busy,
+                onPressed: _step != 3
+                    ? _next
+                    : _summary!.availableFunds < 0
+                    ? null
+                    : _save,
+              ),
             ],
-            ..._content(),
-            if (_error != null) ...[
-              const SizedBox(height: 20),
-              RantauNotice(_error!, error: true),
-            ],
-            const SizedBox(height: 32),
-            AuthPrimaryButton(
-              buttonKey: const Key('setup-next'),
-              label: _step == 3 ? 'Simpan & Mulai' : 'Lanjut',
-              busy: _busy,
-              onPressed: _step != 3
-                  ? _next
-                  : _summary!.availableFunds < 0
-                  ? null
-                  : _save,
-            ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

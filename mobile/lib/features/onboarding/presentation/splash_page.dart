@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,6 +10,8 @@ class SplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -30,7 +33,7 @@ class SplashPage extends StatelessWidget {
                 height: 223,
                 child: SvgPicture.asset(
                   'assets/branding/rantau_splash_logo.svg',
-                  semanticsLabel: 'Logo Rantau+',
+                  semanticsLabel: tr("Logo Rantau+"),
                 ),
               ),
             ),

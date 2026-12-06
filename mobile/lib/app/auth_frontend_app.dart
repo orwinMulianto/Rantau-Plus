@@ -1,3 +1,6 @@
+import '../core/localization/app_language.dart';
+import '../l10n/generated/app_localizations.dart';
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:rantau_plus/core/network/rantau_api.dart';
@@ -36,7 +39,23 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
   @override
   void initState() {
     super.initState();
+    widget.api.addListener(_sessionChanged);
     unawaited(_restore());
+  }
+
+  @override
+  void dispose() {
+    widget.api.removeListener(_sessionChanged);
+    super.dispose();
+  }
+
+  void _sessionChanged() {
+    if (!mounted || widget.api.signedIn) return;
+    if (_phase == _Phase.ready || _phase == _Phase.setup) {
+      _setup = null;
+      _message = null;
+      _transition(_Phase.welcome);
+    }
   }
 
   void _transition(_Phase phase) {
@@ -142,7 +161,14 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: AppLanguage.instance,
+    builder: (context, _) => _buildApp(context),
+  );
+
+  Widget _buildApp(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     if (_phase == _Phase.ready) {
       return RantauApp(
         key: const ValueKey('authenticated-app'),
@@ -156,11 +182,14 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
       title: 'Rantau+',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      locale: AppLanguage.instance.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: switch (_phase) {
         _Phase.restoring || _Phase.checking => _LoadingSplash(
           label: _phase == _Phase.restoring
-              ? 'Memulihkan sesi…'
-              : 'Memeriksa pengaturan…',
+              ? tr("Memulihkan sesi…")
+              : tr("Memeriksa pengaturan…"),
         ),
         _Phase.welcome => OnboardingFlow(
           onGetStarted: () => _begin(true),
@@ -176,15 +205,17 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AuthHeading(
-                'Belum Dapat Melanjutkan',
-                'Data dan sesi akan diperiksa kembali saat koneksi tersedia.',
+              AuthHeading(
+                tr("Belum Dapat Melanjutkan"),
+                tr(
+                  "Data dan sesi akan diperiksa kembali saat koneksi tersedia.",
+                ),
               ),
               const SizedBox(height: 24),
-              RantauNotice(_message ?? 'Silakan coba lagi.', error: true),
+              RantauNotice(_message ?? tr("Silakan coba lagi."), error: true),
               const SizedBox(height: 24),
               AuthPrimaryButton(
-                label: 'Coba Lagi',
+                label: tr("Coba Lagi"),
                 onPressed: () {
                   if (widget.api.signedIn) {
                     unawaited(_checkSetup());
@@ -195,7 +226,7 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
               ),
               TextButton(
                 onPressed: _signInAgain,
-                child: const Text('Masuk dengan akun lain'),
+                child: Text(tr("Masuk dengan akun lain")),
               ),
             ],
           ),
@@ -210,38 +241,41 @@ class _LoadingSplash extends StatelessWidget {
   const _LoadingSplash({required this.label});
   final String label;
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      const RepaintBoundary(child: SplashPage()),
-      Positioned(
-        left: 24,
-        right: 24,
-        bottom: MediaQuery.paddingOf(context).bottom + 24,
-        child: Semantics(
-          liveRegion: true,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const RepaintBoundary(child: SplashPage()),
+        Positioned(
+          left: 24,
+          right: 24,
+          bottom: MediaQuery.paddingOf(context).bottom + 24,
+          child: Semantics(
+            liveRegion: true,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

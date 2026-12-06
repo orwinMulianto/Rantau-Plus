@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/format/finance_format.dart';
@@ -91,9 +92,9 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
       currentDate: today,
       firstDate: tomorrow,
       lastDate: DateTime(9999, 12, 31),
-      helpText: 'Pilih tanggal pemasukan',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
+      helpText: tr("Pilih tanggal pemasukan"),
+      cancelText: tr("Batal"),
+      confirmText: tr("Pilih"),
     );
     if (!mounted || picked == null) return;
     field.didChange(picked);
@@ -115,9 +116,9 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
           : income,
       firstDate: DateTime(1),
       lastDate: income,
-      helpText: 'Pilih jatuh tempo',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
+      helpText: tr("Pilih jatuh tempo"),
+      cancelText: tr("Batal"),
+      confirmText: tr("Pilih"),
     );
     if (!mounted || date == null) return;
     setState(() {
@@ -186,6 +187,8 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     final preview = _preview;
     return Scaffold(
@@ -202,11 +205,14 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(_error!, textAlign: TextAlign.center),
+                              Text(
+                                localizeError(_error!),
+                                textAlign: TextAlign.center,
+                              ),
                               const SizedBox(height: 12),
                               OutlinedButton(
                                 onPressed: _load,
-                                child: const Text('Coba lagi'),
+                                child: Text(tr("Coba lagi")),
                               ),
                             ],
                           ),
@@ -219,9 +225,9 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _SetupSection(
-                            title: 'Saldo dan pemasukan',
+                            title: tr("Saldo dan pemasukan"),
                             children: [
-                              _moneyField(_opening, 'Saldo awal'),
+                              _moneyField(_opening, tr("Saldo awal")),
                               const SizedBox(height: 16),
                               FormField<DateTime>(
                                 initialValue: _income,
@@ -229,9 +235,9 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                     ? 'Pilih tanggal pemasukan.'
                                     : null,
                                 builder: (field) => _dateField(
-                                  label: 'Tanggal pemasukan berikutnya',
+                                  label: tr("Tanggal pemasukan berikutnya"),
                                   value: _income,
-                                  placeholder: 'Pilih tanggal',
+                                  placeholder: tr("Pilih tanggal"),
                                   error: field.errorText,
                                   onTap: _busy
                                       ? null
@@ -239,16 +245,18 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                 ),
                               ),
                               const SizedBox(height: 16),
-                              _moneyField(_reserve, 'Dana cadangan'),
+                              _moneyField(_reserve, tr("Dana cadangan")),
                             ],
                           ),
                           const SizedBox(height: 16),
                           _SetupSection(
-                            title: 'Kewajiban utama',
+                            title: tr("Kewajiban utama"),
                             children: [
                               if (_items.isEmpty)
-                                const Text(
-                                  'Belum ada kewajiban. Tambahkan tagihan yang perlu disisihkan.',
+                                Text(
+                                  tr(
+                                    "Belum ada kewajiban. Tambahkan tagihan yang perlu disisihkan.",
+                                  ),
                                 ),
                               for (final (index, item) in _items.indexed)
                                 Padding(
@@ -262,13 +270,15 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              'Kewajiban ${index + 1}',
+                                              tr("Kewajiban {p0}", [index + 1]),
                                               style: theme.textTheme.titleSmall,
                                             ),
                                           ),
                                           IconButton(
-                                            tooltip:
-                                                'Hapus kewajiban ${index + 1}',
+                                            tooltip: tr(
+                                              "Hapus kewajiban {p0}",
+                                              [index + 1],
+                                            ),
                                             onPressed: _busy
                                                 ? null
                                                 : () => setState(() {
@@ -285,9 +295,9 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                         enabled: !_busy,
                                         textCapitalization:
                                             TextCapitalization.sentences,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Nama kewajiban',
-                                          hintText: 'Contoh: Uang kos',
+                                        decoration: InputDecoration(
+                                          labelText: tr("Nama kewajiban"),
+                                          hintText: tr("Contoh: Uang kos"),
                                           border: OutlineInputBorder(),
                                         ),
                                         onChanged: (_) => _onChanged(),
@@ -302,20 +312,23 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                       const SizedBox(height: 12),
                                       _moneyField(
                                         item.amount,
-                                        'Nominal kewajiban',
+                                        tr("Nominal kewajiban"),
                                         positive: true,
                                       ),
                                       const SizedBox(height: 12),
                                       _dateField(
-                                        label: 'Jatuh tempo (opsional)',
+                                        label: tr("Jatuh tempo (opsional)"),
                                         value: item.dueDate,
-                                        placeholder:
-                                            'Mengikuti tanggal pemasukan',
+                                        placeholder: tr(
+                                          "Mengikuti tanggal pemasukan",
+                                        ),
                                         error:
                                             item.dueDate != null &&
                                                 _income != null &&
                                                 item.dueDate!.isAfter(_income!)
-                                            ? 'Pilih tanggal pada atau sebelum pemasukan.'
+                                            ? tr(
+                                                "Pilih tanggal pada atau sebelum pemasukan.",
+                                              )
                                             : null,
                                         onTap: _busy || _income == null
                                             ? null
@@ -331,8 +344,8 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                                     item.dueDate = null;
                                                     _invalidatePreview();
                                                   }),
-                                            child: const Text(
-                                              'Ikuti tanggal pemasukan',
+                                            child: Text(
+                                              tr("Ikuti tanggal pemasukan"),
                                             ),
                                           ),
                                         ),
@@ -349,37 +362,43 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                           _invalidatePreview();
                                         }),
                                   icon: const Icon(Icons.add),
-                                  label: const Text('Tambah kewajiban'),
+                                  label: Text(tr("Tambah kewajiban")),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 16),
                           _SetupSection(
-                            title: 'Pratinjau',
+                            title: tr("Pratinjau"),
                             color: theme.colorScheme.primaryContainer,
                             children: [
                               if (preview == null)
-                                const Text(
-                                  'Lihat dana tersedia dan batas harian sebelum menyimpan.',
+                                Text(
+                                  tr(
+                                    "Lihat dana tersedia dan batas harian sebelum menyimpan.",
+                                  ),
                                 ),
                               if (preview != null) ...[
                                 _metric(
-                                  'Dana tersedia',
+                                  tr("Dana tersedia"),
                                   formatRupiah(preview.availableFunds),
                                 ),
                                 const SizedBox(height: 12),
                                 _metric(
-                                  'Batas harian',
-                                  '${formatRupiah(preview.safeToSpendDaily)}/hari',
+                                  tr("Batas harian"),
+                                  tr("{p0}/hari", [
+                                    formatRupiah(preview.safeToSpendDaily),
+                                  ]),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  '${preview.remainingDays} hari hingga pemasukan berikutnya.',
+                                  tr("{p0} hari hingga pemasukan berikutnya.", [
+                                    preview.remainingDays,
+                                  ]),
                                 ),
                                 if (preview.availableFunds < 0)
                                   Text(
-                                    'Dana tersedia masih negatif.',
+                                    tr("Dana tersedia masih negatif."),
                                     style: TextStyle(
                                       color: theme.colorScheme.error,
                                     ),
@@ -403,10 +422,10 @@ class _FinancialSetupPageState extends State<FinancialSetupPage> {
                                 : _save,
                             child: Text(
                               _busy
-                                  ? 'Memproses…'
+                                  ? tr("Memproses…")
                                   : preview == null
-                                  ? 'Lihat pratinjau'
-                                  : 'Simpan pengaturan',
+                                  ? tr("Lihat pratinjau")
+                                  : tr("Simpan pengaturan"),
                             ),
                           ),
                         ],
@@ -494,6 +513,8 @@ class _SetupSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     return Card(
       elevation: 0,

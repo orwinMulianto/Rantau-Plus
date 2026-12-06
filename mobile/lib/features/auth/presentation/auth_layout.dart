@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/rantau_api.dart';
@@ -19,6 +20,8 @@ class AuthLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
     return Scaffold(
@@ -33,7 +36,7 @@ class AuthLayout extends StatelessWidget {
                   children: [
                     if (canPop)
                       IconButton(
-                        tooltip: 'Kembali',
+                        tooltip: tr("Kembali"),
                         style: IconButton.styleFrom(
                           backgroundColor: AppColors.krimSarang,
                         ),
@@ -73,6 +76,8 @@ class AuthMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -100,13 +105,16 @@ class SubmitButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 24),
-    child: FilledButton(
-      onPressed: busy ? null : onPressed,
-      child: Text(busy ? 'Memproses…' : label),
-    ),
-  );
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: FilledButton(
+        onPressed: busy ? null : onPressed,
+        child: Text(busy ? tr("Memproses…") : label),
+      ),
+    );
+  }
 }
 
 /// Menjalankan aksi form: validasi, status sibuk, dan pesan error.
@@ -144,7 +152,7 @@ abstract final class AuthValidators {
     final at = email.indexOf('@');
     return at > 0 && at < email.length - 1 && !email.contains(' ')
         ? null
-        : 'Masukkan email yang valid.';
+        : tr("Masukkan email yang valid.");
   }
 
   static String? required(String? value, String message) =>
@@ -153,12 +161,12 @@ abstract final class AuthValidators {
   /// Sama dengan kebijakan backend: 15–128 karakter.
   static String? newPassword(String? value) {
     final length = (value ?? '').runes.length;
-    if (length < 15) return 'Kata sandi minimal 15 karakter.';
-    if (length > 128) return 'Kata sandi maksimal 128 karakter.';
+    if (length < 15) return tr("Kata sandi minimal 15 karakter.");
+    if (length > 128) return tr("Kata sandi maksimal 128 karakter.");
     return null;
   }
 
   static FormFieldValidator<String> confirm(TextEditingController password) =>
       (value) =>
-          value == password.text ? null : 'Konfirmasi kata sandi berbeda.';
+          value == password.text ? null : tr("Konfirmasi kata sandi berbeda.");
 }

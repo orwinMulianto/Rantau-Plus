@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/rantau_api.dart';
@@ -50,10 +51,12 @@ class _SignInPageState extends State<SignInPage> with AuthFormState {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     return AuthLayout(
-      title: 'Selamat datang kembali',
-      subtitle: 'Masuk untuk melanjutkan rencana keuanganmu.',
+      title: tr("Selamat datang kembali"),
+      subtitle: tr("Masuk untuk melanjutkan rencana keuanganmu."),
       children: [
         Form(
           key: formKey,
@@ -75,7 +78,7 @@ class _SignInPageState extends State<SignInPage> with AuthFormState {
                 ),
                 const SizedBox(height: 20),
                 LabeledField(
-                  label: 'Kata sandi',
+                  label: tr("Kata sandi"),
                   child: PasswordField(
                     controller: _password,
                     enabled: !busy,
@@ -100,32 +103,32 @@ class _SignInPageState extends State<SignInPage> with AuthFormState {
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: const Text('Ingat saya'),
+                title: Text(tr("Ingat saya")),
               ),
             ),
             TextButton(
               onPressed: busy
                   ? null
                   : () => _open(ForgotPasswordPage(authApi: widget.authApi)),
-              child: const Text('Lupa kata sandi?'),
+              child: Text(tr("Lupa kata sandi?")),
             ),
           ],
         ),
         if (error != null) AuthMessage(error!),
-        SubmitButton(label: 'Masuk', busy: busy, onPressed: _signIn),
+        SubmitButton(label: tr("Masuk"), busy: busy, onPressed: _signIn),
         const SizedBox(height: 16),
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('Belum punya akun?', style: theme.textTheme.bodyMedium),
+            Text(tr("Belum punya akun?"), style: theme.textTheme.bodyMedium),
             TextButton(
               onPressed: busy
                   ? null
                   : () => _open(
                       RegisterPage(api: widget.api, authApi: widget.authApi),
                     ),
-              child: const Text('Daftar'),
+              child: Text(tr("Daftar")),
             ),
           ],
         ),
@@ -133,7 +136,7 @@ class _SignInPageState extends State<SignInPage> with AuthFormState {
           Center(
             child: TextButton(
               onPressed: busy ? null : widget.onDemo,
-              child: const Text('Lihat demo'),
+              child: Text(tr("Lihat demo")),
             ),
           ),
       ],

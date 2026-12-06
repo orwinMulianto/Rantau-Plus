@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -21,6 +22,8 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     const buttonText = TextStyle(
       fontFamily: 'PlusJakartaSans',
       fontSize: 14,
@@ -36,9 +39,7 @@ class WelcomePage extends StatelessWidget {
     );
 
     final contentProgress = introAnimation.drive(
-      CurveTween(
-        curve: const Interval(0.16, 0.84, curve: Curves.easeOutCubic),
-      ),
+      CurveTween(curve: const Interval(0.16, 0.84, curve: Curves.easeOutCubic)),
     );
 
     return Scaffold(
@@ -75,7 +76,7 @@ class WelcomePage extends StatelessWidget {
                                     maxWidth: 292,
                                   ),
                                   child: Text(
-                                    'Teman Perjalanan\nFinansialmu.',
+                                    tr("Teman Perjalanan\nFinansialmu."),
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context)
                                         .textTheme
@@ -90,9 +91,10 @@ class WelcomePage extends StatelessWidget {
                                   constraints: const BoxConstraints(
                                     maxWidth: 292,
                                   ),
-                                  child: const Text(
-                                    'Rencanakan uang, ingat kewajiban, '
-                                    'dan jalani hari dengan lebih tenang.',
+                                  child: Text(
+                                    tr(
+                                      "Rencanakan uang, ingat kewajiban, dan jalani hari dengan lebih tenang.",
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: 'PlusJakartaSans',
@@ -114,11 +116,11 @@ class WelcomePage extends StatelessWidget {
                                     foregroundColor: _warmSurface,
                                     textStyle: buttonText,
                                   ),
-                                  child: const Text('Mulai'),
+                                  child: Text(tr("Mulai")),
                                 ),
                               ),
                               const SizedBox(height: 24),
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 30),
                                 child: Row(
                                   children: [
@@ -132,7 +134,7 @@ class WelcomePage extends StatelessWidget {
                                     Expanded(
                                       flex: 3,
                                       child: Text(
-                                        'Sudah punya akun?',
+                                        tr("Sudah punya akun?"),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontFamily: 'PlusJakartaSans',
@@ -174,7 +176,7 @@ class WelcomePage extends StatelessWidget {
                                     shape: const StadiumBorder(),
                                     textStyle: buttonText,
                                   ),
-                                  child: const Text('Masuk'),
+                                  child: Text(tr("Masuk")),
                                 ),
                               ),
                             ],
@@ -194,10 +196,7 @@ class WelcomePage extends StatelessWidget {
 }
 
 class _RaisedAction extends StatefulWidget {
-  const _RaisedAction({
-    required this.shadowColor,
-    required this.builder,
-  });
+  const _RaisedAction({required this.shadowColor, required this.builder});
 
   final Color shadowColor;
   final Widget Function(WidgetStatesController states) builder;
@@ -248,6 +247,8 @@ class _RaisedActionState extends State<_RaisedAction> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedContainer(
@@ -287,14 +288,14 @@ class _WelcomeArtwork extends StatelessWidget {
 
   Animation<double> _progress(double begin, double end) {
     return introAnimation.drive(
-      CurveTween(
-        curve: Interval(begin, end, curve: Curves.easeOutCubic),
-      ),
+      CurveTween(curve: Interval(begin, end, curve: Curves.easeOutCubic)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final back = _progress(0, 0.52);
     final front = _progress(0.06, 0.60);
     final bird = _progress(0.14, 0.78);
@@ -339,9 +340,7 @@ class _WelcomeArtwork extends StatelessWidget {
     required Animation<double> bird,
     required Animation<double> sun,
   }) {
-    final picture = SvgPicture.asset(
-      'assets/branding/welcome_$name.svg',
-    );
+    final picture = SvgPicture.asset('assets/branding/welcome_$name.svg');
 
     // The cream curve stays in place as the illustration's background.
     if (name == 'surface_curve') return picture;

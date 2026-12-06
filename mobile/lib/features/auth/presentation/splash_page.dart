@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/brand.dart';
@@ -12,6 +13,8 @@ class SplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -25,17 +28,17 @@ class SplashPage extends StatelessWidget {
                 const RantauLogo(height: 44),
                 const SizedBox(height: 32),
                 if (error == null)
-                  const CircularProgressIndicator(semanticsLabel: 'Memuat sesi')
+                  CircularProgressIndicator(semanticsLabel: tr("Memuat sesi"))
                 else ...[
-                  Text(error!, textAlign: TextAlign.center),
+                  Text(localizeError(error!), textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: onRetry,
-                    child: const Text('Coba lagi'),
+                    child: Text(tr("Coba lagi")),
                   ),
                   TextButton(
                     onPressed: onSignIn,
-                    child: const Text('Masuk dengan akun lain'),
+                    child: Text(tr("Masuk dengan akun lain")),
                   ),
                 ],
               ],

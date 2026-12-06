@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../core/widgets/rantau_bottom_bar.dart';
@@ -59,12 +60,14 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final pages = [
       widget.dashboardBuilder(_refreshRevision),
-      const FeaturePlaceholderPage(title: 'Transaksi'),
+      FeaturePlaceholderPage(title: tr("Transaksi")),
       const SizedBox.shrink(),
-      const FeaturePlaceholderPage(title: 'Rencana'),
-      const FeaturePlaceholderPage(title: 'Profil'),
+      FeaturePlaceholderPage(title: tr("Rencana")),
+      FeaturePlaceholderPage(title: tr("Profil")),
     ];
 
     return PopScope<Object?>(
@@ -90,13 +93,13 @@ class _AppShellState extends State<AppShell> {
               }),
             ),
             if (_openingRecord)
-              const Positioned(
+              Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
                 child: LinearProgressIndicator(
                   minHeight: 2,
-                  semanticsLabel: 'Memeriksa pengaturan keuangan',
+                  semanticsLabel: tr("Memeriksa pengaturan keuangan"),
                 ),
               ),
           ],
@@ -118,6 +121,8 @@ class FeaturePlaceholderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
@@ -125,7 +130,7 @@ class FeaturePlaceholderPage extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'Halaman $title belum tersedia.',
+              tr("Halaman {p0} belum tersedia.", [title]),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),

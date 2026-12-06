@@ -1,3 +1,4 @@
+import '../core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +10,7 @@ import 'auth_frontend_app.dart';
 
 Future<void> runRantauFrontend() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppLanguage.instance.initialize();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.dark.copyWith(

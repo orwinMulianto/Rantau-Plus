@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,8 +65,8 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         if (_cooldown <= 0) timer.cancel();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Permintaan tautan verifikasi telah dikirim.'),
+        SnackBar(
+          content: Text(tr("Permintaan tautan verifikasi telah dikirim.")),
         ),
       );
     } catch (error) {
@@ -118,74 +119,82 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   }
 
   @override
-  Widget build(BuildContext context) => AuthPageScaffold(
-    busy: _busy,
-    child: Form(
-      key: _form,
-      autovalidateMode: _submitted
-          ? AutovalidateMode.onUserInteraction
-          : AutovalidateMode.disabled,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AuthHeading(
-            _verified ? 'Email Terverifikasi' : 'Periksa Emailmu',
-            _verified
-                ? 'Akunmu aktif. Lanjutkan masuk untuk menyiapkan keuangan.'
-                : 'Permintaan pendaftaran untuk ${widget.email} telah diterima. '
-                      'Salin tautan verifikasi dari emailmu, lalu tempel di bawah.',
-          ),
-          const SizedBox(height: 24),
-          const RantauNotice(
-            'Periksa folder spam jika email belum terlihat. '
-            'Jika sudah memiliki akun, pilih Masuk di bawah.',
-          ),
-          const SizedBox(height: 24),
-          if (!_verified)
-            RantauLabeledField(
-              fieldKey: const Key('verification-token'),
-              label: 'Tautan atau token verifikasi',
-              controller: _token,
-              hint: 'Tempel tautan dari email',
-              enabled: !_busy,
-              serverError: _tokenError,
-              onChanged: (_) {
-                if (_tokenError != null) {
-                  setState(() => _tokenError = null);
-                }
-              },
-              validator: (value) => AuthValidation.token(value ?? '').isEmpty
-                  ? 'Masukkan tautan atau token verifikasi yang valid.'
-                  : null,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return AuthPageScaffold(
+      busy: _busy,
+      child: Form(
+        key: _form,
+        autovalidateMode: _submitted
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AuthHeading(
+              _verified ? tr("Email Terverifikasi") : tr("Periksa Emailmu"),
+              _verified
+                  ? tr(
+                      "Akunmu aktif. Lanjutkan masuk untuk menyiapkan keuangan.",
+                    )
+                  : tr(
+                      "Permintaan pendaftaran untuk {p0} telah diterima. Salin tautan verifikasi dari emailmu, lalu tempel di bawah.",
+                      [widget.email],
+                    ),
             ),
-          if (_error != null) ...[
-            const SizedBox(height: 16),
-            RantauNotice(_error!, error: true),
-          ],
-          const SizedBox(height: 32),
-          AuthPrimaryButton(
-            buttonKey: const Key('verification-submit'),
-            label: _verified ? 'Masuk' : 'Verifikasi & Masuk',
-            busy: _busy,
-            onPressed: _submit,
-          ),
-          if (!_verified)
-            TextButton(
-              onPressed: _busy || _cooldown > 0 ? null : _resend,
-              child: Text(
-                _cooldown > 0
-                    ? 'Kirim ulang dalam $_cooldown detik'
-                    : 'Kirim ulang tautan',
+            const SizedBox(height: 24),
+            RantauNotice(
+              tr(
+                "Periksa folder spam jika email belum terlihat. Jika sudah memiliki akun, pilih Masuk di bawah.",
               ),
             ),
-          TextButton(
-            onPressed: _busy ? null : widget.onSignIn,
-            child: const Text('Sudah terverifikasi? Masuk'),
-          ),
-        ],
+            const SizedBox(height: 24),
+            if (!_verified)
+              RantauLabeledField(
+                fieldKey: const Key('verification-token'),
+                label: tr("Tautan atau token verifikasi"),
+                controller: _token,
+                hint: tr("Tempel tautan dari email"),
+                enabled: !_busy,
+                serverError: _tokenError,
+                onChanged: (_) {
+                  if (_tokenError != null) {
+                    setState(() => _tokenError = null);
+                  }
+                },
+                validator: (value) => AuthValidation.token(value ?? '').isEmpty
+                    ? 'Masukkan tautan atau token verifikasi yang valid.'
+                    : null,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+              ),
+            if (_error != null) ...[
+              const SizedBox(height: 16),
+              RantauNotice(_error!, error: true),
+            ],
+            const SizedBox(height: 32),
+            AuthPrimaryButton(
+              buttonKey: const Key('verification-submit'),
+              label: _verified ? tr("Masuk") : tr("Verifikasi & Masuk"),
+              busy: _busy,
+              onPressed: _submit,
+            ),
+            if (!_verified)
+              TextButton(
+                onPressed: _busy || _cooldown > 0 ? null : _resend,
+                child: Text(
+                  _cooldown > 0
+                      ? tr("Kirim ulang dalam {p0} detik", [_cooldown])
+                      : tr("Kirim ulang tautan"),
+                ),
+              ),
+            TextButton(
+              onPressed: _busy ? null : widget.onSignIn,
+              child: Text(tr("Sudah terverifikasi? Masuk")),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

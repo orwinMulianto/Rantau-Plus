@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 /// Label di atas field, sesuai form di desain Figma.
@@ -9,6 +10,8 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     return MergeSemantics(
       child: Column(
@@ -56,6 +59,8 @@ class _PasswordFieldState extends State<PasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     return TextFormField(
       controller: widget.controller,
       enabled: widget.enabled,
@@ -72,7 +77,9 @@ class _PasswordFieldState extends State<PasswordField> {
       decoration: InputDecoration(
         helperText: widget.helperText,
         suffixIcon: IconButton(
-          tooltip: _hidden ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
+          tooltip: _hidden
+              ? tr("Tampilkan kata sandi")
+              : tr("Sembunyikan kata sandi"),
           onPressed: () => setState(() => _hidden = !_hidden),
           icon: Icon(
             _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,

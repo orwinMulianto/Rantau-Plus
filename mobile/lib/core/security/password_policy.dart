@@ -13,11 +13,17 @@ abstract final class PasswordPolicy {
   static String? validate(String? value) {
     final text = value ?? '';
     if (text.isEmpty) return 'Kata sandi wajib diisi.';
-    if (_spaces.hasMatch(text)) return 'Kata sandi tidak boleh mengandung spasi.';
+    if (_spaces.hasMatch(text)) {
+      return 'Kata sandi tidak boleh mengandung spasi.';
+    }
     if (text.runes.length < 8) return 'Gunakan minimal 8 karakter.';
     if (text.runes.length > 128) return 'Kata sandi maksimal 128 karakter.';
-    if (!_upper.hasMatch(text)) return 'Sertakan minimal 1 huruf kapital (A–Z).';
-    if (!_symbol.hasMatch(text)) return 'Sertakan minimal 1 simbol, misalnya !, @, #, atau %.';
+    if (!_upper.hasMatch(text)) {
+      return 'Sertakan minimal 1 huruf kapital (A–Z).';
+    }
+    if (!_symbol.hasMatch(text)) {
+      return 'Sertakan minimal 1 simbol, misalnya !, @, #, atau %.';
+    }
     return null;
   }
 }

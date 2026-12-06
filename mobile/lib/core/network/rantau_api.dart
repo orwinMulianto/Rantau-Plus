@@ -1,3 +1,4 @@
+import '../localization/app_language.dart';
 import 'dart:convert';
 import '../auth/token_store.dart';
 import 'package:flutter/foundation.dart';
@@ -227,6 +228,8 @@ class RantauApi extends ChangeNotifier {
     final request = http.Request(method, baseUrl.resolve(path));
 
     request.headers['Accept'] = 'application/json';
+    request.headers['Accept-Language'] =
+        AppLanguage.instance.locale.languageCode;
 
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';

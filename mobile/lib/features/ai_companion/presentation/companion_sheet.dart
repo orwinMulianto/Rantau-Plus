@@ -1,3 +1,4 @@
+import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/rantau_api.dart';
@@ -77,7 +78,7 @@ class _CompanionSheetState extends State<CompanionSheet> {
             reply: null,
             error: error is ApiFailure
                 ? error.message
-                : 'Gagal memuat jawaban.',
+                : tr("Gagal memuat jawaban."),
           );
         } else {
           _turns.clear();
@@ -93,7 +94,7 @@ class _CompanionSheetState extends State<CompanionSheet> {
   }
 
   void _tryAnotherAmount() {
-    const starter = 'Kalau beli Rp';
+    final starter = tr("Kalau beli Rp");
     _input.value = TextEditingValue(
       text: starter,
       selection: TextSelection.collapsed(offset: starter.length),
@@ -103,6 +104,8 @@ class _CompanionSheetState extends State<CompanionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -130,7 +133,7 @@ class _CompanionSheetState extends State<CompanionSheet> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Tutup chat',
+                          tooltip: tr("Tutup chat"),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close),
                         ),
@@ -142,8 +145,10 @@ class _CompanionSheetState extends State<CompanionSheet> {
                         controller: _scroll,
                         children: [
                           if (!widget.api.signedIn) ...[
-                            const Text(
-                              'Masuk untuk bertanya tentang kondisi keuanganmu.',
+                            Text(
+                              tr(
+                                "Masuk untuk bertanya tentang kondisi keuanganmu.",
+                              ),
                             ),
                             Align(
                               alignment: Alignment.centerLeft,
@@ -152,19 +157,21 @@ class _CompanionSheetState extends State<CompanionSheet> {
                                   final signedIn = await widget.signIn(context);
                                   if (mounted && signedIn) setState(() {});
                                 },
-                                child: const Text('Masuk'),
+                                child: Text(tr("Masuk")),
                               ),
                             ),
                           ] else if (_turns.isEmpty) ...[
-                            const Text(
-                              'Mau cek batas harian atau coba simulasi belanja?',
+                            Text(
+                              tr(
+                                "Mau cek batas harian atau coba simulasi belanja?",
+                              ),
                             ),
                             const SizedBox(height: 8),
                             for (final example in _examples)
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: ActionChip(
-                                  label: Text(example),
+                                  label: Text(tr(example)),
                                   onPressed: () => _send(example),
                                 ),
                               ),
@@ -196,7 +203,7 @@ class _CompanionSheetState extends State<CompanionSheet> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(error),
+                                  Text(localizeError(error)),
                                   TextButton(
                                     onPressed: _busy
                                         ? null
@@ -204,15 +211,15 @@ class _CompanionSheetState extends State<CompanionSheet> {
                                             turn.question,
                                             retryIndex: index,
                                           ),
-                                    child: const Text('Coba lagi'),
+                                    child: Text(tr("Coba lagi")),
                                   ),
                                 ],
                               )
                             else
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.all(12),
                                 child: LinearProgressIndicator(
-                                  semanticsLabel: 'Memuat jawaban',
+                                  semanticsLabel: tr("Memuat jawaban"),
                                 ),
                               ),
                           ],
@@ -228,15 +235,15 @@ class _CompanionSheetState extends State<CompanionSheet> {
                               focusNode: _focus,
                               maxLength: 1000,
                               textInputAction: TextInputAction.send,
-                              decoration: const InputDecoration(
-                                labelText: 'Tulis pertanyaan',
+                              decoration: InputDecoration(
+                                labelText: tr("Tulis pertanyaan"),
                                 counterText: '',
                               ),
                               onSubmitted: _send,
                             ),
                           ),
                           IconButton.filled(
-                            tooltip: 'Kirim pesan',
+                            tooltip: tr("Kirim pesan"),
                             onPressed: _busy ? null : () => _send(_input.text),
                             icon: const Icon(Icons.send),
                           ),
@@ -266,6 +273,8 @@ class _ReplyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+
     final theme = Theme.of(context);
     return Card(
       child: Padding(
@@ -281,7 +290,7 @@ class _ReplyCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Text(detail.label)),
+                    Expanded(child: Text(tr(detail.label))),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -301,24 +310,24 @@ class _ReplyCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Panduan Rantau+ · ${reply.sources.join(' · ')}',
+                  tr("Panduan Rantau+ · {p0}", [reply.sources.join(' · ')]),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
             if (reply.mode == 'setup_required')
               TextButton(
                 onPressed: onSetup,
-                child: const Text('Buka Financial Setup'),
+                child: Text(tr("Buka Financial Setup")),
               ),
             if (reply.mode == 'simulation' || reply.mode == 'needs_amount')
               TextButton(
                 onPressed: onTryAmount,
-                child: const Text('Coba nominal lain'),
+                child: Text(tr("Coba nominal lain")),
               ),
             if (reply.mode == 'personal')
               TextButton(
                 onPressed: onTryAmount,
-                child: const Text('Coba simulasi belanja'),
+                child: Text(tr("Coba simulasi belanja")),
               ),
           ],
         ),

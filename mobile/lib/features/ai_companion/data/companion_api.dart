@@ -1,18 +1,32 @@
+import '../../../l10n/app_strings.dart';
 import '../../../core/format/finance_format.dart';
+import '../../transactions/data/transactions_api.dart';
 import '../../../core/network/rantau_api.dart';
 
 class CompanionReply {
   const CompanionReply({
     required this.mode,
     required this.message,
-    required this.details,
+    required List<({String label, String value})> details,
+    this.detailsBuilder,
     required this.actions,
     required this.sources,
-  });
+    this.title,
+    this.suggestions = const [],
+    this.transactions = const [],
+    this.showDaily = false,
+  }) : _details = details;
 
+  final String? title;
+  final List<String> suggestions;
+  final List<FinanceTransaction> transactions;
+  final bool showDaily;
   final String mode;
   final String message;
-  final List<({String label, String value})> details;
+  final List<({String label, String value})> _details;
+  final List<({String label, String value})> Function()? detailsBuilder;
+  List<({String label, String value})> get details =>
+      detailsBuilder?.call() ?? _details;
   final List<String> actions;
   final List<String> sources;
 
@@ -24,49 +38,71 @@ class CompanionReply {
       body: {'message': message},
     );
     final data = RantauApi.data(response);
-    final details = <({String label, String value})>[];
-    if (data['financial'] case {
-      'available_funds': final int available,
-      'safe_to_spend_daily': final int dailyLimit,
-      'remaining_days': final int days,
-      'runway_days': final num? runway,
-      'projected_balance': final int projected,
-    }) {
-      details.addAll([
-        (label: 'Safe-to-Spend', value: '${formatRupiah(dailyLimit)}/hari'),
-        (label: 'Dana tersedia', value: formatRupiah(available)),
-        (label: 'Sisa waktu hingga pemasukan', value: '$days hari'),
-        if (runway != null && runway > 0)
+    List<({String label, String value})> buildDetails() {
+      final details = <({String label, String value})>[];
+      if (data['financial'] case {
+        'available_funds': final int available,
+        'safe_to_spend_daily': final int dailyLimit,
+        'remaining_days': final int days,
+        'runway_days': final num? runway,
+        'projected_balance': final int projected,
+      }) {
+        details.addAll([
           (
-            label: 'Financial Runway',
-            value: '${runway.toStringAsFixed(1)} hari',
+            label: 'Safe-to-Spend',
+            value: tr('{p0}/hari', [formatRupiah(dailyLimit)]),
           ),
-        (label: 'Proyeksi saldo', value: formatRupiah(projected)),
-      ]);
+          (label: 'Dana tersedia', value: formatRupiah(available)),
+          (
+            label: 'Sisa waktu hingga pemasukan',
+            value: tr('{p0} hari', [days]),
+          ),
+          if (runway != null && runway > 0)
+            (
+              label: 'Financial Runway',
+              value: tr('{p0} hari', [formatDecimal(runway, decimals: 1)]),
+            ),
+          (label: 'Proyeksi saldo', value: formatRupiah(projected)),
+        ]);
+      }
+      if (data['simulation'] case {
+        'amount': final int amount,
+        'available_after': final int available,
+        'daily_limit_after': final int dailyLimit,
+        'projected_after': final int projected,
+      }) {
+        details.addAll([
+          (label: 'Nominal simulasi', value: formatRupiah(amount)),
+          (
+            label: 'Dana tersedia setelah belanja',
+            value: formatRupiah(available),
+          ),
+          (
+            label: 'Batas harian baru',
+            value: tr('{p0}/hari', [formatRupiah(dailyLimit)]),
+          ),
+          (
+            label: 'Proyeksi saldo setelah belanja',
+            value: formatRupiah(projected),
+          ),
+        ]);
+      }
+      return details;
     }
-    if (data['simulation'] case {
-      'amount': final int amount,
-      'available_after': final int available,
-      'daily_limit_after': final int dailyLimit,
-      'projected_after': final int projected,
-    }) {
-      details.addAll([
-        (label: 'Nominal simulasi', value: formatRupiah(amount)),
-        (
-          label: 'Dana tersedia setelah belanja',
-          value: formatRupiah(available),
-        ),
-        (label: 'Batas harian baru', value: '${formatRupiah(dailyLimit)}/hari'),
-        (
-          label: 'Proyeksi saldo setelah belanja',
-          value: formatRupiah(projected),
-        ),
-      ]);
-    }
+
     return CompanionReply(
+      title: data['title'] as String?,
+      suggestions:
+          (data['suggestions'] as List?)?.whereType<String>().toList() ?? [],
+      transactions: [
+        for (final item in data['transactions'] as List? ?? [])
+          FinanceTransaction.fromJson(item as Map<String, dynamic>),
+      ],
+      showDaily: data['financial'] != null || data['mode'] == 'simulation',
       mode: data['mode'] as String,
       message: data['answer'] as String,
-      details: details,
+      details: const [],
+      detailsBuilder: buildDetails,
       actions: (data['actions'] as List?)?.whereType<String>().toList() ?? [],
       sources: [
         for (final source in data['sources'] as List? ?? [])

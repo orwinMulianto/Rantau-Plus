@@ -11,3 +11,7 @@ mobile/.flutter-plugins-dependencies
 .claude/settings.local.json
 CLAUDE.local.md
 .mcp.json
+/mobile/android/build/
+/mobile/lib/preview*.dart
+/mobile/lib/preview/
+/mobile/assets/finance/*.local.*

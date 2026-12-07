@@ -25,6 +25,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late final _email = TextEditingController(text: widget.profile.email);
   late final _phone = TextEditingController(text: widget.profile.phone);
   late final _city = TextEditingController(text: widget.profile.city);
+  late final _timezone = TextEditingController(text: widget.profile.timezone);
   bool _busy = false, _submitted = false, _dirty = false;
   String? _error;
   @override
@@ -33,13 +34,31 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _email.dispose();
     _phone.dispose();
     _city.dispose();
+    _timezone.dispose();
     super.dispose();
   }
 
   void _changed(String _) => setState(() {
-    _dirty = true;
+    _dirty = _hasChanges;
     _error = null;
   });
+  bool get _hasChanges =>
+      _name.text.trim() != widget.profile.name ||
+      _city.text.trim() != widget.profile.city ||
+      _timezone.text.trim() != widget.profile.timezone ||
+      (widget.repository.phoneEditable &&
+          _phone.text.trim() != widget.profile.phone);
+
+  String? _timezoneError(String? value) {
+    final text = (value ?? '').trim();
+    if (text.length <= 100 &&
+        (text == 'UTC' ||
+            RegExp(r'^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)+$').hasMatch(text))) {
+      return null;
+    }
+    return tr('Gunakan nama zona waktu seperti Asia/Jakarta atau UTC.');
+  }
+
   String? _phoneError(String? value) {
     final text = (value ?? '').trim();
     if (text.isEmpty) return null;
@@ -51,14 +70,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   String? _cityError(String? value) {
     final text = (value ?? '').trim();
+    if (text.isEmpty && widget.profile.city.isEmpty) return null;
     if (text.isEmpty) return tr("Kota perantauan wajib diisi.");
-    return text.runes.length > 100 || RegExp(r'[\x00-\x1F\x7F]').hasMatch(text)
+    return text.runes.length > 100 ||
+            RegExp(r'[\x00-\x1F\x7F-\x9F]').hasMatch(text)
         ? tr("Masukkan nama kota yang valid, maksimal 100 karakter.")
         : null;
   }
 
   Future<void> _save() async {
-    if (_busy || !widget.repository.editable) return;
+    if (_busy || !widget.repository.editable || !_hasChanges) return;
     setState(() {
       _submitted = true;
       _error = null;
@@ -68,9 +89,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
     setState(() => _busy = true);
     try {
       final p = await widget.repository.save(
-        name: _name.text.trim(),
-        phone: _phone.text.trim(),
-        city: _city.text.trim(),
+        name: _name.text.trim() == widget.profile.name
+            ? null
+            : _name.text.trim(),
+        phone:
+            !widget.repository.phoneEditable ||
+                _phone.text.trim() == widget.profile.phone
+            ? null
+            : _phone.text.trim(),
+        city: _city.text.trim() == widget.profile.city
+            ? null
+            : _city.text.trim(),
+        timezone: _timezone.text.trim() == widget.profile.timezone
+            ? null
+            : _timezone.text.trim(),
       );
       if (!mounted) return;
       Navigator.pop(context, p);
@@ -128,12 +160,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 fieldKey: const Key('profile-phone'),
                 label: tr("Nomor WhatsApp (opsional)"),
                 controller: _phone,
-                enabled: !_busy && widget.repository.editable,
+                enabled: !_busy && widget.repository.phoneEditable,
                 validator: _phoneError,
                 keyboardType: TextInputType.phone,
                 inputFormatters: [LengthLimitingTextInputFormatter(24)],
                 onChanged: _changed,
               ),
+              if (!widget.repository.phoneEditable) ...[
+                const SizedBox(height: 8),
+                RantauNotice(tr('Nomor WhatsApp belum dapat disimpan.')),
+              ],
               const SizedBox(height: 24),
               RantauLabeledField(
                 fieldKey: const Key('profile-city'),
@@ -143,8 +179,24 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 validator: _cityError,
                 textCapitalization: TextCapitalization.words,
                 onChanged: _changed,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 24),
+              RantauLabeledField(
+                fieldKey: const Key('profile-timezone'),
+                label: tr('Zona waktu akun'),
+                controller: _timezone,
+                enabled: !_busy && widget.repository.editable,
+                validator: _timezoneError,
+                onChanged: _changed,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _save(),
+              ),
+              const SizedBox(height: 8),
+              RantauNotice(
+                tr(
+                  'Contoh: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, atau UTC. Perubahan zona waktu memuat ulang tanggal dan ringkasan; histori tidak diubah.',
+                ),
               ),
             ],
           ),
@@ -160,10 +212,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
           busy: _busy,
           onPressed:
               !widget.repository.editable ||
+                  !_hasChanges ||
                   (_submitted &&
                       (AuthValidation.name(_name.text) != null ||
-                          _phoneError(_phone.text) != null ||
-                          _cityError(_city.text) != null))
+                          (widget.repository.phoneEditable &&
+                              _phoneError(_phone.text) != null) ||
+                          _cityError(_city.text) != null ||
+                          _timezoneError(_timezone.text) != null))
               ? null
               : _save,
         ),

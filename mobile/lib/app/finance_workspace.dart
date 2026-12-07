@@ -430,7 +430,11 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace> {
       repository: widget.accountRepository,
       onPeriod: () => unawaited(_setup()),
       remainingDays: _home.summary?.remainingDays,
-      onProfileChanged: _home.rename,
+      onProfileChanged: (name) {
+        _home.rename(name);
+        unawaited(_home.load());
+        unawaited(_plans.loadToday());
+      },
       demo: !widget.api.signedIn,
       onExitDemo: () => unawaited(_signIn(_nav.context)),
     ),

@@ -2174,4 +2174,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get message630 => 'name@example.com';
+
+  @override
+  String get profileTimezoneLabel => 'Account time zone';
+
+  @override
+  String get profileTimezoneInvalid =>
+      'Use a time zone name such as Asia/Jakarta or UTC.';
+
+  @override
+  String get profileTimezoneNotice =>
+      'Examples: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, or UTC. Changing the time zone reloads dates and the summary; history stays unchanged.';
+
+  @override
+  String get profilePhoneUnavailable => 'WhatsApp numbers cannot be saved yet.';
+
+  @override
+  String get profileInvalidInput =>
+      'Check the profile name, city, and time zone.';
 }

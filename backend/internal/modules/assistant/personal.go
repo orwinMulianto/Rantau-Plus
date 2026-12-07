@@ -41,8 +41,11 @@ func personalChat(ctx context.Context, guide *Service, reader FinanceReader, acc
 		}
 		return answer, nil
 	}
+	if wantsRecap(message) {
+		return spendingRecap(ctx, reader, accountID, timezone, recapCategory(message), savingIntent.MatchString(message))
+	}
 
-	simulate := purchaseWithoutAmount.MatchString(message) ||
+	simulate :=purchaseWithoutAmount.MatchString(message) ||
 		(purchaseIntent.MatchString(message) && amountPattern.MatchString(message)) ||
 		(hypotheticalIntent.MatchString(message) && currencyHint.MatchString(message))
 	if !simulate && topic == "" && !personalIntent.MatchString(message) {

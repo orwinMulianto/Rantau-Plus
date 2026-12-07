@@ -91,13 +91,44 @@ Go menyimpan hingga empat pasangan pesan dan jawaban dalam memori per sesi login
 
 Untuk pencarian tempat makan, aktifkan Places API (New) di proyek Google dan isi `GOOGLE_PLACES_API_KEY` pada environment backend. Kirim contoh `{"message":"Cari tempat makan dekat Kampus B UNAIR"}`, atau sertakan `"location":{"latitude":-7.27,"longitude":112.76}` setelah pengguna membagikan lokasi. Go memakai Text Search untuk area dan Nearby Search untuk koordinat. Respons `data.places` memuat kartu hasil dengan tautan Maps, kisaran harga dan status buka jika tersedia. Tampilkan atribusi Google Maps dan atribusi tambahan dari hasil pencarian. Saat lokasi belum tersedia respons dapat berisi `needs_location`, dan jika layanan Places belum aktif respons berisi `places_unavailable`.
 
+### Rekap pengeluaran
+
+Pesan seperti “Ringkasan 7 hari”, “Rekap Makan 7 hari”, atau “Aku ingin lebih hemat” menjalankan fungsi `spending_recap`. Go menghitung rekap pengeluaran 7 hari terakhir (hari ini ikut dihitung) dari periode aktif. Jika periode baru berjalan kurang dari 7 hari, rekap dimulai dari awal periode. Pemasukan tidak ikut. Pelunasan tagihan tidak masuk total, rata-rata, rincian kategori, maupun daftar transaksi, karena dananya sudah disisihkan sebagai kewajiban. Nilainya dilaporkan terpisah di `obligation_total`. Kategori hanya dipakai jika pengguna menyebutnya. Nama lengkap, salah satu katanya (“pulsa”), atau awal namanya minimal 4 huruf (“makan”) diterima. Kategori yang tidak dikenali menghasilkan rekap semua kategori dengan catatan. Rekap tidak mengubah data. Aturan lokal tetap menjawab pesan rekap saat model offline.
+
+```json
+{
+  "data": {
+    "skill": "finance", "mode": "recap", "title": "Ringkasan 7 hari",
+    "answer": "Pengeluaranmu 1–7 Des Rp155.000 dari 6 transaksi, rata-rata Rp22.142/hari. Terbesar di Makanan & Minuman (Rp75.000). Pelunasan tagihan Rp200.000 dihitung terpisah.",
+    "sources": [],
+    "recap": {
+      "from": "2026-12-01", "to": "2026-12-07", "days": 7,
+      "total_expense": 155000, "transaction_count": 6, "daily_average": 22142,
+      "obligation_total": 200000, "category": null,
+      "categories": [{"id": "…", "name": "Makanan & Minuman", "amount": 75000, "count": 3}]
+    },
+    "transactions": [{"id": "…", "type": "EXPENSE", "amount": 25000, "date": "2026-12-07", "note": "Kopi", "title": "Kopi",
+      "category": {"id": "…", "name": "Makanan & Minuman"}, "obligation_payment": false}],
+    "suggestions": ["Aku ingin lebih hemat"]
+  }
+}
+```
+
+- `transactions` memuat paling banyak 5 pengeluaran terbaru, dengan bentuk yang sama seperti `GET /finance/transactions`.
+- `suggestions` adalah pesan berikutnya yang bisa ditawarkan aplikasi sebagai chip.
+- Untuk “Aku ingin lebih hemat”, `title` bernilai `Mau hemat di mana?` dan `suggestions` berisi tiga kategori terbesar, misalnya `Rekap Makanan & Minuman 7 hari`.
+- Rekap satu kategori mengisi `recap.category`.
+- Tanpa periode aktif, `mode` bernilai `setup_required`.
+
+Tes PostgreSQL-nya: `go test ./internal/modules/finance -run '^TestSpendingRecapForAccount$' -count=1 -v` dengan `FINANCE_TEST_DATABASE_URL`.
+
 ## AI Companion di Flutter
 
 Ketuk tombol Companion di Beranda untuk membuka chat. Masuk dengan akun Rantau+ dan simpan Financial Setup untuk mencoba pertanyaan personal seperti “Berapa Safe-to-Spend saya?” dan “Kalau beli barang Rp300 ribu, uangku masih cukup?”
 
 Flutter mengirim pesan ke `POST /api/v1/assistant/chat` memakai bearer token. Go mengambil ringkasan periode aktif milik akun tersebut dan menghitung simulasi satu kali belanja. Hasilnya memuat dana tersedia, batas harian, proyeksi saldo, dan saran tindakan. Simulasi tidak mencatat pengeluaran.
 
-AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediakan hasil untuk ringkasan, simulasi, pencarian tempat makan, atau panduan bersumber. Pertanyaan anggaran dasar tetap tersedia melalui aturan lokal saat model offline. Gunakan database dan migrasi yang sama dengan Financial Setup.
+AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediakan hasil untuk ringkasan, simulasi, rekap pengeluaran, pencarian tempat makan, atau panduan bersumber. Pertanyaan anggaran dasar tetap tersedia melalui aturan lokal saat model offline. Gunakan database dan migrasi yang sama dengan Financial Setup.
 
 ## Dashboard Flutter
 

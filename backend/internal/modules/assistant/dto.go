@@ -21,6 +21,11 @@ type Answer struct {
 	Simulation *finance.PurchaseImpact `json:"simulation,omitempty"`
 	Actions    []string                `json:"actions,omitempty"`
 	Places     []Place                 `json:"places,omitempty"`
+	// Title, Suggestions, Transactions and Recap are filled by the spending recap.
+	Title        string                     `json:"title,omitempty"`
+	Suggestions  []string                   `json:"suggestions,omitempty"` // Messages the app offers to send next.
+	Transactions []finance.RecapTransaction `json:"transactions,omitempty"`
+	Recap        *finance.Recap             `json:"recap,omitempty"`
 }
 
 type FinancialContext struct {

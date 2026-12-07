@@ -102,7 +102,10 @@ func (s *Service) converse(ctx context.Context, reader FinanceReader, account, s
 	}
 	// Small models sometimes answer an explicit budget question without calling a tool.
 	lower := strings.ToLower(message)
-	if plan.Tool == "" && affordability.MatchString(message) && purchaseIntent.MatchString(lower) && currencyHint.MatchString(lower) {
+	if (plan.Tool == "" || plan.Tool == "financial_summary") && wantsRecap(lower) {
+		// Recap chips such as "Ringkasan 7 hari" must reach the finance engine.
+		plan = recapPlan(recapCategory(lower))
+	} else if plan.Tool == "" && affordability.MatchString(message) && purchaseIntent.MatchString(lower) && currencyHint.MatchString(lower) {
 		if currencyHint.MatchString(strings.ToLower(userText(PlanRequest{History: input.History}))) {
 			s.history.remember(session, message, askForTotal)
 			return companionAnswer("needs_amount", askForTotal), nil
@@ -127,7 +130,7 @@ func (s *Service) converse(ctx context.Context, reader FinanceReader, account, s
 	return answer, err
 }
 
-var accountTerm = regexp.MustCompile(`\b(safe[- ]to[- ]spend|batas harian|dana tersedia|dana cadangan|saldo|sisa (?:uang|dana|saldo)|uang(?:mu| kamu)|dana(?:mu| kamu)|runway|proyeksi|coverage|status risiko)`)
+var accountTerm = regexp.MustCompile(`\b(safe[- ]to[- ]spend|batas harian|dana tersedia|dana cadangan|saldo|sisa (?:uang|dana|saldo)|uang(?:mu| kamu)|dana(?:mu| kamu)|pengeluaran(?:mu| kamu)|runway|proyeksi|coverage|status risiko)`)
 
 // inventsAccountFigures reports whether a free answer pairs an account term
 // with a number the user did not write. Echoing the user's own amount is fine.
@@ -218,6 +221,19 @@ func (s *Service) execute(ctx context.Context, reader FinanceReader, account, ti
 		result.Sources = []Source{{ID: "google_maps", Title: "Google Maps"}}
 		result.Places = places
 		return result, nil
+	case "spending_recap":
+		var args struct {
+			Category string `json:"category"`
+		}
+		if !decodeArgs(plan.Arguments, &args) || utf8.RuneCountInString(args.Category) > 60 {
+			return Answer{}, errModel
+		}
+		// Only a category the user named may filter the recap.
+		category := strings.TrimSpace(args.Category)
+		if category != "" && !strings.Contains(strings.ToLower(userText(input)), strings.ToLower(category)) {
+			category = ""
+		}
+		return spendingRecap(ctx, reader, account, timezone, category, savingIntent.MatchString(strings.ToLower(input.Message)))
 	case "financial_summary", "simulate_purchase":
 		var amount int64
 		if plan.Tool == "simulate_purchase" {

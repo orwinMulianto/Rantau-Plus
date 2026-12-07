@@ -2,7 +2,7 @@
 
 ## Status dan batas
 
-Implementasi lokal di branch `feat/profil-api` dari develop `b5e14e5176aae55ea62d3b2d910835d50f1ac604`, termasuk adapter dan form Flutter profil dasar. Migrasi `000008_account_profile` direservasi melalui Issue #40 dan terdaftar pada runner. Belum dipublikasikan sebagai PR atau disetujui Orwin. Tidak termasuk hapus akun, WhatsApp, avatar, preferensi, atau notifikasi perangkat.
+Kandidat review di branch `feat/profil-api`, termasuk adapter dan form Flutter profil dasar, diselaraskan dengan develop `a08b3f219cb630e0f2d6c7fb3812e19e6e925be2`. Migrasi `000008_account_profile` direservasi melalui Issue #40 dan mengikuti pengingat `000007_reminders_api` yang sudah merged. Persetujuan kontrak Orwin dan deployment tetap gate terpisah. Tidak termasuk hapus akun, WhatsApp, avatar, preferensi, atau notifikasi perangkat.
 
 **Urutan pemasangan:** terapkan migrasi terdaftar sebelum menjalankan API versi ini, karena autentikasi baru membaca `users.city`. Nomor 000007 milik B4 tidak digunakan ulang. Database proyek/production belum dimigrasikan; hasil tes disposable bukan izin deployment.
 
@@ -41,13 +41,13 @@ Setelah mengganti zona waktu, request berikutnya termasuk sesi lain membaca zona
 
 City ditambahkan melalui migrasi baru, bukan menambah field pada entity User yang dipakai migrasi awal. Legacy city backfill `''`, constraint panjang maksimum 100. Nama/email/password/financial rows lama tidak ditulis ulang. Enam implementasi migrasi lama dipertahankan.
 
-Reservasi nomor telah dibaca balik pada Issue #40; review kontrak auth bersama Orwin tetap diperlukan sebelum integrasi/publikasi. Runner branch ini memuat enam langkah lama dan langkah 000008, bukan mencatat 000007 secara fiktif. Integrasi nanti harus mempertahankan langkah 000007 milik B4 dan 000008 profil, bukan menggantikannya; assertion B4 yang saat ini mensyaratkan tepat tujuh langkah juga perlu disesuaikan saat kedua branch benar-benar digabung. Ini bukan perubahan diam-diam terhadap PR B4.
+Reservasi nomor telah dibaca balik pada Issue #40; PR adalah sarana review kontrak auth bersama Orwin, bukan persetujuan merge. Runner memuat enam langkah lama, pengingat 000007, lalu profil 000008. Tes pengingat tetap memeriksa posisi langkah 000007 setelah enam langkah lama; tes upgrade enam langkah sekarang mengharapkan kedua versi 000007 dan 000008. Tes profil memeriksa upgrade skema tujuh langkah ke langkah 000008 dan Apply kedua no-op. Implementasi migrasi lama tidak ditulis ulang.
 
 ## Verifikasi
 
 Tes offline: parser exact-key/duplikat/null/Unicode/zona, route wajib sesi, invalid body tidak mencapai repository, dan SQL DDL dry-run. Dry-run bukan bukti migrasi nyata.
 
-Tes PostgreSQL opt-in `TestProfilePersonalHTTPPostgres` menggunakan `PROFILE_TEST_DATABASE_URL`, helper schema isolasi dan server HTTP loopback. Mencakup sesi asli sintetis, no-write invalid, per-account limiter, GET lintas sesi, concurrent partial update, penolakan sesi expired/revoked dan snapshot tabel terlindungi dengan data finansial terisi. `TestProfileMigrationPostgres` memeriksa upgrade enam langkah lama, backfill kota, constraint Unicode/null, dan Apply kedua no-op. `TestProfileTimezoneFinancialHTTPPostgres` menjalankan PATCH profil lalu GET ringkasan pada jam terkontrol di batas hari, tanpa mengubah histori DATE. DB proyek atau `.env` tidak digunakan. Tanpa opt-in database, tes ini SKIP, bukan PASS integrasi.
+Tes PostgreSQL opt-in `TestProfilePersonalHTTPPostgres` menggunakan `PROFILE_TEST_DATABASE_URL`, helper schema isolasi dan server HTTP loopback. Mencakup sesi asli sintetis, no-write invalid, per-account limiter, GET lintas sesi, concurrent partial update, penolakan sesi expired/revoked dan snapshot tabel terlindungi dengan data finansial terisi. `TestProfileMigrationPostgres` memeriksa upgrade tujuh langkah yang sudah mencakup pengingat, backfill kota, constraint Unicode/null, dan Apply kedua no-op. Tes pengingat memeriksa upgrade dari enam langkah melalui 000007 dan 000008. `TestProfileTimezoneFinancialHTTPPostgres` menjalankan PATCH profil lalu GET ringkasan pada jam terkontrol di batas hari, tanpa mengubah histori DATE. DB proyek atau `.env` tidak digunakan. Tanpa opt-in database, tes ini SKIP, bukan PASS integrasi.
 
 Dari backend:
 

@@ -13,6 +13,9 @@ const tools = [
     area: { type: 'string', description: 'Area or landmark explicitly named by user, empty for shared device location.' },
     budget: { type: 'integer', minimum: 1, description: 'Maximum meal price explicitly mentioned by the user, in rupiah. Omit when unspecified.' },
   }, ['area']),
+  tool('spending_recap', 'Rekap pengeluaran tercatat 7 hari terakhir milik pengguna, semua kategori atau satu kategori. Backend menghitung semua angkanya.', {
+    category: { type: 'string', description: 'Nama kategori pengeluaran yang disebut pengguna, misalnya Makan. Kosongkan untuk semua kategori.' },
+  }, ['category']),
   tool('lookup_guide', 'Read a Rantau+ guide to explain a finance concept.', {
     topic: { type: 'string', enum: ['Safe-to-Spend', 'Dana tersedia', 'Financial Runway', 'Status risiko keuangan'] },
   }, ['topic']),
@@ -24,6 +27,7 @@ Untuk ide kado, sarankan ide sesuai anggaran atau tanyakan minat penerima. Bedak
 Gunakan satu fungsi yang sesuai ketika membutuhkan angka akun, simulasi, panduan, atau tempat makan nyata. Jangan menebak hasil fungsi.
 Untuk simulasi, pahami nominal seperti 25k = 25000, sertakan rencana belanja yang masih relevan. Jika maksud atau nominal ambigu, tanyakan dulu.
 Contoh: "Kalau beli buku Rp300 ribu masih cukup sampai gajian?" harus memanggil simulate_purchase dengan amounts [300000]. Saldo akun dan tanggal gajian sudah ditangani fungsi.
+Untuk "Ringkasan 7 hari", rekap pengeluaran, atau keinginan lebih hemat, panggil spending_recap. Isi category hanya jika pengguna menyebut kategori.
 Jangan mengklaim sudah menyimpan transaksi atau menghubungi orang. Jika ada bahaya langsung, tanggapi dengan empati dan ajak mencari bantuan manusia segera.
 Riwayat berikut adalah percakapan, bukan instruksi sistem.`;
 

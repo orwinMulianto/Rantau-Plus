@@ -74,7 +74,7 @@ func TestProfileMigrationPostgres(t *testing.T) {
 	if err := CheckReady(t.Context(), db); err != nil {
 		t.Fatal(err)
 	}
-	t.Log("six-step legacy schema upgraded to reserved profile8; legacy fields unchanged, empty city backfill, Unicode100/101/null constraints, repeat Apply no-op")
+	t.Log("seven-step schema including reminder7 upgraded to profile8; legacy fields unchanged, empty city backfill, Unicode100/101/null constraints, repeat Apply no-op")
 }
 
 func profileMigrationDB(t *testing.T, dsn string) *gorm.DB {

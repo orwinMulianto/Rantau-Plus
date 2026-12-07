@@ -19,6 +19,8 @@ import (
 	"rantauplus/backend/internal/modules/assistant"
 	"rantauplus/backend/internal/modules/auth"
 	"rantauplus/backend/internal/modules/finance"
+	"rantauplus/backend/internal/modules/food"
+	"rantauplus/backend/internal/modules/reminder"
 )
 
 func main() {
@@ -35,6 +37,7 @@ func run() error {
 	var checkDatabase func(context.Context) error
 	var authService *auth.Service
 	var setupService *finance.SetupService
+	var reminderService *reminder.Service
 	if cfg.DatabaseURL != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		db, err := postgres.Open(ctx, cfg.DatabaseURL)
@@ -52,6 +55,7 @@ func run() error {
 		}
 		if cfg.Auth != nil {
 			setupService = finance.NewSetupService(db)
+			reminderService = reminder.NewService(db)
 			sender, err := authmail.NewSender(cfg.Auth.SMTPAddr, cfg.Auth.SMTPFrom, cfg.Auth.SMTPUsername,
 				cfg.Auth.SMTPPassword, cfg.Auth.SMTPPlaintext)
 			if err != nil {
@@ -75,16 +79,18 @@ func run() error {
 	}
 
 	gin.SetMode(gin.ReleaseMode)
+	placesClient := places.New(cfg.PlacesAPIKey)
 	var assistantService *assistant.Service
 	if cfg.AIServiceURL != "" {
 		client, err := assistantclient.NewClient(cfg.AIServiceURL)
 		if err != nil {
 			return err
 		}
-		assistantService = assistant.NewCompanion(client, places.New(cfg.PlacesAPIKey))
+		assistantService = assistant.NewCompanion(client, placesClient)
 	}
 	chatLimit := assistant.ChatLimit{Messages: cfg.ChatRateLimit, Window: cfg.ChatRateWindow}
-	routes := httpserver.New(cfg.DemoEnabled, assistantService, checkDatabase, authService, setupService, chatLimit)
+	routes := httpserver.New(cfg.DemoEnabled, assistantService, checkDatabase, authService, setupService, chatLimit, food.NewService(placesClient, authService))
+	httpserver.RegisterReminders(routes, authService, reminderService)
 	if cfg.Auth != nil {
 		if err := routes.SetTrustedProxies(cfg.Auth.TrustedProxies); err != nil {
 			return errors.New("AUTH_TRUSTED_PROXIES harus berisi IP atau CIDR yang valid")

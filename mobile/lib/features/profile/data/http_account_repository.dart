@@ -28,8 +28,9 @@ class HttpAccountRepository implements AccountRepository {
     String? city,
     String? timezone,
   }) async {
-    if (phone != null)
+    if (phone != null) {
       throw ArgumentError.value(phone, 'phone', 'Tidak dapat diubah.');
+    }
     final body = <String, Object?>{};
     if (name != null) body['name'] = name.trim();
     if (city != null) body['city'] = city.trim();

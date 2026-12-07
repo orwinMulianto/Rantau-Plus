@@ -18,7 +18,8 @@ const (
 	setupVersion     = "000004_financial_setup"
 	categoryVersion  = "000005_transaction_categories"
 	obligationNotes  = "000006_obligation_notes"
-	accountProfile   = "000008_account_profile" // 000007 is reserved for the separate reminders PR.
+	remindersAPI     = "000007_reminders_api"
+	accountProfile   = "000008_account_profile"
 	lockID           = int64(0x52414e544155)
 )
 
@@ -39,6 +40,7 @@ var migrations = []struct {
 	{setupVersion, migrateFinancialSetup},
 	{categoryVersion, migrateTransactionCategories},
 	{obligationNotes, migrateObligationNotes},
+	{remindersAPI, migrateRemindersAPI},
 	{accountProfile, migrateAccountProfile},
 }
 

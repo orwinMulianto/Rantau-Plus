@@ -91,6 +91,64 @@ Go menyimpan hingga empat pasangan pesan dan jawaban dalam memori per sesi login
 
 Untuk pencarian tempat makan, aktifkan Places API (New) di proyek Google dan isi `GOOGLE_PLACES_API_KEY` pada environment backend. Kirim contoh `{"message":"Cari tempat makan dekat Kampus B UNAIR"}`, atau sertakan `"location":{"latitude":-7.27,"longitude":112.76}` setelah pengguna membagikan lokasi. Go memakai Text Search untuk area dan Nearby Search untuk koordinat. Respons `data.places` memuat kartu hasil dengan tautan Maps, kisaran harga dan status buka jika tersedia. Tampilkan atribusi Google Maps dan atribusi tambahan dari hasil pencarian. Saat lokasi belum tersedia respons dapat berisi `needs_location`, dan jika layanan Places belum aktif respons berisi `places_unavailable`.
 
+## Rekomendasi Makan — API personal
+
+`GET /api/v1/food/recommendations?lat=-7.27&lng=112.76&radius=2000&budget=15000`
+memerlukan bearer token akun terverifikasi. Endpoint ini memakai Google Places langsung dari Go,
+tidak memerlukan AI Service atau Financial Setup, dan tidak membaca/mengubah saldo, transaksi,
+atau kewajiban. Kunci `GOOGLE_PLACES_API_KEY` tetap hanya di environment backend. Konfigurasi
+autentikasi/database tetap diperlukan untuk sesi dan pembatasan frekuensi.
+
+| Parameter | Aturan |
+| --- | --- |
+| `lat`, `lng` | Wajib tepat satu masing-masing; angka finite, −90..90 dan −180..180; nol sah |
+| `radius` | Opsional; default 2.000 meter; integer 500..5.000 |
+| `budget` | Opsional; rupiah bulat positif sampai `9223372036854775807`; tanpa pemisah ribuan, pecahan, atau notasi ilmiah |
+
+Parameter tidak dikenal, ganda, kosong saat dikirim, atau encoding query rusak ditolak. Endpoint
+tidak menerima `user_id`, `limit`, area teks, atau saldo dari klien. Query divalidasi sebelum
+menggunakan kuota/provider. Ada batas **10 pencarian/menit/akun**, dibagi antar-sesi akun yang
+sama dan terpisah dari kuota chat. Setiap pencarian yang lolos guard meminta maksimal lima
+kandidat terdekat melalui satu panggilan Nearby Search; tidak ada retry atau pengisian ulang
+hasil setelah penyaringan. Pembatas ini **bukan plafon biaya bulanan Google**.
+
+Respons sukses berbentuk `{"data":{"items":[],"query":{"latitude":-7.27,"longitude":112.76,
+"radius_m":2000,"budget":15000},"source":{"id":"google_maps","title":"Google Maps"},
+"notice":"Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan."}}`.
+`items` tetap array kosong jika tidak ada hasil. `query.budget` adalah `null` jika budget absen.
+Setiap item menyertakan `name`, `address`, `maps_url`, `open_now`, `price_level`, `price_range`,
+`attributions`, dan `budget_status`; nilai opsional tidak direka. `price_range` memakai bentuk
+Money Google (`currencyCode`, `units` string, `nanos`), bukan harga per porsi/menu.
+
+- Tanpa budget: `not_filtered`, urutan provider dipertahankan.
+- Harga awal IDR valid sampai budget: `potential_match`; bukan jaminan menu bisa dibeli.
+- Harga awal IDR valid di atas budget: disaring keluar. Perbandingan units/nanos exact, tanpa float.
+- Harga tidak ada, non-IDR, negatif, nanos tidak valid, atau rentang terbalik: `unknown`, tetap
+  ditampilkan setelah kandidat `potential_match`, dengan urutan stabil di tiap kelompok.
+- Tidak menaksir harga dari `price_level`, mengonversi mata uang, atau mengklaim daftar lengkap.
+
+Semua respons route memakai `Cache-Control: no-store`. Error mengikuti envelope `error.code/message`:
+`400 INVALID_FOOD_QUERY`, `401 INVALID_SESSION`, `429 RATE_LIMITED`, `503 FOOD_UNAVAILABLE`
+(Places belum dikonfigurasi), `502 FOOD_PROVIDER_ERROR` (upstream gagal/respons rusak),
+`504 FOOD_TIMEOUT`, `408 FOOD_CANCELLED`, dan `500 FOOD_ERROR` (kegagalan internal/limiter,
+tanpa memanggil provider). Tidak mengembalikan key atau body error mentah provider. Batas waktu
+provider enam detik; pembatalan tidak di-retry. Error 429 menyertakan petunjuk `Retry-After`.
+
+Frontend wajib menampilkan atribusi Google Maps dan `attributions` pihak ketiga dari hasil,
+menautkan `maps_url`, serta membedakan `unknown` dari kecocokan anggaran. Metadata `source`
+bukan pengganti tampilan atribusi sesuai ketentuan Google. Layar Flutter belum disambungkan.
+GET membawa koordinat pada URL: hindari merekam query lokasi/token di access log proxy atau
+alat analytics; `no-store` tidak menghapus log infrastruktur. Jangan mengirim API key melalui URL.
+
+Tes offline modul: dari `backend`, jalankan `go test ./internal/modules/food ./internal/httpserver -count=1`.
+Tes opt-in `TestFoodPersonalHTTPPostgres` memakai `FOOD_TEST_DATABASE_URL` yang menunjuk database
+PostgreSQL khusus tes: `go test ./internal/httpserver -run '^TestFoodPersonalHTTPPostgres$' -count=1 -v`.
+Tes membuat/menghapus schema unik, memakai sesi bearer sintetis dengan auth/limiter asli,
+router HTTP loopback dan provider Google palsu, serta membandingkan baris finansial/user/sesi.
+Jangan gunakan database produksi. Tanpa variabel itu tes integrasi dilewati; passing tes offline
+bukan bukti integrasi PostgreSQL, kualitas hasil Google nyata, login UI, atau penerimaan Flutter.
+Kontrak B2 ini disiapkan untuk review tim melalui PR, bukan bukti persetujuan Orwin.
+
 ## AI Companion di Flutter
 
 Ketuk tombol Companion di Beranda untuk membuka chat. Masuk dengan akun Rantau+ dan simpan Financial Setup untuk mencoba pertanyaan personal seperti “Berapa Safe-to-Spend saya?” dan “Kalau beli barang Rp300 ribu, uangku masih cukup?”

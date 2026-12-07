@@ -269,7 +269,7 @@ Daftar `obligations` pada `PUT` menjadi daftar lengkap kewajiban setup yang belu
 
 Endpoint `GET /api/v1/demo/finance/summary` berjalan dengan data sintetis. Contoh ini menghasilkan Rp1.300.000 dana tersedia, Rp65.000 per hari Safe-to-Spend, serta 16,25 hari Financial Runway.
 
-Untuk menyiapkan platform Flutter sekali dari root proyek, jalankan `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`. Jalankan `flutter pub get` dari `mobile/` setelahnya. `flutter_secure_storage` membutuhkan Android `minSdk` 24 atau lebih tinggi. Default Flutter terbaru sudah memenuhinya. Jika belum, ubah `minSdk` di `mobile/android/app/build.gradle.kts`. Tambahkan elemen `<application android:usesCleartextTraffic="true" />` ke manifest Android debug untuk mengizinkan demo HTTP lokal, lalu jalankan `flutter run` di emulator Android. Alamat backend dapat diatur melalui `--dart-define=API_BASE_URL=...`.
+Untuk menyiapkan platform Flutter sekali dari root proyek, jalankan `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`. Jalankan `flutter pub get` dari `mobile/` setelahnya. `flutter_secure_storage` membutuhkan Android `minSdk` 24 atau lebih tinggi. Default Flutter terbaru sudah memenuhinya. Jika belum, ubah `minSdk` di `mobile/android/app/build.gradle.kts`. Manifest Android debug (`mobile/android/app/src/debug/AndroidManifest.xml`) sudah memuat `android:usesCleartextTraffic="true"` agar emulator dapat memanggil API HTTP lokal. Build release tetap memblokir HTTP tanpa enkripsi. Jalankan `flutter run` di emulator Android. Alamat backend dapat diatur melalui `--dart-define=API_BASE_URL=...`.
 
 ## Database PostgreSQL dan API Gin
 

@@ -103,7 +103,7 @@ flutter run
 
 - Variabel lingkungan: lihat `backend/.env.example` dan `ai-service/.env.example`. Langkah lengkap ada di `README.md`.
 - Folder platform Flutter belum ada di repo. Buat sekali dari root: `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`.
-- Emulator Android mengakses API lewat `10.0.2.2`; ganti dengan `--dart-define=API_BASE_URL=...`. HTTP lokal perlu `usesCleartextTraffic` pada manifest debug.
+- Emulator Android mengakses API lewat `10.0.2.2`; ganti dengan `--dart-define=API_BASE_URL=...`. HTTP lokal diizinkan lewat `usesCleartextTraffic` di manifest debug (sudah ada di repo).
 
 ## Konvensi
 

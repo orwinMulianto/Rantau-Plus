@@ -111,7 +111,7 @@ Pilih **Financial Setup** di Beranda. Isi saldo awal, tanggal pemasukan berikutn
 
 Tema mengikuti token warna dan tipografi Figma. Font Plus Jakarta Sans (lisensi OFL, `mobile/assets/fonts/OFL.txt`) serta logo dan maskot ada di `mobile/assets/`.
 
-Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000006_obligation_notes` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
+Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000007_reminders_api` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
 
 | Endpoint | Kegunaan |
 | --- | --- |
@@ -131,6 +131,17 @@ Ringkasan memuat batas harian yang dikunci sejak awal hari: `daily_limit`, `spen
 Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupiah bulat > 0), `category_id`, `date` (opsional, default hari ini, tidak boleh sebelum awal periode atau di masa depan), dan `note` (opsional, maksimal 200 karakter). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Setiap transaksi punya `title` (catatan, atau nama kategori jika catatan kosong) dan `obligation_payment`. Pencarian `q` mencocokkan catatan dan nama kategori, serta nominal persis jika berupa angka seperti `25.000` atau `Rp25.000`.
 
 `PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
+
+### Pengingat personal
+
+API pengingat memakai sesi akun tanpa Financial Setup atau AI: `GET`/`POST /api/v1/reminders`,
+`POST /api/v1/reminders/:id/complete`, dan `DELETE /api/v1/reminders/:id` (204 tanpa body).
+Create memerlukan UUID `Idempotency-Key`; key yang sama dan payload yang sama tidak membuat
+duplikat. Penghapusan berupa soft-delete agar retry lama tidak menghidupkan data kembali.
+Daftar memakai keyset pagination; adapter harus mengambil semua halaman sesuai kebutuhan UI.
+Kontrak waktu, kategori, lead time, isolasi akun, migrasi, error, dan tes opt-in
+`REMINDER_TEST_DATABASE_URL` ada di [panduan API pengingat](docs/reminders-api.md).
+Ini backend persistence, **belum adapter Flutter atau pengiriman notifikasi perangkat**.
 
 ### Detail Runway
 

@@ -9,6 +9,7 @@ import (
 	"rantauplus/backend/internal/modules/assistant"
 	"rantauplus/backend/internal/modules/auth"
 	"rantauplus/backend/internal/modules/finance"
+	"rantauplus/backend/internal/modules/reminder"
 )
 
 func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase func(context.Context) error, authService *auth.Service, setupService *finance.SetupService, chatLimit assistant.ChatLimit) *gin.Engine {
@@ -22,6 +23,7 @@ func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase fu
 	if authService != nil {
 		api := router.Group("/api/v1")
 		auth.RegisterRoutes(api, authService)
+
 		if setupService != nil {
 			finance.RegisterSetupRoutes(api, authService, setupService)
 			assistant.RegisterPersonalRoutes(api, authService, assistantService, setupService, chatLimit)
@@ -35,4 +37,12 @@ func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase fu
 		}
 	}
 	return router
+}
+
+// RegisterReminders keeps this optional module independent of financial setup
+// and avoids changing New's signature alongside the separate food feature PR.
+func RegisterReminders(router *gin.Engine, sessions *auth.Service, service *reminder.Service) {
+	if sessions != nil {
+		reminder.RegisterRoutes(router.Group("/api/v1"), sessions, service)
+	}
 }

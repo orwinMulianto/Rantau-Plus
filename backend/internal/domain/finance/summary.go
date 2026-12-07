@@ -17,12 +17,12 @@ const (
 
 // Snapshot contains totals in rupiah for one financial period.
 type Snapshot struct {
-	StartDate         string
-	NextIncomeDate    string
-	AsOfDate          string
-	OpeningBalance    int64
-	IncomeReceived    int64
-	Expenses          int64
+	StartDate      string
+	NextIncomeDate string
+	AsOfDate       string
+	OpeningBalance int64
+	IncomeReceived int64
+	Expenses       int64
 	// ExpensesToday is the part of Expenses dated AsOfDate, without obligation
 	// payments: those funds were already set aside as unpaid obligations.
 	ExpensesToday     int64
@@ -106,7 +106,7 @@ func Calculate(snapshot Snapshot) (Summary, error) {
 		UnpaidObligations: snapshot.UnpaidObligations, Reserve: snapshot.Reserve,
 		AvailableFunds: available.Int64(), SafeToSpendDaily: max(available.Int64(), 0) / remaining,
 		DailyLimit: dailyLimit.Int64(), SpentToday: snapshot.ExpensesToday,
-		RemainingToday: dailyLimit.Int64() - snapshot.ExpensesToday,
+		RemainingToday:       dailyLimit.Int64() - snapshot.ExpensesToday,
 		AverageDailySpending: snapshot.Expenses / elapsed, ProjectedBalance: projectedBalance.Int64(),
 		RiskStatus: insufficient,
 	}

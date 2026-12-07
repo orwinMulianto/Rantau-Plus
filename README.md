@@ -310,6 +310,14 @@ Perintah migrasi bisa dijalankan ulang dan membaca riwayat `schema_migrations` y
 
 Jalankan `npm test` dari `ai-service/`, serta `go test ./...` dan `go vet ./...` dari `backend/`.
 
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan pemeriksaan otomatis pada setiap PR ke `develop` atau `main`, setiap merge ke kedua branch itu, dan saat dipicu manual dari tab Actions. Pemeriksaannya dibagi menjadi tiga job:
+
+- **Backend Go**: `gofmt`, `go build ./...`, `go vet ./...`, `go test ./...`. Tes PostgreSQL di-skip karena CI tidak menyediakan database.
+- **AI Service**: `npm test` dengan Node.js 22.
+- **Flutter**: `flutter pub get` dan `flutter analyze`. `flutter test` belum dijalankan sampai tes widget yang usang diperbarui.
+
+Jika job `gofmt` gagal, jalankan `gofmt -w <file>` pada file yang disebut di log. Di Windows, `gofmt -l` lokal menandai semua file karena checkout memakai akhir baris CRLF. Patokannya adalah hasil CI.
+
 Untuk uji chat langsung dengan model lokal, jalankan AI Service dan gunakan database uji yang sudah dimigrasi. Tes berikut membuat akun dan periode sintetis dalam transaksi yang di-rollback.
 
 ```powershell

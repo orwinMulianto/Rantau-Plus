@@ -14,7 +14,7 @@ Rantau+ adalah aplikasi pendamping keuangan bagi mahasiswa rantau. Tujuannya mem
 
 - **Periode finansial**: dimulai saat pengguna menyimpan Financial Setup dan berakhir pada tanggal pemasukan berikutnya.
 - **Financial Engine** (Go) adalah satu-satunya sumber angka keuangan. AI hanya memilih fungsi dan menjelaskan hasilnya.
-- **AI Companion** adalah maskot percakapan berbahasa Indonesia yang singkat dan hangat. Ia dapat merangkum keuangan, menyimulasikan belanja, mencari tempat makan, menjelaskan konsep dari panduan bersumber, dan mendengarkan curhat tanpa mengakses data keuangan.
+- **AI Companion** adalah maskot percakapan berbahasa Indonesia yang singkat dan hangat. Ia dapat merangkum keuangan, menyimulasikan belanja, merekap pengeluaran 7 hari, mencari tempat makan, menjelaskan konsep dari panduan bersumber, dan mendengarkan curhat tanpa mengakses data keuangan.
 - Simulasi belanja tidak mencatat pengeluaran. AI tidak boleh mengaku sudah menyimpan transaksi.
 
 ### Aturan perhitungan (`backend/internal/domain/finance/`)
@@ -48,7 +48,7 @@ Flutter (mobile/) ──HTTP──> API Go/Gin :8080 ──> PostgreSQL :5433
 
 Flutter hanya berbicara dengan API Go. AI Service tidak mengakses database.
 
-Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungsi (`financial_summary`, `simulate_purchase`, `find_food`, `lookup_guide`), lalu Go memvalidasi argumen dan menjalankannya. Pertanyaan anggaran dasar punya fallback aturan lokal saat model offline.
+Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungsi (`financial_summary`, `simulate_purchase`, `spending_recap`, `find_food`, `lookup_guide`), lalu Go memvalidasi argumen dan menjalankannya. Pertanyaan anggaran dasar punya fallback aturan lokal saat model offline.
 
 ## Struktur
 

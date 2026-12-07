@@ -97,7 +97,7 @@ Kolom cari di desain bertuliskan "Cari transaksi atau nominal…".
 | 7 | Kerangka Flutter, tema desain, aset maskot, penyimpanan token, alur auth lengkap | Selesai di Flutter (lihat README bagian Dashboard Flutter). Masuk dengan Google dan deep link token ditunda |
 | 8 | Layar Flutter: Beranda baru, Transaksi, Setup wizard, Detail Safe-to-Spend | Belum |
 | 9 | Detail Runway, grafik, Simulasi Hemat | Simulasi Hemat selesai (PR #16, #19). Detail Runway (`GET /finance/runway`: selisih runway dan pengeluaran harian) di branch `feat/runway-harian` |
-| 10 | Rekomendasi Makan (endpoint dan layar), Companion layar penuh, rekap AI | Belum |
+| 10 | Rekomendasi Makan (endpoint dan layar), Companion layar penuh, rekap AI | Rekap AI (fungsi `spending_recap` di chat, lihat README bagian Rekap pengeluaran) di branch `feat/rekap-ai` |
 | 11 | Pengingat dan notifikasi lokal | Belum |
 | 12 | Profil, edit profil, preferensi, periode baru, hapus akun | Belum |
 | 13 | Perluas korpus panduan AI dan dokumentasi API | Belum |

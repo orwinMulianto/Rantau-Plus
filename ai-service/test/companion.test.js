@@ -20,6 +20,19 @@ test('Ollama receives context and returns a function proposal', async () => {
   assert.deepEqual(plan, { tool: 'simulate_purchase', arguments: { amounts: [50000, 25000] } });
 });
 
+test('companion offers the spending recap without figures of its own', async () => {
+  const companion = createCompanion(async ({ messages, tools }) => {
+    const recap = tools.find(t => t.function.name === 'spending_recap');
+    assert.ok(recap);
+    assert.deepEqual(Object.keys(recap.function.parameters.properties), ['category']);
+    assert.equal(recap.function.parameters.additionalProperties, false);
+    assert.match(messages[0].content, /spending_recap/);
+    return { tool_calls: [{ type: 'function', function: { name: 'spending_recap', arguments: '{"category":"Makan"}' } }] };
+  });
+  assert.deepEqual(await companion({ message: 'Rekap Makan 7 hari' }),
+    { tool: 'spending_recap', arguments: { category: 'Makan' } });
+});
+
 test('companion answers curhat and rejects unsupported tool or history roles', async () => {
   const companion = createCompanion(async ({ tools }) => {
     assert.equal(tools, undefined);

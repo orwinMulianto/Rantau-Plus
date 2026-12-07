@@ -155,7 +155,7 @@ Ketuk tombol Companion di Beranda untuk membuka chat. Masuk dengan akun Rantau+ 
 
 Flutter mengirim pesan ke `POST /api/v1/assistant/chat` memakai bearer token. Go mengambil ringkasan periode aktif milik akun tersebut dan menghitung simulasi satu kali belanja. Hasilnya memuat dana tersedia, batas harian, proyeksi saldo, dan saran tindakan. Simulasi tidak mencatat pengeluaran.
 
-AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediakan hasil untuk ringkasan, simulasi, pencarian tempat makan, atau panduan bersumber. Pertanyaan anggaran dasar tetap tersedia melalui aturan lokal saat model offline. Gunakan database dan migrasi yang sama dengan Financial Setup.
+AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediakan hasil untuk ringkasan, simulasi, rekap pengeluaran, pencarian tempat makan, atau panduan bersumber. Pertanyaan anggaran dasar tetap tersedia melalui aturan lokal saat model offline. Gunakan database dan migrasi yang sama dengan Financial Setup.
 
 ## Dashboard Flutter
 

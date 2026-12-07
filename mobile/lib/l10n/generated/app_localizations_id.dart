@@ -2149,4 +2149,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get message630 => 'nama@email.com';
+
+  @override
+  String get profileTimezoneLabel => 'Zona waktu akun';
+
+  @override
+  String get profileTimezoneInvalid =>
+      'Gunakan nama zona waktu seperti Asia/Jakarta atau UTC.';
+
+  @override
+  String get profileTimezoneNotice =>
+      'Contoh: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, atau UTC. Perubahan zona waktu memuat ulang tanggal dan ringkasan; histori tidak diubah.';
+
+  @override
+  String get profilePhoneUnavailable => 'Nomor WhatsApp belum dapat disimpan.';
+
+  @override
+  String get profileInvalidInput =>
+      'Periksa nama, kota, dan zona waktu profil.';
 }

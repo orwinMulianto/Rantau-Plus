@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"net/url"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -14,7 +15,7 @@ import (
 )
 
 func TestReminderMigrationRegistered(t *testing.T) {
-	if len(migrations) != 7 || migrations[len(migrations)-1].version != "000007_reminders_api" {
+	if len(migrations) < 7 || migrations[6].version != "000007_reminders_api" || migrations[6].apply == nil {
 		t.Fatal("reserved reminder migration must follow the unchanged six existing steps")
 	}
 }
@@ -53,7 +54,7 @@ func TestReminderMigrationPostgres(t *testing.T) {
 		}
 	}
 	versions, err := Apply(ctx, db, false)
-	if err != nil || len(versions) != 1 || versions[0] != "000007_reminders_api" {
+	if err != nil || !reflect.DeepEqual(versions, []string{remindersAPI, accountProfile}) {
 		t.Fatalf("migration versions=%v err=%v", versions, err)
 	}
 	var count int64

@@ -2863,5 +2863,10 @@
   "message630": "nama@email.com",
   "@message630": {
     "description": "Email input example, not user data"
-  }
+  },
+  "profileTimezoneLabel": "Zona waktu akun",
+  "profileTimezoneInvalid": "Gunakan nama zona waktu seperti Asia/Jakarta atau UTC.",
+  "profileTimezoneNotice": "Contoh: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, atau UTC. Perubahan zona waktu memuat ulang tanggal dan ringkasan; histori tidak diubah.",
+  "profilePhoneUnavailable": "Nomor WhatsApp belum dapat disimpan.",
+  "profileInvalidInput": "Periksa nama, kota, dan zona waktu profil."
 }

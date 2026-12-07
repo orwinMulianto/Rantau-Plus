@@ -107,11 +107,11 @@ func (r *Repository) authenticate(ctx context.Context, hash string) (Identity, e
 	var identity Identity
 	account := &identity.Account
 	err := r.db.WithContext(ctx).Raw(`
-		SELECT u.id::text, u.name, u.email, u.timezone, u.currency, u.email_verified_at, s.id::text
+		SELECT u.id::text, u.name, u.email, u.timezone, u.currency, u.email_verified_at, s.id::text, u.city
 		FROM auth_sessions AS s JOIN users AS u ON s.user_id = u.id
 		WHERE s.access_token_hash = ? AND s.revoked_at IS NULL AND s.access_expires_at > now()
 			AND s.expires_at > now() AND u.email_verified_at IS NOT NULL`, hash).
-		Row().Scan(&account.ID, &account.Name, &account.Email, &account.Timezone, &account.Currency, &account.VerifiedAt, &identity.SessionID)
+		Row().Scan(&account.ID, &account.Name, &account.Email, &account.Timezone, &account.Currency, &account.VerifiedAt, &identity.SessionID, &account.City)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Identity{}, errSession
 	}

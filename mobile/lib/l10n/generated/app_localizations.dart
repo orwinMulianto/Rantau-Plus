@@ -3883,6 +3883,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'nama@email.com'**
   String get message630;
+
+  /// No description provided for @profileTimezoneLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Zona waktu akun'**
+  String get profileTimezoneLabel;
+
+  /// No description provided for @profileTimezoneInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan nama zona waktu seperti Asia/Jakarta atau UTC.'**
+  String get profileTimezoneInvalid;
+
+  /// No description provided for @profileTimezoneNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, atau UTC. Perubahan zona waktu memuat ulang tanggal dan ringkasan; histori tidak diubah.'**
+  String get profileTimezoneNotice;
+
+  /// No description provided for @profilePhoneUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor WhatsApp belum dapat disimpan.'**
+  String get profilePhoneUnavailable;
+
+  /// No description provided for @profileInvalidInput.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa nama, kota, dan zona waktu profil.'**
+  String get profileInvalidInput;
 }
 
 class _AppLocalizationsDelegate

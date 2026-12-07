@@ -19,6 +19,7 @@ const (
 	categoryVersion  = "000005_transaction_categories"
 	obligationNotes  = "000006_obligation_notes"
 	remindersAPI     = "000007_reminders_api"
+	accountProfile   = "000008_account_profile"
 	lockID           = int64(0x52414e544155)
 )
 
@@ -40,6 +41,7 @@ var migrations = []struct {
 	{categoryVersion, migrateTransactionCategories},
 	{obligationNotes, migrateObligationNotes},
 	{remindersAPI, migrateRemindersAPI},
+	{accountProfile, migrateAccountProfile},
 }
 
 // Apply runs pending migrations atomically and serializes schema changes in PostgreSQL.

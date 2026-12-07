@@ -34,7 +34,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _load() async {
-    if (!widget.repository.editable) {
+    if (!widget.repository.preferencesEditable) {
       setState(() => _loading = false);
       return;
     }
@@ -60,7 +60,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _save() async {
-    if (_busy || _loading || !widget.repository.editable) return;
+    if (_busy || _loading || !widget.repository.preferencesEditable) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -117,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
             onChanged:
                 _busy ||
                     _loading ||
-                    !widget.repository.editable ||
+                    !widget.repository.preferencesEditable ||
                     _error != null
                 ? null
                 : (v) {
@@ -207,7 +207,7 @@ class _SettingsPageState extends State<SettingsPage> {
       busy: _busy,
       dirty: _dirty,
       children: [
-        if (!widget.repository.editable)
+        if (!widget.repository.preferencesEditable)
           RantauNotice(
             tr("Penyimpanan preferensi belum tersedia dari server."),
           ),
@@ -326,7 +326,10 @@ class _SettingsPageState extends State<SettingsPage> {
         FinanceAction(
           label: tr("Simpan Preferensi"),
           busy: _busy,
-          onPressed: widget.repository.editable && !_loading && _error == null
+          onPressed:
+              widget.repository.preferencesEditable &&
+                  !_loading &&
+                  _error == null
               ? _save
               : null,
         ),

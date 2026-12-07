@@ -12,6 +12,16 @@ AppLocalizations _catalog(Locale locale) => _catalogs.putIfAbsent(
 String tr(String source, [List<Object?> values = const []]) {
   final messages = _catalog(AppLanguage.instance.locale);
   switch (source) {
+    case 'Zona waktu akun':
+      return messages.profileTimezoneLabel;
+    case 'Gunakan nama zona waktu seperti Asia/Jakarta atau UTC.':
+      return messages.profileTimezoneInvalid;
+    case 'Contoh: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, atau UTC. Perubahan zona waktu memuat ulang tanggal dan ringkasan; histori tidak diubah.':
+      return messages.profileTimezoneNotice;
+    case 'Nomor WhatsApp belum dapat disimpan.':
+      return messages.profilePhoneUnavailable;
+    case 'Periksa nama, kota, dan zona waktu profil.':
+      return messages.profileInvalidInput;
     case "1 hari sebelumnya":
       return messages.message000;
     case "1 jam sebelumnya":
@@ -1313,6 +1323,7 @@ num _count(List<Object?> values, int index) =>
 final _serverErrorSources = <String, String>{};
 String rememberApiError(String? code, String message) {
   final source = switch (code) {
+    'INVALID_PROFILE' => 'Periksa nama, kota, dan zona waktu profil.',
     'INVALID_CREDENTIALS' => 'Email atau kata sandi tidak sesuai.',
     'INVALID_SESSION' ||
     'UNAUTHORIZED' => 'Sesi berakhir. Masuk kembali untuk melanjutkan.',

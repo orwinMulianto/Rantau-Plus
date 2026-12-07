@@ -6,9 +6,10 @@ class AccountDetails {
     required this.email,
     this.phone = '',
     this.city = '',
+    this.timezone = 'Asia/Jakarta',
     this.avatarAsset,
   });
-  final String name, email, phone, city;
+  final String name, email, phone, city, timezone;
 
   /// Asset hanya disediakan adapter preview; backend kelak memakai URL tervalidasi.
   final String? avatarAsset;
@@ -26,11 +27,15 @@ class AccountPreferences {
 
 abstract interface class AccountRepository {
   bool get editable;
+  bool get phoneEditable;
+  bool get avatarEditable;
+  bool get preferencesEditable;
   Future<AccountDetails> load();
   Future<AccountDetails> save({
-    required String name,
-    required String phone,
-    required String city,
+    String? name,
+    String? phone,
+    String? city,
+    String? timezone,
   });
   Future<AccountDetails> setAvatar(bool useSample);
   Future<AccountPreferences> preferences();
@@ -44,6 +49,12 @@ class ReadOnlyAccountRepository implements AccountRepository {
   @override
   bool get editable => false;
   @override
+  bool get phoneEditable => false;
+  @override
+  bool get avatarEditable => false;
+  @override
+  bool get preferencesEditable => false;
+  @override
   Future<AccountDetails> load() async {
     final p = await auth.me();
     return AccountDetails(name: p.name, email: p.email);
@@ -51,9 +62,10 @@ class ReadOnlyAccountRepository implements AccountRepository {
 
   @override
   Future<AccountDetails> save({
-    required String name,
-    required String phone,
-    required String city,
+    String? name,
+    String? phone,
+    String? city,
+    String? timezone,
   }) async => throw const AccountFeatureUnavailable();
   @override
   Future<AccountDetails> setAvatar(bool useSample) async =>

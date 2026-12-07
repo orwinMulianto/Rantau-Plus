@@ -33,6 +33,10 @@ Controller membaca request dan mengirim respons JSON. Service mengatur alur fitu
 
 Backend menyediakan pendaftaran dengan verifikasi email, login, pengelolaan sesi, ganti password, dan pemulihan akun. Panduan menjalankan SMTP lokal dan kontrak API untuk Flutter ada di [autentikasi-backend.md](docs/autentikasi-backend.md).
 
+### Profil dasar personal
+
+`GET /api/v1/auth/me` menambahkan `city`. `PATCH /api/v1/auth/profile` menerima perubahan parsial `name`, `city`, dan `timezone` dengan bearer token, validasi ketat, dan batas 10 update valid per menit per akun. Identitas berasal dari sesi; email, password, dan data finansial tidak dapat diubah lewat route ini. Terapkan migrasi `000008_account_profile` (reservasi Issue #40) sebelum menjalankan API; enam migrasi lama tidak ditulis ulang. Nomor 000007 tetap milik PR pengingat yang terpisah. Kontrak, dampak zona waktu, batas integrasi, dan tes ada di [profil-api.md](docs/profil-api.md). Flutter pada alur autentikasi menggunakan adapter HTTP profil untuk nama, kota, dan zona waktu; fitur hapus akun, WhatsApp, avatar, dan preferensi tetap tidak termasuk. Database proyek/production belum dimigrasikan.
+
 ## Jalankan AI Companion lokal
 
 Dari root workspace, jalankan AI Service di terminal pertama dengan Node.js 22 atau lebih baru. `npm start` membaca `ai-service/.env`. Variabel lingkungan proses memiliki prioritas.
@@ -169,7 +173,7 @@ Pilih **Financial Setup** di Beranda. Isi saldo awal, tanggal pemasukan berikutn
 
 Tema mengikuti token warna dan tipografi Figma. Font Plus Jakarta Sans (lisensi OFL, `mobile/assets/fonts/OFL.txt`) serta logo dan maskot ada di `mobile/assets/`.
 
-Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000007_reminders_api` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
+Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan seluruh migrasi terdaftar lewat `go run ./cmd/migrate`, termasuk `000007_reminders_api` dan `000008_account_profile`. API pribadi memakai bearer token.
 
 | Endpoint | Kegunaan |
 | --- | --- |

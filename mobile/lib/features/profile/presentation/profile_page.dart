@@ -84,7 +84,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _avatar() async {
     if (_changingAvatar || _leaving) return;
-    if (!_repository.editable) {
+    if (!_repository.avatarEditable) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr("Unggah foto belum tersedia dari server."))),
       );

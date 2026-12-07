@@ -7,6 +7,7 @@ type Account struct {
 	Name       string    `json:"name"`
 	Email      string    `json:"email"`
 	Timezone   string    `json:"timezone"`
+	City       string    `json:"city"`
 	Currency   string    `json:"currency"`
 	VerifiedAt time.Time `json:"email_verified_at"`
 }

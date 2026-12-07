@@ -10,6 +10,7 @@ import (
 	"rantauplus/backend/internal/modules/auth"
 	"rantauplus/backend/internal/modules/finance"
 	"rantauplus/backend/internal/modules/food"
+	"rantauplus/backend/internal/modules/reminder"
 )
 
 func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase func(context.Context) error, authService *auth.Service, setupService *finance.SetupService, chatLimit assistant.ChatLimit, foodServices ...*food.Service) *gin.Engine {

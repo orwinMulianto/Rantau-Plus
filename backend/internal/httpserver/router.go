@@ -42,3 +42,11 @@ func New(demoEnabled bool, assistantService *assistant.Service, checkDatabase fu
 	}
 	return router
 }
+
+// RegisterReminders keeps this optional module independent of financial setup
+// and avoids changing New's signature alongside the separate food feature PR.
+func RegisterReminders(router *gin.Engine, sessions *auth.Service, service *reminder.Service) {
+	if sessions != nil {
+		reminder.RegisterRoutes(router.Group("/api/v1"), sessions, service)
+	}
+}

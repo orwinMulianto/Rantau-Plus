@@ -36,6 +36,7 @@ func run() error {
 	var checkDatabase func(context.Context) error
 	var authService *auth.Service
 	var setupService *finance.SetupService
+	var reminderService *reminder.Service
 	if cfg.DatabaseURL != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		db, err := postgres.Open(ctx, cfg.DatabaseURL)
@@ -53,6 +54,7 @@ func run() error {
 		}
 		if cfg.Auth != nil {
 			setupService = finance.NewSetupService(db)
+			reminderService = reminder.NewService(db)
 			sender, err := authmail.NewSender(cfg.Auth.SMTPAddr, cfg.Auth.SMTPFrom, cfg.Auth.SMTPUsername,
 				cfg.Auth.SMTPPassword, cfg.Auth.SMTPPlaintext)
 			if err != nil {

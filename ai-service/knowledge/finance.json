@@ -22,5 +22,35 @@
     "title": "Status risiko keuangan",
     "keywords": "risiko resiko status aman waspada berisiko coverage cakupan",
     "text": "Rantau+ membandingkan runway dengan sisa hari hingga pemasukan. Cakupan 1 atau lebih berstatus Aman. Cakupan dari 0,8 hingga kurang dari 1 berstatus Waspada. Cakupan di bawah 0,8 atau dana tersedia nol maupun defisit berstatus Berisiko. Jika dana tersedia positif dan pengeluaran belum tercatat, statusnya Belum Cukup Data."
+  },
+  {
+    "id": "finance.coverage",
+    "title": "Coverage keuangan (cakupan runway terhadap sisa hari)",
+    "keywords": "coverage cakupan runway rasio sisa hari risiko aman waspada berisiko",
+    "text": "Cakupan membandingkan Financial Runway dengan sisa hari sampai pemasukan berikutnya. Di Rantau+, cakupan minimal 1 berstatus Aman, dari 0,8 hingga kurang dari 1 berstatus Waspada, dan di bawah 0,8 berstatus Berisiko; dana tersedia nol atau defisit juga Berisiko. Jika dana positif tetapi belum ada pengeluaran, cakupan belum tersedia dan statusnya Belum Cukup Data. Ini ambang aplikasi, bukan standar OJK. Sumber: S1."
+  },
+  {
+    "id": "finance.reserve",
+    "title": "Dana cadangan dan saldo tersedia",
+    "keywords": "dana cadangan reserve simpanan dana tersedia saldo dikurangi pemindahan rekening otomatis",
+    "text": "Dalam ringkasan Rantau+, dana cadangan dikurangkan satu kali saat menghitung dana tersedia. Pengurangan ini bagian dari perhitungan aplikasi, bukan pemindahan uang otomatis atau rekening terpisah. Dana darurat umum ditujukan untuk pengeluaran tak terduga; menyisihkannya dapat dilakukan bertahap dan terpisah dari uang belanja harian sesuai keadaan. Sumber: S1, S4."
+  },
+  {
+    "id": "finance.projected-balance",
+    "title": "Proyeksi saldo hingga pemasukan",
+    "keywords": "proyeksi saldo projected balance perkiraan pengeluaran sisa hari rata-rata",
+    "text": "Proyeksi saldo Rantau+ mengurangi dana tersedia dengan perkiraan pengeluaran selama sisa hari. Perkiraan pengeluaran memakai total pengeluaran yang tercatat, sisa hari, dan hari yang telah berjalan dalam periode; nilai rupiah dihitung tanpa membulatkan rata-rata harian terlebih dahulu. Ini ringkasan berdasarkan catatan dan bukan jaminan saldo masa depan. Untuk data akun pribadi, minta Financial Engine Go menghitung; AI hanya menjelaskan hasil. Sumber: S1."
+  },
+  {
+    "id": "finance.obligations",
+    "title": "Kewajiban dan pembayaran tagihan",
+    "keywords": "kewajiban tagihan belum dibayar unpaid jatuh tempo pemasukan lunas pembayaran pengeluaran dua kali",
+    "text": "Kewajiban yang belum dibayar dan jatuh tempo paling lambat pada tanggal pemasukan berikutnya mengurangi dana tersedia. Di Rantau+, pembayaran tagihan mencatat pengeluaran dan menandai kewajiban lunas dalam satu transaksi; kewajiban lunas itu tidak dikurangkan lagi sebagai tagihan belum dibayar. Kewajiban dengan jatuh tempo setelah pemasukan berikutnya tidak mengurangi dana tersedia periode ini. Perhitungan untuk akun pribadi dilakukan Financial Engine Go, bukan AI. Sumber: S1, S2."
+  },
+  {
+    "id": "finance.student-saving",
+    "title": "Mengatur anggaran dan menabung bertahap",
+    "keywords": "mahasiswa rantau mahasiswa menabung hemat anggaran uang bulanan kebutuhan keinginan catat belanja",
+    "text": "Untuk menyusun anggaran, mulai dari pemasukan pada periode yang sesuai, dahulukan kebutuhan penting, dan bedakan kebutuhan dari keinginan. Catat pengeluaran lalu tinjau secara berkala agar rencana dapat disesuaikan dengan keadaan. Jika memungkinkan, sisihkan tabungan atau dana darurat secara bertahap dan pisahkan dari dana belanja harian. Tidak ada rasio wajib atau hasil tabungan yang dijamin; sesuaikan dengan kemampuan dan kewajiban. Sumber: S3, S4."
   }
 ]

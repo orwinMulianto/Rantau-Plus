@@ -91,36 +91,63 @@ Go menyimpan hingga empat pasangan pesan dan jawaban dalam memori per sesi login
 
 Untuk pencarian tempat makan, aktifkan Places API (New) di proyek Google dan isi `GOOGLE_PLACES_API_KEY` pada environment backend. Kirim contoh `{"message":"Cari tempat makan dekat Kampus B UNAIR"}`, atau sertakan `"location":{"latitude":-7.27,"longitude":112.76}` setelah pengguna membagikan lokasi. Go memakai Text Search untuk area dan Nearby Search untuk koordinat. Respons `data.places` memuat kartu hasil dengan tautan Maps, kisaran harga dan status buka jika tersedia. Tampilkan atribusi Google Maps dan atribusi tambahan dari hasil pencarian. Saat lokasi belum tersedia respons dapat berisi `needs_location`, dan jika layanan Places belum aktif respons berisi `places_unavailable`.
 
-### Rekap pengeluaran
+## Rekomendasi Makan — API personal
 
-Pesan seperti “Ringkasan 7 hari”, “Rekap Makan 7 hari”, atau “Aku ingin lebih hemat” menjalankan fungsi `spending_recap`. Go menghitung rekap pengeluaran 7 hari terakhir (hari ini ikut dihitung) dari periode aktif. Jika periode baru berjalan kurang dari 7 hari, rekap dimulai dari awal periode. Pemasukan tidak ikut. Pelunasan tagihan tidak masuk total, rata-rata, rincian kategori, maupun daftar transaksi, karena dananya sudah disisihkan sebagai kewajiban. Nilainya dilaporkan terpisah di `obligation_total`. Kategori hanya dipakai jika pengguna menyebutnya. Nama lengkap, salah satu katanya (“pulsa”), atau awal namanya minimal 4 huruf (“makan”) diterima. Kategori yang tidak dikenali menghasilkan rekap semua kategori dengan catatan. Rekap tidak mengubah data. Aturan lokal tetap menjawab pesan rekap saat model offline.
+`GET /api/v1/food/recommendations?lat=-7.27&lng=112.76&radius=2000&budget=15000`
+memerlukan bearer token akun terverifikasi. Endpoint ini memakai Google Places langsung dari Go,
+tidak memerlukan AI Service atau Financial Setup, dan tidak membaca/mengubah saldo, transaksi,
+atau kewajiban. Kunci `GOOGLE_PLACES_API_KEY` tetap hanya di environment backend. Konfigurasi
+autentikasi/database tetap diperlukan untuk sesi dan pembatasan frekuensi.
 
-```json
-{
-  "data": {
-    "skill": "finance", "mode": "recap", "title": "Ringkasan 7 hari",
-    "answer": "Pengeluaranmu 1–7 Des Rp155.000 dari 6 transaksi, rata-rata Rp22.142/hari. Terbesar di Makanan & Minuman (Rp75.000). Pelunasan tagihan Rp200.000 dihitung terpisah.",
-    "sources": [],
-    "recap": {
-      "from": "2026-12-01", "to": "2026-12-07", "days": 7,
-      "total_expense": 155000, "transaction_count": 6, "daily_average": 22142,
-      "obligation_total": 200000, "category": null,
-      "categories": [{"id": "…", "name": "Makanan & Minuman", "amount": 75000, "count": 3}]
-    },
-    "transactions": [{"id": "…", "type": "EXPENSE", "amount": 25000, "date": "2026-12-07", "note": "Kopi", "title": "Kopi",
-      "category": {"id": "…", "name": "Makanan & Minuman"}, "obligation_payment": false}],
-    "suggestions": ["Aku ingin lebih hemat"]
-  }
-}
-```
+| Parameter | Aturan |
+| --- | --- |
+| `lat`, `lng` | Wajib tepat satu masing-masing; angka finite, −90..90 dan −180..180; nol sah |
+| `radius` | Opsional; default 2.000 meter; integer 500..5.000 |
+| `budget` | Opsional; rupiah bulat positif sampai `9223372036854775807`; tanpa pemisah ribuan, pecahan, atau notasi ilmiah |
 
-- `transactions` memuat paling banyak 5 pengeluaran terbaru, dengan bentuk yang sama seperti `GET /finance/transactions`.
-- `suggestions` adalah pesan berikutnya yang bisa ditawarkan aplikasi sebagai chip.
-- Untuk “Aku ingin lebih hemat”, `title` bernilai `Mau hemat di mana?` dan `suggestions` berisi tiga kategori terbesar, misalnya `Rekap Makanan & Minuman 7 hari`.
-- Rekap satu kategori mengisi `recap.category`.
-- Tanpa periode aktif, `mode` bernilai `setup_required`.
+Parameter tidak dikenal, ganda, kosong saat dikirim, atau encoding query rusak ditolak. Endpoint
+tidak menerima `user_id`, `limit`, area teks, atau saldo dari klien. Query divalidasi sebelum
+menggunakan kuota/provider. Ada batas **10 pencarian/menit/akun**, dibagi antar-sesi akun yang
+sama dan terpisah dari kuota chat. Setiap pencarian yang lolos guard meminta maksimal lima
+kandidat terdekat melalui satu panggilan Nearby Search; tidak ada retry atau pengisian ulang
+hasil setelah penyaringan. Pembatas ini **bukan plafon biaya bulanan Google**.
 
-Tes PostgreSQL-nya: `go test ./internal/modules/finance -run '^TestSpendingRecapForAccount$' -count=1 -v` dengan `FINANCE_TEST_DATABASE_URL`.
+Respons sukses berbentuk `{"data":{"items":[],"query":{"latitude":-7.27,"longitude":112.76,
+"radius_m":2000,"budget":15000},"source":{"id":"google_maps","title":"Google Maps"},
+"notice":"Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan."}}`.
+`items` tetap array kosong jika tidak ada hasil. `query.budget` adalah `null` jika budget absen.
+Setiap item menyertakan `name`, `address`, `maps_url`, `open_now`, `price_level`, `price_range`,
+`attributions`, dan `budget_status`; nilai opsional tidak direka. `price_range` memakai bentuk
+Money Google (`currencyCode`, `units` string, `nanos`), bukan harga per porsi/menu.
+
+- Tanpa budget: `not_filtered`, urutan provider dipertahankan.
+- Harga awal IDR valid sampai budget: `potential_match`; bukan jaminan menu bisa dibeli.
+- Harga awal IDR valid di atas budget: disaring keluar. Perbandingan units/nanos exact, tanpa float.
+- Harga tidak ada, non-IDR, negatif, nanos tidak valid, atau rentang terbalik: `unknown`, tetap
+  ditampilkan setelah kandidat `potential_match`, dengan urutan stabil di tiap kelompok.
+- Tidak menaksir harga dari `price_level`, mengonversi mata uang, atau mengklaim daftar lengkap.
+
+Semua respons route memakai `Cache-Control: no-store`. Error mengikuti envelope `error.code/message`:
+`400 INVALID_FOOD_QUERY`, `401 INVALID_SESSION`, `429 RATE_LIMITED`, `503 FOOD_UNAVAILABLE`
+(Places belum dikonfigurasi), `502 FOOD_PROVIDER_ERROR` (upstream gagal/respons rusak),
+`504 FOOD_TIMEOUT`, `408 FOOD_CANCELLED`, dan `500 FOOD_ERROR` (kegagalan internal/limiter,
+tanpa memanggil provider). Tidak mengembalikan key atau body error mentah provider. Batas waktu
+provider enam detik; pembatalan tidak di-retry. Error 429 menyertakan petunjuk `Retry-After`.
+
+Frontend wajib menampilkan atribusi Google Maps dan `attributions` pihak ketiga dari hasil,
+menautkan `maps_url`, serta membedakan `unknown` dari kecocokan anggaran. Metadata `source`
+bukan pengganti tampilan atribusi sesuai ketentuan Google. Layar Flutter belum disambungkan.
+GET membawa koordinat pada URL: hindari merekam query lokasi/token di access log proxy atau
+alat analytics; `no-store` tidak menghapus log infrastruktur. Jangan mengirim API key melalui URL.
+
+Tes offline modul: dari `backend`, jalankan `go test ./internal/modules/food ./internal/httpserver -count=1`.
+Tes opt-in `TestFoodPersonalHTTPPostgres` memakai `FOOD_TEST_DATABASE_URL` yang menunjuk database
+PostgreSQL khusus tes: `go test ./internal/httpserver -run '^TestFoodPersonalHTTPPostgres$' -count=1 -v`.
+Tes membuat/menghapus schema unik, memakai sesi bearer sintetis dengan auth/limiter asli,
+router HTTP loopback dan provider Google palsu, serta membandingkan baris finansial/user/sesi.
+Jangan gunakan database produksi. Tanpa variabel itu tes integrasi dilewati; passing tes offline
+bukan bukti integrasi PostgreSQL, kualitas hasil Google nyata, login UI, atau penerimaan Flutter.
+Kontrak B2 ini disiapkan untuk review tim melalui PR, bukan bukti persetujuan Orwin.
 
 ## AI Companion di Flutter
 
@@ -142,7 +169,7 @@ Pilih **Financial Setup** di Beranda. Isi saldo awal, tanggal pemasukan berikutn
 
 Tema mengikuti token warna dan tipografi Figma. Font Plus Jakarta Sans (lisensi OFL, `mobile/assets/fonts/OFL.txt`) serta logo dan maskot ada di `mobile/assets/`.
 
-Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000006_obligation_notes` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
+Aktifkan autentikasi dengan [panduan SMTP lokal](docs/autentikasi-backend.md) dan terapkan migrasi hingga `000007_reminders_api` lewat `go run ./cmd/migrate`. API pribadi memakai bearer token.
 
 | Endpoint | Kegunaan |
 | --- | --- |
@@ -162,6 +189,17 @@ Ringkasan memuat batas harian yang dikunci sejak awal hari: `daily_limit`, `spen
 Isi `POST /transactions` adalah `type` (`INCOME` atau `EXPENSE`), `amount` (rupiah bulat > 0), `category_id`, `date` (opsional, default hari ini, tidak boleh sebelum awal periode atau di masa depan), dan `note` (opsional, maksimal 200 karakter). Tanpa periode aktif, API membalas `409 SETUP_REQUIRED`. Setiap transaksi punya `title` (catatan, atau nama kategori jika catatan kosong) dan `obligation_payment`. Pencarian `q` mencocokkan catatan dan nama kategori, serta nominal persis jika berupa angka seperti `25.000` atau `Rp25.000`.
 
 `PATCH` menerima field yang sama dengan `POST`. Field yang tidak dikirim tetap, dan `note` bernilai `null` atau `""` menghapus catatan. Saat mengganti `type`, kirim juga `category_id` yang sesuai. Hanya transaksi periode aktif yang dapat diubah atau dihapus (`409 PERIOD_CLOSED`). Transaksi pelunasan tagihan (`obligation_payment: true`) tidak dapat dihapus, dan hanya catatannya yang dapat diubah (`409 OBLIGATION_PAYMENT`). ID yang tidak ada atau milik pengguna lain dibalas `404 TRANSACTION_NOT_FOUND`.
+
+### Pengingat personal
+
+API pengingat memakai sesi akun tanpa Financial Setup atau AI: `GET`/`POST /api/v1/reminders`,
+`POST /api/v1/reminders/:id/complete`, dan `DELETE /api/v1/reminders/:id` (204 tanpa body).
+Create memerlukan UUID `Idempotency-Key`; key yang sama dan payload yang sama tidak membuat
+duplikat. Penghapusan berupa soft-delete agar retry lama tidak menghidupkan data kembali.
+Daftar memakai keyset pagination; adapter harus mengambil semua halaman sesuai kebutuhan UI.
+Kontrak waktu, kategori, lead time, isolasi akun, migrasi, error, dan tes opt-in
+`REMINDER_TEST_DATABASE_URL` ada di [panduan API pengingat](docs/reminders-api.md).
+Ini backend persistence, **belum adapter Flutter atau pengiriman notifikasi perangkat**.
 
 ### Detail Runway
 

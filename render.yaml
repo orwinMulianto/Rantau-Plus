@@ -1,0 +1,50 @@
+# Render Blueprint for Rantau+. Values marked `sync: false` are secrets and
+# are entered in the Render dashboard, never committed. See docs/deploy-render.md.
+services:
+  - type: web
+    name: rantau-plus-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      # Database (Neon, direct connection string with sslmode=require)
+      - key: DATABASE_URL
+        sync: false
+
+      # AI Service runs inside the same container on loopback.
+      - key: AI_SERVICE_URL
+        value: http://127.0.0.1:8081
+      - key: AI_COMPANION_ENABLED
+        value: "true"
+      - key: AI_LLM_URL
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: AI_LLM_MODEL
+        sync: false
+      - key: AI_LLM_API_KEY
+        sync: false
+
+      - key: RANTAU_DEMO
+        value: "false"
+
+      # Auth email (Brevo SMTP relay; port 2525 avoids blocked SMTP ports)
+      - key: AUTH_SMTP_ADDR
+        value: smtp-relay.brevo.com:2525
+      - key: AUTH_SMTP_FROM
+        sync: false
+      - key: AUTH_SMTP_USERNAME
+        sync: false
+      - key: AUTH_SMTP_PASSWORD
+        sync: false
+      - key: AUTH_EMAIL_TOKEN_KEY
+        sync: false
+      # Fill after checking the proxy IP in the logs (docs/deploy-render.md).
+      - key: AUTH_TRUSTED_PROXIES
+        sync: false
+
+      # Optional: restaurant search.
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false

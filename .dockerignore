@@ -1,0 +1,15 @@
+# Secrets never enter the build context.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Not needed by the image.
+.git
+.github
+.claude
+mobile
+docs
+**/node_modules
+**/build
+ai-service/test
+backend/**/*_test.go

@@ -1,4 +1,7 @@
-/// Kontrak frontend. Adapter HTTP dibuat setelah kontrak backend disepakati.
+import 'dart:math';
+
+/// Kontrak frontend untuk pengingat; adapter HTTP ada di
+/// `http_reminder_repository.dart`.
 class LifeReminder {
   const LifeReminder({
     required this.id,
@@ -20,10 +23,27 @@ class ReminderDraft {
     required this.category,
     required this.dueAt,
     required this.leadMinutes,
+    required this.idempotencyKey,
   });
   final String title, category;
   final DateTime dueAt;
   final int leadMinutes;
+
+  /// Sama untuk percobaan ulang draft yang sama agar server tidak mencatat
+  /// pengingat ganda; buat baru dengan [newIdempotencyKey] saat isi berubah.
+  final String idempotencyKey;
+}
+
+final _secureRandom = Random.secure();
+
+/// UUID v4 acak untuk header `Idempotency-Key`.
+String newIdempotencyKey() {
+  final bytes = List<int>.generate(16, (_) => _secureRandom.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
 
 abstract interface class ReminderRepository {

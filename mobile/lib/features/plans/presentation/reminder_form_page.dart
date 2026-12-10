@@ -44,6 +44,9 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   int _lead = 1440;
   String? _category, _error;
   bool _busy = false, _dirty = false, _submitted = false;
+  // Key dipakai ulang hanya untuk isi draft yang sama (misalnya coba lagi
+  // setelah timeout) agar server tidak membuat pengingat ganda.
+  String? _idempotencyKey, _keyContent;
   DateTime get _due =>
       DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
   @override
@@ -163,13 +166,20 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
+    final title = _title.text.trim(), category = _category!, due = _due;
+    final content = [title, category, due.toIso8601String(), _lead].join('\n');
+    if (content != _keyContent) {
+      _keyContent = content;
+      _idempotencyKey = newIdempotencyKey();
+    }
     try {
       final value = await widget.repository.create(
         ReminderDraft(
-          title: _title.text.trim(),
-          category: _category!,
-          dueAt: _due,
+          title: title,
+          category: category,
+          dueAt: due,
           leadMinutes: _lead,
+          idempotencyKey: _idempotencyKey!,
         ),
       );
       if (!mounted) return;

@@ -1,4 +1,4 @@
-# Deploy Rantau+ ke Render (Neon + Groq + Brevo)
+# Deploy Rantau+ ke Render (Neon + Gemini + Brevo)
 
 Panduan ini memasang backend Rantau+ di paket gratis Render. Satu container Docker menjalankan dua proses:
 
@@ -8,12 +8,12 @@ Flutter (APK release) ──HTTPS──> Render Web Service (Docker, Singapore)
                                    └─ AI Service  127.0.0.1:8081  (internal)
                                         │               │              │
                                         ▼               ▼              ▼
-                                 Neon PostgreSQL   Groq (LLM)    Brevo (SMTP)
+                                 Neon PostgreSQL  Gemini (LLM)   Brevo (SMTP)
 ```
 
 AI Service tidak terbuka ke internet. Go memanggilnya lewat loopback di container yang sama.
 
-Kuota dan aturan paket gratis Render, Neon, Groq, dan Brevo dapat berubah. Periksa halaman harga masing-masing sebelum deploy.
+Kuota dan aturan paket gratis Render, Neon, Gemini, dan Brevo dapat berubah. Periksa halaman harga masing-masing sebelum deploy.
 
 ## File terkait
 
@@ -34,12 +34,24 @@ Migrasi berjalan setiap container start. Migrasi yang sudah diterapkan dilewati,
 2. Salin **direct connection string** (bukan yang _pooled_). Pastikan diakhiri `?sslmode=require`.
    Contoh bentuk: `postgres://USER:PASSWORD@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
 
-### Groq (LLM)
+### Google Gemini (LLM)
 
-1. Buat API key di console Groq.
-2. Pilih model yang mendukung **tool calling** dari daftar model Groq yang berlaku. AI Companion memilih fungsi keuangan lewat tool calling, jadi model tanpa fitur ini tidak bisa dipakai.
+1. Masuk ke Google AI Studio dengan akun Google, lalu buat API key.
+2. Pilih model Gemini yang mendukung **function calling** dari daftar model yang berlaku. AI Companion memilih fungsi keuangan lewat function/tool calling, jadi model tanpa fitur ini tidak bisa dipakai.
+3. Periksa key dan nama model dari laptop sebelum deploy:
+   ```powershell
+   $key = Read-Host "Gemini API key" -AsSecureString
+   $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($key))
+   try {
+     $r = Invoke-RestMethod https://generativelanguage.googleapis.com/v1beta/openai/models -Headers @{ Authorization = "Bearer $plain" }
+     $r.data.id | Sort-Object
+   } catch { "Gagal: " + $_.Exception.Message } finally { Remove-Variable plain }
+   ```
+   Nama model untuk `AI_LLM_MODEL` ditulis tanpa awalan `models/`.
 
-Endpoint yang dipakai: `https://api.groq.com/openai/v1/chat/completions`. Isi pesan chat pengguna dikirim ke Groq; cantumkan hal ini di kebijakan privasi aplikasi.
+Endpoint yang dipakai: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` (kompatibel dengan format OpenAI, sehingga AI Service tidak perlu diubah). Isi pesan chat pengguna dikirim ke Google; cantumkan hal ini di kebijakan privasi aplikasi. Pada kuota gratis, Google dapat memakai data permintaan untuk meningkatkan layanannya; periksa ketentuan Gemini API yang berlaku.
+
+Model Gemini dengan mode _thinking_ memakai sebagian batas token jawaban untuk proses berpikir. AI Companion membatasi jawaban 1.024 token, jadi jika jawaban sering terpotong atau kosong, pilih model tanpa _thinking_ atau varian yang lebih ringan.
 
 ### Brevo (email)
 
@@ -66,8 +78,8 @@ $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create
 | Variabel | Nilai |
 | --- | --- |
 | `DATABASE_URL` | Direct connection string Neon dengan `sslmode=require` |
-| `AI_LLM_MODEL` | Nama model Groq yang mendukung tool calling |
-| `AI_LLM_API_KEY` | API key Groq |
+| `AI_LLM_MODEL` | Nama model Gemini yang mendukung function calling, tanpa awalan `models/` |
+| `AI_LLM_API_KEY` | API key dari Google AI Studio |
 | `AUTH_SMTP_FROM` | Alamat pengirim yang sudah diverifikasi di Brevo |
 | `AUTH_SMTP_USERNAME` | SMTP login Brevo |
 | `AUTH_SMTP_PASSWORD` | SMTP key Brevo |
@@ -75,7 +87,7 @@ $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create
 | `AUTH_TRUSTED_PROXIES` | Kosongkan dulu; lihat bagian 4 |
 | `GOOGLE_PLACES_API_KEY` | Opsional. Kosong berarti pencarian makan tidak aktif |
 
-Variabel lain sudah terisi di `render.yaml`: `AI_SERVICE_URL=http://127.0.0.1:8081`, `AI_COMPANION_ENABLED=true`, `AI_LLM_URL` Groq, `RANTAU_DEMO=false`, dan `AUTH_SMTP_ADDR=smtp-relay.brevo.com:2525`. `PORT` disediakan Render.
+Variabel lain sudah terisi di `render.yaml`: `AI_SERVICE_URL=http://127.0.0.1:8081`, `AI_COMPANION_ENABLED=true`, `AI_LLM_URL` Gemini, `RANTAU_DEMO=false`, dan `AUTH_SMTP_ADDR=smtp-relay.brevo.com:2525`. `PORT` disediakan Render.
 
 4. Deploy. Di log, urutan yang benar adalah baris `Migrasi diterapkan: ...` (atau `Database sudah menggunakan skema terbaru.`), `Rantau+ AI Service berjalan pada 127.0.0.1:8081`, lalu `Rantau+ API mendengarkan alamat 0.0.0.0:<PORT> (demo=false)`.
 

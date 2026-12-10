@@ -20,8 +20,9 @@ services:
         value: http://127.0.0.1:8081
       - key: AI_COMPANION_ENABLED
         value: "true"
+      # Google Gemini, OpenAI-compatible endpoint.
       - key: AI_LLM_URL
-        value: https://api.groq.com/openai/v1/chat/completions
+        value: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
       - key: AI_LLM_MODEL
         sync: false
       - key: AI_LLM_API_KEY

@@ -2,9 +2,12 @@ package authmail
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/mail"
 	"net/smtp"
@@ -43,6 +46,11 @@ func (s *Sender) Send(ctx context.Context, recipient, subject, body string) erro
 	if strings.ContainsAny(recipient+subject, "\r\n") {
 		return errors.New("invalid SMTP message headers")
 	}
+	messageID, err := newMessageID(s.from)
+	if err != nil {
+		return err
+	}
+	message := buildMessage(s.from, recipient, subject, body, time.Now(), messageID)
 	dialer := net.Dialer{Timeout: 6 * time.Second}
 	conn, err := dialer.DialContext(ctx, "tcp", s.address)
 	if err != nil {
@@ -82,9 +90,28 @@ func (s *Sender) Send(ctx context.Context, recipient, subject, body string) erro
 	if err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintf(data, "From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
-		s.from, recipient, subject, strings.ReplaceAll(body, "\n", "\r\n")); err != nil {
+	if _, err := io.WriteString(data, message); err != nil {
 		return err
 	}
 	return data.Close()
+}
+
+// buildMessage formats an RFC 5322 message. Date and Message-ID are set here so
+// receiving servers do not have to add them, which spam filters treat as a signal.
+func buildMessage(from, recipient, subject, body string, now time.Time, messageID string) string {
+	return fmt.Sprintf("Date: %s\r\nMessage-ID: %s\r\nFrom: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
+		now.Format(time.RFC1123Z), messageID, from, recipient, subject, strings.ReplaceAll(body, "\n", "\r\n"))
+}
+
+// newMessageID returns a unique Message-ID in the sender's domain.
+func newMessageID(from string) (string, error) {
+	_, domain, found := strings.Cut(from, "@")
+	if !found || domain == "" {
+		return "", errors.New("AUTH_SMTP_FROM harus berupa alamat email")
+	}
+	random := make([]byte, 16)
+	if _, err := rand.Read(random); err != nil {
+		return "", err
+	}
+	return "<" + hex.EncodeToString(random) + "@" + domain + ">", nil
 }

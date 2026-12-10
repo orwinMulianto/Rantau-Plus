@@ -236,7 +236,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     controller: _password,
                     password: true,
                     enabled: !_busy && !_resetCompleted,
-                    hint: tr("Minimal 8 karakter"),
+                    hint: tr("Minimal 15 karakter"),
                     helperText: AuthValidation.passwordRules,
                     serverError: _passwordError,
                     validator: AuthValidation.password,

@@ -22,7 +22,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get message004 =>
-      '8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.';
+      '15–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.';
 
   @override
   String get message005 =>

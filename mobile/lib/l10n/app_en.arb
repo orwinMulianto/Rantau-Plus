@@ -16,9 +16,9 @@
   "@message003": {
     "description": "Indonesian UI source: 7 hari terakhir · pengeluaran tercatat"
   },
-  "message004": "8–128 characters, including at least 1 uppercase letter (A–Z) and 1 symbol, with no spaces.",
+  "message004": "15–128 characters, including at least 1 uppercase letter (A–Z) and 1 symbol, with no spaces.",
   "@message004": {
-    "description": "Indonesian UI source: 8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi."
+    "description": "Indonesian UI source: 15–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi."
   },
   "message005": "The access token is kept in memory. When you choose Remember me, the refresh token is stored using secure device storage.\n\nPersonal chat requires an account session. Do not share passwords or verification codes in chat.\n\nPermission management, the privacy policy, and account deletion are not available at this stage.",
   "@message005": {

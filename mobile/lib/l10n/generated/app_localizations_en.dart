@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get message004 =>
-      '8–128 characters, including at least 1 uppercase letter (A–Z) and 1 symbol, with no spaces.';
+      '15–128 characters, including at least 1 uppercase letter (A–Z) and 1 symbol, with no spaces.';
 
   @override
   String get message005 =>

@@ -122,10 +122,10 @@ abstract class AppLocalizations {
   /// **'7 hari terakhir · pengeluaran tercatat'**
   String get message003;
 
-  /// Indonesian UI source: 8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.
+  /// Indonesian UI source: 15–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.
   ///
   /// In id, this message translates to:
-  /// **'8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.'**
+  /// **'15–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.'**
   String get message004;
 
   /// Indonesian UI source: Access token disimpan di memori. Jika memilih Ingat saya, refresh token disimpan melalui penyimpanan aman perangkat. /  / Chat personal memerlukan sesi akun. Jangan membagikan kata sandi atau kode verifikasi di chat. /  / Pengelolaan izin, kebijakan privasi, dan penghapusan akun belum tersedia pada tahap ini.

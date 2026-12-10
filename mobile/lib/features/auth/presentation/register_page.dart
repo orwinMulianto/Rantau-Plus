@@ -149,7 +149,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 serverError: _serverPasswordError,
                 validator: AuthValidation.password,
                 password: true,
-                hint: tr("Minimal 8 karakter"),
+                hint: tr("Minimal 15 karakter"),
                 helperText: AuthValidation.passwordRules,
                 autofillHints: const [AutofillHints.newPassword],
                 onChanged: (_) {

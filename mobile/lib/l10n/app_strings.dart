@@ -30,7 +30,7 @@ String tr(String source, [List<Object?> values = const []]) {
       return messages.message002;
     case "7 hari terakhir · pengeluaran tercatat":
       return messages.message003;
-    case "8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.":
+    case "15–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.":
       return messages.message004;
     case "Access token disimpan di memori. Jika memilih Ingat saya, refresh token disimpan melalui penyimpanan aman perangkat.\n\nChat personal memerlukan sesi akun. Jangan membagikan kata sandi atau kode verifikasi di chat.\n\nPengelolaan izin, kebijakan privasi, dan penghapusan akun belum tersedia pada tahap ini.":
       return messages.message005;
@@ -1355,7 +1355,7 @@ String localizeError(String message) {
   }
   if (message == english.message004) {
     return tr(
-      "8–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.",
+      "15–128 karakter, minimal 1 huruf kapital (A–Z) dan 1 simbol, tanpa spasi.",
     );
   }
   if (message == english.message005) {

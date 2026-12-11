@@ -2192,4 +2192,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileInvalidInput =>
       'Check the profile name, city, and time zone.';
+
+  @override
+  String get companionTodayLimit => 'Limit today';
+
+  @override
+  String get companionRemainingToday => 'Left today';
 }

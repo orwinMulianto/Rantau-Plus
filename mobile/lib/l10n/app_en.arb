@@ -2868,5 +2868,7 @@
   "profileTimezoneInvalid": "Use a time zone name such as Asia/Jakarta or UTC.",
   "profileTimezoneNotice": "Examples: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, or UTC. Changing the time zone reloads dates and the summary; history stays unchanged.",
   "profilePhoneUnavailable": "WhatsApp numbers cannot be saved yet.",
-  "profileInvalidInput": "Check the profile name, city, and time zone."
+  "profileInvalidInput": "Check the profile name, city, and time zone.",
+  "companionTodayLimit": "Limit today",
+  "companionRemainingToday": "Left today"
 }

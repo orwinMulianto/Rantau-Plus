@@ -20,7 +20,7 @@ var (
 	hypotheticalIntent    = regexp.MustCompile(`\b(kalau|kalo|jika)\b`)
 	purchaseWithoutAmount = regexp.MustCompile(`\b(simulasi|mau beli|ingin beli|(?:kalau|kalo|jika) (?:aku |saya )?(?:beli|belanja|bayar))\b`)
 	guideIntent           = regexp.MustCompile(`\b(apa itu|apa arti|maksudnya|definisi|jelaskan|cara menghitung|bagaimana cara menghitung)\b`)
-	personalIntent        = regexp.MustCompile(`\b(dana tersedia|uangku|saldo|batas harian|risiko|rekomendasi|saran|hemat|proyeksi|keuangan|uang saya|uang aku|gajian|pemasukan berikutnya)\b`)
+	personalIntent        = regexp.MustCompile(`\b(dana tersedia|uangku|saldo|batas harian|batas belanja|risiko|rekomendasi|saran|hemat|proyeksi|keuangan|uang saya|uang aku|gajian|pemasukan berikutnya)\b`)
 )
 
 func personalChat(ctx context.Context, guide *Service, reader FinanceReader, accountID, timezone, input string) (Answer, error) {
@@ -73,7 +73,7 @@ func personalChat(ctx context.Context, guide *Service, reader FinanceReader, acc
 
 func guideTopic(message string) string {
 	switch {
-	case strings.Contains(message, "safe-to-spend"), strings.Contains(message, "safe to spend"), strings.Contains(message, "batas harian"):
+	case strings.Contains(message, "safe-to-spend"), strings.Contains(message, "safe to spend"), strings.Contains(message, "batas harian"), strings.Contains(message, "batas belanja"):
 		return "Safe-to-Spend"
 	case strings.Contains(message, "runway"):
 		return "Financial Runway"
@@ -100,12 +100,28 @@ func summaryAnswer(summary finance.Summary) Answer {
 	case summary.RunwayDays == nil:
 		answer.Actions = []string{"Catat pengeluaran agar proyeksi bisa memperhitungkan pola belanjamu."}
 	}
+	// Lead with today's figures so the answer matches the Dashboard.
+	answer.Answer = todayLine(summary) + " " + answer.Answer
 	answer.Financial = &FinancialContext{
 		AvailableFunds: summary.AvailableFunds, SafeToSpendDaily: summary.SafeToSpendDaily,
+		DailyLimit: summary.DailyLimit, SpentToday: summary.SpentToday, RemainingToday: summary.RemainingToday,
 		RemainingDays: summary.Period.RemainingDays, RunwayDays: summary.RunwayDays,
 		ProjectedBalance: summary.ProjectedBalance,
 	}
 	return answer
+}
+
+// todayLine states today's limit, spending and remainder from the finance engine.
+func todayLine(summary finance.Summary) string {
+	limit := "Batas belanja hari ini " + rupiah(summary.DailyLimit)
+	switch {
+	case summary.SpentToday == 0:
+		return limit + " dan belum terpakai."
+	case summary.RemainingToday < 0:
+		return limit + ". Sudah terpakai " + rupiah(summary.SpentToday) + ", terlewati " + rupiah(-summary.RemainingToday) + "."
+	default:
+		return limit + ". Sudah terpakai " + rupiah(summary.SpentToday) + ", sisa " + rupiah(summary.RemainingToday) + "."
+	}
 }
 
 func purchaseAnswer(summary finance.Summary, amount int64) Answer {

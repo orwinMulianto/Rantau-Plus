@@ -3913,6 +3913,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Periksa nama, kota, dan zona waktu profil.'**
   String get profileInvalidInput;
+
+  /// No description provided for @companionTodayLimit.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas hari ini'**
+  String get companionTodayLimit;
+
+  /// No description provided for @companionRemainingToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa hari ini'**
+  String get companionRemainingToday;
 }
 
 class _AppLocalizationsDelegate

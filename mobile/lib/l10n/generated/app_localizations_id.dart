@@ -2167,4 +2167,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get profileInvalidInput =>
       'Periksa nama, kota, dan zona waktu profil.';
+
+  @override
+  String get companionTodayLimit => 'Batas hari ini';
+
+  @override
+  String get companionRemainingToday => 'Sisa hari ini';
 }

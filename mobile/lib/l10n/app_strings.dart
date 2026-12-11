@@ -22,6 +22,10 @@ String tr(String source, [List<Object?> values = const []]) {
       return messages.profilePhoneUnavailable;
     case 'Periksa nama, kota, dan zona waktu profil.':
       return messages.profileInvalidInput;
+    case 'Batas hari ini':
+      return messages.companionTodayLimit;
+    case 'Sisa hari ini':
+      return messages.companionRemainingToday;
     case "1 hari sebelumnya":
       return messages.message000;
     case "1 jam sebelumnya":

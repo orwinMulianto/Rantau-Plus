@@ -47,6 +47,16 @@ class CompanionReply {
         'runway_days': final num? runway,
         'projected_balance': final int projected,
       }) {
+        // Today's locked limit matches the Dashboard; older APIs omit it.
+        if (data['financial'] case {
+          'daily_limit': final int todayLimit,
+          'remaining_today': final int remainingToday,
+        }) {
+          details.addAll([
+            (label: 'Batas hari ini', value: formatRupiah(todayLimit)),
+            (label: 'Sisa hari ini', value: formatRupiah(remainingToday)),
+          ]);
+        }
         details.addAll([
           (
             label: 'Safe-to-Spend',

@@ -6,7 +6,7 @@ environment:
   sdk: ^3.11.0
 dependencies:
   shared_preferences: 2.5.3
-  intl: 0.20.2
+  intl: ^0.20.2
   flutter_localizations:
     sdk: flutter
   flutter:

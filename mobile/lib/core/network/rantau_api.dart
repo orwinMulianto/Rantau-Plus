@@ -120,14 +120,17 @@ class RantauApi extends ChangeNotifier {
     }
   }
 
+  /// [headers] adds request-specific headers such as `Idempotency-Key`. They
+  /// cannot replace the auth, language, or content headers set by the client.
   Future<http.Response> request(
     String method,
     String path, {
     Map<String, Object?>? body,
     bool private = false,
+    Map<String, String> headers = const {},
   }) async {
     if (!private) {
-      return _send(method, path, body);
+      return _send(method, path, body, headers: headers);
     }
 
     final session = _session;
@@ -136,7 +139,13 @@ class RantauApi extends ChangeNotifier {
       throw const ApiFailure('Masuk kembali untuk melanjutkan.', 401);
     }
 
-    var response = await _send(method, path, body, token: session.access);
+    var response = await _send(
+      method,
+      path,
+      body,
+      token: session.access,
+      headers: headers,
+    );
 
     if (response.statusCode == 401) {
       if (_session == session) {
@@ -150,7 +159,13 @@ class RantauApi extends ChangeNotifier {
       final access = _session?.access;
 
       if (access != null) {
-        response = await _send(method, path, body, token: access);
+        response = await _send(
+          method,
+          path,
+          body,
+          token: access,
+          headers: headers,
+        );
 
         if (response.statusCode == 401 && _session?.access == access) {
           await clearSession();
@@ -224,9 +239,11 @@ class RantauApi extends ChangeNotifier {
     String path,
     Map<String, Object?>? body, {
     String? token,
+    Map<String, String> headers = const {},
   }) async {
     final request = http.Request(method, baseUrl.resolve(path));
 
+    request.headers.addAll(headers);
     request.headers['Accept'] = 'application/json';
     request.headers['Accept-Language'] =
         AppLanguage.instance.locale.languageCode;

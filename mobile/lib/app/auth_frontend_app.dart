@@ -15,6 +15,7 @@ import 'package:rantau_plus/features/financial_setup/presentation/financial_onbo
 import 'package:rantau_plus/features/onboarding/presentation/onboarding_flow.dart';
 import 'package:rantau_plus/features/onboarding/presentation/splash_page.dart';
 import 'rantau_app.dart';
+import '../features/plans/data/http_reminder_repository.dart';
 import '../features/profile/data/http_account_repository.dart';
 
 enum _Phase { restoring, welcome, checking, setup, failed, ready }
@@ -176,6 +177,7 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
         api: widget.api,
         summaryApi: widget.summaryApi,
         accountRepository: HttpAccountRepository(widget.api),
+        reminders: HttpReminderRepository(widget.api),
       );
     }
     return MaterialApp(

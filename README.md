@@ -103,6 +103,10 @@ tidak memerlukan AI Service atau Financial Setup, dan tidak membaca/mengubah sal
 atau kewajiban. Kunci `GOOGLE_PLACES_API_KEY` tetap hanya di environment backend. Konfigurasi
 autentikasi/database tetap diperlukan untuk sesi dan pembatasan frekuensi.
 
+Layar Rekomendasi Makan di Flutter memakai endpoint ini saat pengguna mengizinkan lokasi
+(radius 2.000 meter, dengan anggaran). Karena endpoint tidak menerima area teks atau kata kunci,
+pencarian dengan area manual masih lewat chat Companion dan memakai kuota chat.
+
 | Parameter | Aturan |
 | --- | --- |
 | `lat`, `lng` | Wajib tepat satu masing-masing; angka finite, −90..90 dan −180..180; nol sah |

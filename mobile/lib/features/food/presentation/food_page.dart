@@ -31,6 +31,7 @@ class _FoodPageState extends State<FoodPage> {
   final _area = TextEditingController();
   FoodCoordinates? _location;
   List<FoodPlace>? _places;
+  String? _notice;
   String? _error;
   FoodLocationFailure? _locationError;
   bool _intro = true, _locating = false, _busy = false, _submitted = false;
@@ -57,6 +58,7 @@ class _FoodPageState extends State<FoodPage> {
           _location = location;
           _intro = false;
           _places = null;
+          _notice = null;
         });
       }
     } on FoodLocationFailure catch (e) {
@@ -90,15 +92,28 @@ class _FoodPageState extends State<FoodPage> {
     setState(() {
       _busy = true;
       _places = null;
+      _notice = null;
     });
+    final budget = int.parse(_budget.text);
+    final location = _location;
     try {
-      final places = await widget.api.search(
-        query: _query.text,
-        budget: int.parse(_budget.text),
-        area: _area.text,
-        location: _location,
-      );
-      if (mounted) setState(() => _places = places);
+      // Lokasi perangkat memakai endpoint makan; area teks hanya bisa lewat
+      // chat karena endpoint tidak menerima area atau kata kunci.
+      final result = location != null
+          ? await widget.api.nearby(location: location, budget: budget)
+          : FoodResults(
+              await widget.api.search(
+                query: _query.text,
+                budget: budget,
+                area: _area.text,
+              ),
+            );
+      if (mounted) {
+        setState(() {
+          _places = result.places;
+          _notice = result.notice;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = authErrorMessage(e));
     } finally {
@@ -110,6 +125,7 @@ class _FoodPageState extends State<FoodPage> {
     if (_places != null || _error != null) {
       setState(() {
         _places = null;
+        _notice = null;
         _error = null;
       });
     }
@@ -191,17 +207,21 @@ class _FoodPageState extends State<FoodPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RantauLabeledField(
-                  label: tr("Cari makanan atau tempat"),
-                  controller: _query,
-                  enabled: !_busy,
-                  hint: tr("Nasi, warung, ayam geprek…"),
-                  onChanged: _changed,
-                  validator: (v) => (v ?? '').runes.length > 120
-                      ? 'Pencarian maksimal 120 karakter.'
-                      : null,
-                ),
-                const SizedBox(height: 28),
+                // Endpoint lokasi tidak menerima kata kunci, jadi kolom ini
+                // hanya untuk pencarian area manual lewat chat.
+                if (_location == null) ...[
+                  RantauLabeledField(
+                    label: tr("Cari makanan atau tempat"),
+                    controller: _query,
+                    enabled: !_busy,
+                    hint: tr("Nasi, warung, ayam geprek…"),
+                    onChanged: _changed,
+                    validator: (v) => (v ?? '').runes.length > 120
+                        ? 'Pencarian maksimal 120 karakter.'
+                        : null,
+                  ),
+                  const SizedBox(height: 28),
+                ],
                 RantauLabeledField(
                   label: tr("Anggaran maksimal"),
                   controller: _budget,
@@ -259,6 +279,7 @@ class _FoodPageState extends State<FoodPage> {
                         : () => setState(() {
                             _location = null;
                             _places = null;
+                            _notice = null;
                             _error = null;
                           }),
                     child: Text(tr("Ganti ke area manual")),
@@ -272,9 +293,13 @@ class _FoodPageState extends State<FoodPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  tr(
-                    "Pencarian menggunakan AI Rantau dan kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.",
-                  ),
+                  _location != null
+                      ? tr(
+                          "Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.",
+                        )
+                      : tr(
+                          "Pencarian menggunakan AI Rantau dan kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.",
+                        ),
                   style: TextStyle(
                     fontSize: 11,
                     height: 1.5,
@@ -287,6 +312,10 @@ class _FoodPageState extends State<FoodPage> {
                 ],
                 if (_places != null) ...[
                   const SizedBox(height: 32),
+                  if (_notice != null && _places!.isNotEmpty) ...[
+                    RantauNotice(tr(_notice!)),
+                    const SizedBox(height: 24),
+                  ],
                   if (_places!.isEmpty)
                     FinanceEmpty(
                       title: tr("Belum ada rekomendasi"),

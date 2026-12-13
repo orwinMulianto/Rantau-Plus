@@ -2198,4 +2198,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companionRemainingToday => 'Left today';
+
+  @override
+  String get foodNearbyQuotaNote =>
+      'Location search does not use your chat quota. Results without prices are marked; check prices at the venue.';
+
+  @override
+  String get foodPriceNotice =>
+      'Price range for the place, not menu prices. Check the menu to be sure.';
 }

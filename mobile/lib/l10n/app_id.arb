@@ -2870,5 +2870,7 @@
   "profilePhoneUnavailable": "Nomor WhatsApp belum dapat disimpan.",
   "profileInvalidInput": "Periksa nama, kota, dan zona waktu profil.",
   "companionTodayLimit": "Batas hari ini",
-  "companionRemainingToday": "Sisa hari ini"
+  "companionRemainingToday": "Sisa hari ini",
+  "foodNearbyQuotaNote": "Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.",
+  "foodPriceNotice": "Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan."
 }

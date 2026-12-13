@@ -2206,4 +2206,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get foodPriceNotice =>
       'Price range for the place, not menu prices. Check the menu to be sure.';
+
+  @override
+  String get reminderChannelDescription =>
+      'Notifications for reminders you create in Plans.';
 }

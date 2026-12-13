@@ -2181,4 +2181,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get foodPriceNotice =>
       'Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.';
+
+  @override
+  String get reminderChannelDescription =>
+      'Notifikasi untuk pengingat yang kamu buat di Rencana.';
 }

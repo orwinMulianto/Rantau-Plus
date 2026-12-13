@@ -16,6 +16,7 @@ import 'package:rantau_plus/features/onboarding/presentation/onboarding_flow.dar
 import 'package:rantau_plus/features/onboarding/presentation/splash_page.dart';
 import 'rantau_app.dart';
 import '../features/plans/data/http_reminder_repository.dart';
+import '../features/plans/data/reminder_notifications.dart';
 import '../features/profile/data/http_account_repository.dart';
 
 enum _Phase { restoring, welcome, checking, setup, failed, ready }
@@ -56,17 +57,33 @@ class _AuthFrontendAppState extends State<AuthFrontendApp> {
     if (_phase == _Phase.ready || _phase == _Phase.setup) {
       _setup = null;
       _message = null;
+      // Pengingat akun ini tidak boleh muncul setelah keluar.
+      unawaited(ReminderAlerts.cancelAll());
       _transition(_Phase.welcome);
     }
   }
 
   void _transition(_Phase phase) {
     if (!mounted) return;
+    if (phase == _Phase.ready && _phase != _Phase.ready) {
+      unawaited(_syncReminders());
+    }
     setState(() {
       _phase = phase;
       // A new navigator prevents an old login route covering the next phase.
       _navigator = GlobalKey<NavigatorState>();
     });
+  }
+
+  /// Menjadwalkan ulang notifikasi pengingat setiap kali masuk ke aplikasi,
+  /// meskipun pengguna tidak membuka tab Rencana.
+  Future<void> _syncReminders() async {
+    try {
+      final items = await HttpReminderRepository(widget.api).load();
+      if (mounted && widget.api.signedIn) await ReminderAlerts.sync(items);
+    } catch (_) {
+      // Jadwal lama tetap berlaku; dicoba lagi saat tab Rencana dimuat.
+    }
   }
 
   Future<void> _restore() async {

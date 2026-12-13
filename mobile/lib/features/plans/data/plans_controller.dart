@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../../../core/widgets/auth_widgets.dart';
 import '../../financial_setup/data/financial_onboarding_api.dart';
 import 'obligations_api.dart';
+import 'reminder_notifications.dart';
 import 'reminder_repository.dart';
 
 class PlansController extends ChangeNotifier {
@@ -84,6 +87,7 @@ class PlansController extends ChangeNotifier {
       if (current()) {
         reminders = result;
         remindersError = null;
+        unawaited(ReminderAlerts.sync(result));
       }
     } catch (error) {
       if (current()) {

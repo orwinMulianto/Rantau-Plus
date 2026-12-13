@@ -2872,5 +2872,6 @@
   "companionTodayLimit": "Batas hari ini",
   "companionRemainingToday": "Sisa hari ini",
   "foodNearbyQuotaNote": "Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.",
-  "foodPriceNotice": "Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan."
+  "foodPriceNotice": "Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.",
+  "reminderChannelDescription": "Notifikasi untuk pengingat yang kamu buat di Rencana."
 }

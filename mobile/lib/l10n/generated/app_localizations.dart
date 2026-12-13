@@ -3937,6 +3937,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.'**
   String get foodPriceNotice;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi untuk pengingat yang kamu buat di Rencana.'**
+  String get reminderChannelDescription;
 }
 
 class _AppLocalizationsDelegate

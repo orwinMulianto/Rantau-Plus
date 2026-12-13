@@ -86,5 +86,6 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze
-      # TODO: add `flutter test` once the outdated widget tests pass again.
-      # They still pump the old RantauApp instead of AuthFrontendApp.
+      # Tes live backend melewati dirinya sendiri tanpa variabel lingkungannya.
+      - name: Test
+        run: flutter test

@@ -310,13 +310,13 @@ Perintah migrasi bisa dijalankan ulang dan membaca riwayat `schema_migrations` y
 
 ## Pemeriksaan
 
-Jalankan `npm test` dari `ai-service/`, serta `go test ./...` dan `go vet ./...` dari `backend/`.
+Jalankan `npm test` dari `ai-service/`, `go test ./...` dan `go vet ./...` dari `backend/`, serta `flutter analyze` dan `flutter test` dari `mobile/`.
 
 GitHub Actions (`.github/workflows/ci.yml`) menjalankan pemeriksaan otomatis pada setiap PR ke `develop` atau `main`, setiap merge ke kedua branch itu, dan saat dipicu manual dari tab Actions. Pemeriksaannya dibagi menjadi tiga job:
 
 - **Backend Go**: `gofmt`, `go build ./...`, `go vet ./...`, `go test ./...`. Tes PostgreSQL di-skip karena CI tidak menyediakan database.
 - **AI Service**: `npm test` dengan Node.js 22.
-- **Flutter**: `flutter pub get` dan `flutter analyze` dengan versi Flutter dari `mobile/pubspec.yaml`. `flutter test` belum dijalankan sampai tes widget yang usang diperbarui.
+- **Flutter**: `flutter pub get`, `flutter analyze`, dan `flutter test` dengan versi Flutter dari `mobile/pubspec.yaml`. Tes live backend (`profile_live_backend_test.dart`) di-skip.
 
 Jika job `gofmt` gagal, jalankan `gofmt -w <file>` pada file yang disebut di log. Di Windows, `gofmt -l` lokal menandai semua file karena checkout memakai akhir baris CRLF. Patokannya adalah hasil CI.
 

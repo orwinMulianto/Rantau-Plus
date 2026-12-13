@@ -75,6 +75,23 @@ http.Response? signedInResponse(http.Request request) =>
 typedef RequestHandler =
     FutureOr<http.Response?> Function(http.Request request);
 
+/// [RantauApi] yang sudah masuk dengan token `access-test`. Permintaan
+/// setelah login diteruskan ke [handle].
+Future<RantauApi> signedInApi(
+  Future<http.Response> Function(http.Request request) handle,
+) async {
+  final client = MockClient((request) async {
+    if (request.url.path == '/api/v1/auth/login') {
+      return payload(tokens('test'));
+    }
+    return handle(request);
+  });
+  addTearDown(client.close);
+  final api = RantauApi(client: client, baseUrl: testBaseUrl);
+  await api.login('test@example.test', 'synthetic password');
+  return api;
+}
+
 /// Menjalankan aplikasi utuh ([AuthFrontendApp]) dengan backend tiruan.
 /// [handle] mengembalikan null untuk permintaan yang tidak diharapkan; tes
 /// gagal jika ada permintaan seperti itu. Mengembalikan daftar permintaan.

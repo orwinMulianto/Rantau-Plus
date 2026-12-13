@@ -2173,4 +2173,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get companionRemainingToday => 'Sisa hari ini';
+
+  @override
+  String get foodNearbyQuotaNote =>
+      'Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.';
+
+  @override
+  String get foodPriceNotice =>
+      'Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.';
 }

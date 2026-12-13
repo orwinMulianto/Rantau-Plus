@@ -2870,5 +2870,7 @@
   "profilePhoneUnavailable": "WhatsApp numbers cannot be saved yet.",
   "profileInvalidInput": "Check the profile name, city, and time zone.",
   "companionTodayLimit": "Limit today",
-  "companionRemainingToday": "Left today"
+  "companionRemainingToday": "Left today",
+  "foodNearbyQuotaNote": "Location search does not use your chat quota. Results without prices are marked; check prices at the venue.",
+  "foodPriceNotice": "Price range for the place, not menu prices. Check the menu to be sure."
 }

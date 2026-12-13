@@ -26,6 +26,11 @@ String tr(String source, [List<Object?> values = const []]) {
       return messages.companionTodayLimit;
     case 'Sisa hari ini':
       return messages.companionRemainingToday;
+    case 'Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.':
+      return messages.foodNearbyQuotaNote;
+    // Catatan dari GET /api/v1/food/recommendations.
+    case 'Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.':
+      return messages.foodPriceNotice;
     case "1 hari sebelumnya":
       return messages.message000;
     case "1 jam sebelumnya":

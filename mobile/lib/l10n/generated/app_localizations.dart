@@ -3925,6 +3925,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sisa hari ini'**
   String get companionRemainingToday;
+
+  /// No description provided for @foodNearbyQuotaNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.'**
+  String get foodNearbyQuotaNote;
+
+  /// No description provided for @foodPriceNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.'**
+  String get foodPriceNotice;
 }
 
 class _AppLocalizationsDelegate

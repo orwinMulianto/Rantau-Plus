@@ -17,6 +17,7 @@ func RegisterRoutes(api *gin.RouterGroup, service *Service) {
 
 	private := routes.Group("", service.RequireSession)
 	private.GET("/me", service.meHandler)
+	private.PATCH("/profile", service.profileHandler)
 	private.GET("/sessions", service.sessionsHandler)
 	private.DELETE("/sessions/:id", service.revokeHandler)
 	private.POST("/logout", service.logoutHandler)

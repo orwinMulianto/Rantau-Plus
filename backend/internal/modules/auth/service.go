@@ -152,7 +152,13 @@ func (s *Service) login(ctx context.Context, ip string, input loginRequest) (Tok
 	if err != nil || input.Password == "" || len(input.Password) > 1024 {
 		return Tokens{}, errCredentials
 	}
-	if err := s.repo.allow(ctx, "login:email", email, 15*60, 10); err != nil {
+	// Count strictly per account and IP, so failures from one network cannot lock
+	// the owner out elsewhere. The looser account limit slows attacks spread
+	// across many IPs.
+	if err := s.repo.allow(ctx, "login:email-ip", email+"|"+ip, 15*60, 10); err != nil {
+		return Tokens{}, err
+	}
+	if err := s.repo.allow(ctx, "login:email", email, 60*60, 100); err != nil {
 		return Tokens{}, err
 	}
 	user, err := s.repo.credentials(ctx, email)

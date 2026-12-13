@@ -1,111 +1,101 @@
-import 'dart:convert';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:rantau_plus/app/rantau_app.dart';
-import 'package:rantau_plus/core/network/rantau_api.dart';
-import 'package:rantau_plus/features/dashboard/data/finance_summary_api.dart';
+import 'package:rantau_plus/core/auth/token_store.dart';
+import 'package:rantau_plus/core/format/finance_format.dart';
+
+import 'test_helpers.dart';
 
 void main() {
-  testWidgets('Financial Setup requires a current preview before saving', (tester) async {
-    tester.view.physicalSize = const Size(900, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('Financial Setup saves only the latest previewed draft', (
+    tester,
+  ) async {
     Map<String, dynamic>? saved;
     var previews = 0;
-    final client = MockClient((request) async {
-      switch ((request.method, request.url.path)) {
-        case ('GET', '/api/v1/demo/finance/summary'):
-          return http.Response('', 404);
-        case ('POST', '/api/v1/auth/login'):
-          return _payload({'access_token': 'sample-access', 'refresh_token': 'sample-refresh'});
-        case ('GET', '/api/v1/finance/setup'):
-          expect(request.headers['authorization'], 'Bearer sample-access');
-          return _payload({'today': '2026-11-18', 'setup': null});
-        case ('POST', '/api/v1/finance/setup/preview'):
-          expect(request.headers['authorization'], 'Bearer sample-access');
-          previews++;
-          return _payload(_summary(jsonDecode(request.body) as Map<String, dynamic>));
-        case ('PUT', '/api/v1/finance/setup'):
-          expect(request.headers['authorization'], 'Bearer sample-access');
-          saved = jsonDecode(request.body) as Map<String, dynamic>;
-          return _payload(_summary(saved!));
-        case ('GET', '/api/v1/finance/summary'):
-          return saved == null ? http.Response('', 204) : _payload(_summary(saved!));
-        default:
-          fail('Unexpected request ${request.method} ${request.url.path}');
-      }
-    });
-    addTearDown(client.close);
-    final baseUrl = Uri.parse('http://127.0.0.1:8080');
-    await tester.pumpWidget(RantauApp(
-      summaryApi: FinanceSummaryApi(client: client, baseUrl: baseUrl),
-      api: RantauApi(client: client, baseUrl: baseUrl),
-    ));
-    await tester.pumpAndSettle();
+    await launchFrontend(
+      tester,
+      store: MemoryTokenStore(),
+      handle: (request) {
+        if (request.url.path == '/api/v1/auth/login') {
+          return payload(tokens('setup'));
+        }
+        expect(request.headers['authorization'], 'Bearer access-setup');
+        switch ((request.method, request.url.path)) {
+          case ('GET', '/api/v1/finance/setup'):
+            return payload({'today': '2026-11-18', 'setup': null});
+          case ('POST', '/api/v1/finance/setup/preview'):
+            previews++;
+            return payload(_summary(jsonBody(request)));
+          case ('PUT', '/api/v1/finance/setup'):
+            saved = jsonBody(request);
+            return payload(_summary(saved!));
+          case ('GET', '/api/v1/finance/summary'):
+            return saved == null
+                ? http.Response('', 204)
+                : payload(_summary(saved!));
+        }
+        return signedInResponse(request);
+      },
+    );
 
-    Future<void> tap(String text) async {
-      final target = find.text(text);
-      await tester.ensureVisible(target);
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-    }
+    await tester.tapText('Masuk');
+    await tester.enterKey('login-email', 'student@example.test');
+    await tester.enterKey('login-password', 'a long test password');
+    await tester.tapKey('login-submit');
+    expect(find.text('Siapkan Keuanganmu'), findsOneWidget);
 
-    Future<void> enter(String label, String value) async {
-      final field = find.widgetWithText(TextFormField, label);
-      await tester.ensureVisible(field);
-      await tester.enterText(field, value);
-      await tester.pumpAndSettle();
-    }
+    await tester.tapKey('setup-next');
+    await tester.enterKey('setup-opening', '2000000');
+    await tester.tapKey('setup-next');
+    expect(find.text('Atur Periode Keuangan'), findsOneWidget);
+    await tester.tapText('14 hari');
+    await tester.tapKey('setup-next');
 
-    await tap('Financial Setup');
-    await enter('Email', 'student@example.test');
-    await enter('Password', 'a long test password');
-    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
-    await tester.pumpAndSettle();
+    await tester.tapText('Tambah kewajiban');
+    await tester.enterKey('obligation-name', 'Kos');
+    await tester.enterKey('obligation-amount', '500000');
+    await tester.tapKey('obligation-save');
+    await tester.enterKey('setup-reserve', '200000');
+    expect(find.text('Simpan & Mulai'), findsNothing);
+    expect(previews, 0);
 
-    await enter('Saldo awal', '2.000.000');
-    await tap('Pilih tanggal');
-    await tap('28');
-    await tap('Pilih');
-    await enter('Dana cadangan', '200000');
-    await tap('Tambah kewajiban');
-    await enter('Nama kewajiban', 'Kos');
-    await enter('Nominal kewajiban', '500000');
-    expect(find.text('Simpan pengaturan'), findsNothing);
+    await tester.tapKey('setup-next');
+    expect(previews, 1);
+    expect(find.text('Ringkasan Keuanganmu'), findsOneWidget);
+    expect(find.text(formatRupiah(1300000)), findsOneWidget);
     expect(saved, isNull);
 
-    await tap('Lihat pratinjau');
-    expect(find.text('Rp1.300.000'), findsOneWidget);
-    expect(find.text('Rp130.000/hari'), findsOneWidget);
-    expect(saved, isNull);
-    await enter('Saldo awal', '2100000');
-    expect(find.text('Simpan pengaturan'), findsNothing);
-
-    await tap('Lihat pratinjau');
-    await tap('Simpan pengaturan');
+    // Mengubah alokasi membatalkan pratinjau, jadi tombol simpan hilang
+    // sampai pratinjau baru dibuat.
+    await tester.tapText('Ubah Alokasi');
+    await tester.enterKey('setup-reserve', '100000');
+    expect(find.text('Simpan & Mulai'), findsNothing);
+    await tester.tapKey('setup-next');
     expect(previews, 2);
+    expect(find.text(formatRupiah(1400000)), findsOneWidget);
+    expect(saved, isNull);
+
+    await tester.tapText('Simpan & Mulai');
     expect(saved, {
-      'opening_balance': 2100000,
-      'next_income_date': '2026-11-28',
-      'reserve_amount': 200000,
-      'obligations': [{'name': 'Kos', 'amount': 500000}],
+      'opening_balance': 2000000,
+      'next_income_date': '2026-12-02',
+      'reserve_amount': 100000,
+      'obligations': [
+        {'name': 'Kos', 'amount': 500000, 'due_date': '2026-12-02'},
+      ],
     });
-    expect(find.text('Ringkasan keuangan'), findsOneWidget);
-    expect(find.text('Rp140.000/hari'), findsOneWidget);
+    expect(previews, 2);
+    expect(find.byType(RantauApp), findsOneWidget);
+    expect(find.text('Siapkan keuanganmu dulu'), findsNothing);
   });
 }
 
-http.Response _payload(Map<String, Object?> data) => http.Response(
-  jsonEncode({'data': data}), 200, headers: {'content-type': 'application/json'},
-);
-
 Map<String, Object?> _summary(Map<String, dynamic> draft) {
   final obligations = draft['obligations'] as List<dynamic>;
-  final unpaid = obligations.fold<int>(0, (total, item) => total + (item['amount'] as int));
+  final unpaid = obligations.fold<int>(
+    0,
+    (total, item) => total + (item['amount'] as int),
+  );
   final reserve = draft['reserve_amount'] as int;
   final available = (draft['opening_balance'] as int) - reserve - unpaid;
   return {
@@ -113,10 +103,10 @@ Map<String, Object?> _summary(Map<String, dynamic> draft) {
     'period': {
       'as_of_date': '2026-11-18',
       'next_income_date': draft['next_income_date'],
-      'remaining_days': 10,
+      'remaining_days': 14,
     },
     'available_funds': available,
-    'safe_to_spend_daily': available ~/ 10,
+    'safe_to_spend_daily': available ~/ 14,
     'runway_days': null,
     'average_daily_spending': 0,
     'projected_balance': available,

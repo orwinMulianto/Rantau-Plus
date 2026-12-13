@@ -12,6 +12,10 @@ class FinanceSummary {
     required this.unpaidObligations,
     required this.reserve,
     required this.riskStatus,
+    this.startDate,
+    this.dailyLimit,
+    this.spentToday,
+    this.remainingToday,
   });
 
   factory FinanceSummary.fromJson(Map<String, dynamic> json) {
@@ -29,9 +33,17 @@ class FinanceSummary {
       unpaidObligations: json['unpaid_obligations'] as int,
       reserve: json['reserve'] as int,
       riskStatus: json['risk_status'] as String,
+      startDate: period['start_date'] as String?,
+      dailyLimit: json['daily_limit'] as int?,
+      spentToday: json['spent_today'] as int?,
+      remainingToday: json['remaining_today'] as int?,
     );
   }
 
+  final String? startDate;
+  final int? dailyLimit;
+  final int? spentToday;
+  final int? remainingToday;
   final String currency;
   final String asOfDate;
   final String nextIncomeDate;

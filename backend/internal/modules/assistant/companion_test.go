@@ -3,6 +3,7 @@ package assistant
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"rantauplus/backend/internal/domain/finance"
@@ -51,6 +52,47 @@ func TestCompanionBudgetUsesSessionAndUserAmounts(t *testing.T) {
 	other, err := svc.converse(ctx, nil, "B", "second", "UTC", "Kalau aku beli itu?", nil)
 	if err != nil || other.Mode != "needs_amount" {
 		t.Fatalf("unexpected invented amount: %+v %v", other, err)
+	}
+}
+
+func TestCompanionReplacesInventedAccountFigures(t *testing.T) {
+	answers := map[string]string{
+		"Berapa sisa uangku sekarang?":      "Dana tersedia kamu Rp50.000, jadi hemat ya.",
+		"Apa itu Safe-to-Spend?":            "Safe-to-Spend adalah batas harian, misalnya Rp65.000 per hari.",
+		"Ide kado Rp100 ribu apa ya?":       "Coba buku atau tanaman hias sekitar Rp100 ribu.",
+		"Uangku tinggal Rp50 ribu, sedih":   "Uangmu tinggal Rp50 ribu memang berat. Aku dengar kok.",
+		"Gimana cara jaga saldo tetap aman": "Catat pengeluaran dan sisihkan dana cadangan dulu.",
+	}
+	var guideTopics []string
+	svc := NewService(scriptedPlanner{
+		ChatClient: guideChat(func(_ context.Context, in Request) (Answer, error) {
+			guideTopics = append(guideTopics, in.Message)
+			return Answer{Skill: "finance", Mode: "retrieval", Answer: "Panduan " + in.Message}, nil
+		}),
+		plan: func(in PlanRequest) Plan { return Plan{Answer: answers[in.Message]} },
+	})
+	reader := readFinance(func(context.Context, string, string) (*finance.Summary, error) {
+		return &finance.Summary{Period: finance.Period{RemainingDays: 10}, AvailableFunds: 1_000_000, SafeToSpendDaily: 100_000, ProjectedBalance: 1_000_000}, nil
+	})
+	ask := func(message string) Answer {
+		t.Helper()
+		reply, err := svc.converse(context.Background(), reader, "A", message, "Asia/Jakarta", message, nil)
+		if err != nil {
+			t.Fatalf("%q: %v", message, err)
+		}
+		return reply
+	}
+
+	if reply := ask("Berapa sisa uangku sekarang?"); reply.Financial == nil || reply.Financial.AvailableFunds != 1_000_000 || strings.Contains(reply.Answer, "50.000") {
+		t.Errorf("invented balance reached the user: %+v", reply)
+	}
+	if reply := ask("Apa itu Safe-to-Spend?"); reply.Mode != "retrieval" || len(guideTopics) != 1 || guideTopics[0] != "Safe-to-Spend" {
+		t.Errorf("concept question did not use the guide: %+v, topics %v", reply, guideTopics)
+	}
+	for _, message := range []string{"Ide kado Rp100 ribu apa ya?", "Uangku tinggal Rp50 ribu, sedih", "Gimana cara jaga saldo tetap aman"} {
+		if reply := ask(message); reply.Mode != "conversation" || reply.Answer != answers[message] {
+			t.Errorf("%q: safe answer was replaced: %+v", message, reply)
+		}
 	}
 }
 

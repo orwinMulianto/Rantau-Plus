@@ -1,0 +1,11 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+
+  image_path: assets/branding/rantau_app_icon.png
+
+  adaptive_icon_background: "#FFFDF9"
+  adaptive_icon_foreground: assets/branding/rantau_splash_android12.png
+
+  remove_alpha_ios: true
+  background_color_ios: "#FFFDF9"

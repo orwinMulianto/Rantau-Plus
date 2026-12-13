@@ -9,5 +9,6 @@ type FinancialPeriod struct {
 	NextIncomeDate pgtype.Date `gorm:"type:date;not null;check:financial_periods_next_income_date_check,next_income_date > start_date"`
 	OpeningBalance int64       `gorm:"type:bigint;not null;check:financial_periods_opening_balance_check,opening_balance >= 0"`
 	ReserveAmount  int64       `gorm:"type:bigint;not null;default:0;check:financial_periods_reserve_amount_check,reserve_amount >= 0"`
+	PlanningDays   *int        `gorm:"type:integer;-:migration"` // Chosen planning duration in days (1-90), added by migration 000005.
 	Timestamps
 }

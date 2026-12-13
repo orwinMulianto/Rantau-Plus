@@ -93,6 +93,75 @@ func migrateFinancialSetup(tx *gorm.DB) error {
 	})
 }
 
+// defaultCategories are the shared categories offered by the Catat Transaksi screen.
+// "Tagihan" stays for obligation payments.
+var defaultCategories = []entities.Category{
+	{Name: "Makanan & Minuman", Type: entities.TransactionTypeExpense},
+	{Name: "Transportasi", Type: entities.TransactionTypeExpense},
+	{Name: "Belanja Kebutuhan", Type: entities.TransactionTypeExpense},
+	{Name: "Kos & Tempat Tinggal", Type: entities.TransactionTypeExpense},
+	{Name: "Internet & Pulsa", Type: entities.TransactionTypeExpense},
+	{Name: "Pendidikan", Type: entities.TransactionTypeExpense},
+	{Name: "Hiburan", Type: entities.TransactionTypeExpense},
+	{Name: "Tagihan", Type: entities.TransactionTypeExpense},
+	{Name: "Lainnya", Type: entities.TransactionTypeExpense},
+	{Name: "Kiriman Orang Tua", Type: entities.TransactionTypeIncome},
+	{Name: "Beasiswa", Type: entities.TransactionTypeIncome},
+	{Name: "Gaji/Part-time", Type: entities.TransactionTypeIncome},
+	{Name: "Lainnya", Type: entities.TransactionTypeIncome},
+}
+
+// seedDefaultCategories is safe to run repeatedly. It renames the first shared
+// categories in place, so transactions keep their category, then adds the rest.
+func seedDefaultCategories(tx *gorm.DB) error {
+	for _, rename := range []struct {
+		kind     entities.TransactionType
+		from, to string
+	}{
+		{entities.TransactionTypeExpense, "Makan", "Makanan & Minuman"},
+		{entities.TransactionTypeIncome, "Uang saku", "Kiriman Orang Tua"},
+	} {
+		if err := tx.Exec(`UPDATE categories SET name = ?, updated_at = now()
+			WHERE user_id IS NULL AND type = ? AND lower(name) = lower(?)
+			  AND NOT EXISTS (SELECT 1 FROM categories WHERE user_id IS NULL AND type = ? AND lower(name) = lower(?))`,
+			rename.to, rename.kind, rename.from, rename.kind, rename.to).Error; err != nil {
+			return err
+		}
+	}
+	rows := append([]entities.Category{}, defaultCategories...)
+	return tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&rows).Error
+}
+
+func migrateTransactionCategories(tx *gorm.DB) error {
+	if err := seedDefaultCategories(tx); err != nil {
+		return err
+	}
+	if err := executeDDL(tx, []string{
+		"ALTER TABLE financial_periods ADD COLUMN IF NOT EXISTS planning_days INTEGER",
+	}); err != nil {
+		return err
+	}
+	return addConstraints(tx, []constraint{
+		{"financial_periods", "financial_periods_planning_days_check", "CHECK (planning_days BETWEEN 1 AND 90)"},
+	})
+}
+
+// migrateObligationNotes adds bill notes and limits recurrence to the options
+// the app offers. The app never wrote frequency before, so any other stored
+// value is cleared to "once".
+func migrateObligationNotes(tx *gorm.DB) error {
+	if err := executeDDL(tx, []string{
+		"ALTER TABLE obligations ADD COLUMN IF NOT EXISTS note TEXT",
+		"UPDATE obligations SET frequency = NULL WHERE frequency IS NOT NULL AND frequency NOT IN ('WEEKLY', 'MONTHLY')",
+	}); err != nil {
+		return err
+	}
+	return addConstraints(tx, []constraint{
+		{"obligations", "obligations_note_check", "CHECK (char_length(note) <= 200)"},
+		{"obligations", "obligations_frequency_check", "CHECK (frequency IN ('WEEKLY', 'MONTHLY'))"},
+	})
+}
+
 type constraint struct {
 	table      string
 	name       string

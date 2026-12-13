@@ -14,7 +14,7 @@ Rantau+ adalah aplikasi pendamping keuangan bagi mahasiswa rantau. Tujuannya mem
 
 - **Periode finansial**: dimulai saat pengguna menyimpan Financial Setup dan berakhir pada tanggal pemasukan berikutnya.
 - **Financial Engine** (Go) adalah satu-satunya sumber angka keuangan. AI hanya memilih fungsi dan menjelaskan hasilnya.
-- **AI Companion** adalah maskot percakapan berbahasa Indonesia yang singkat dan hangat. Ia dapat merangkum keuangan, menyimulasikan belanja, mencari tempat makan, menjelaskan konsep dari panduan bersumber, dan mendengarkan curhat tanpa mengakses data keuangan.
+- **AI Companion** adalah maskot percakapan berbahasa Indonesia yang singkat dan hangat. Ia dapat merangkum keuangan, menyimulasikan belanja, merekap pengeluaran 7 hari, mencari tempat makan, menjelaskan konsep dari panduan bersumber, dan mendengarkan curhat tanpa mengakses data keuangan.
 - Simulasi belanja tidak mencatat pengeluaran. AI tidak boleh mengaku sudah menyimpan transaksi.
 
 ### Aturan perhitungan (`backend/internal/domain/finance/`)
@@ -25,6 +25,9 @@ Rantau+ adalah aplikasi pendamping keuangan bagi mahasiswa rantau. Tujuannya mem
 | Sisa hari | tanggal pemasukan berikutnya − hari ini, minimal 1 |
 | Hari berjalan | dari awal periode sampai hari ini (inklusif), dibatasi sehari sebelum pemasukan berikutnya |
 | Safe-to-Spend | max(dana tersedia, 0) / sisa hari |
+| Pengeluaran hari ini (`spent_today`) | pengeluaran bertanggal hari ini, tanpa pelunasan kewajiban |
+| Batas harian (`daily_limit`) | max(dana tersedia + pengeluaran hari ini, 0) / sisa hari (dikunci sejak awal hari) |
+| Sisa hari ini (`remaining_today`) | batas harian − pengeluaran hari ini, boleh negatif |
 | Rata-rata harian | pengeluaran / hari berjalan |
 | Financial Runway | dana tersedia × hari berjalan / pengeluaran |
 | Proyeksi saldo | dana tersedia − (pengeluaran × sisa hari / hari berjalan) |
@@ -45,7 +48,7 @@ Flutter (mobile/) ──HTTP──> API Go/Gin :8080 ──> PostgreSQL :5433
 
 Flutter hanya berbicara dengan API Go. AI Service tidak mengakses database.
 
-Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungsi (`financial_summary`, `simulate_purchase`, `find_food`, `lookup_guide`), lalu Go memvalidasi argumen dan menjalankannya. Pertanyaan anggaran dasar punya fallback aturan lokal saat model offline.
+Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungsi (`financial_summary`, `simulate_purchase`, `spending_recap`, `find_food`, `lookup_guide`), lalu Go memvalidasi argumen dan menjalankannya. Pertanyaan anggaran dasar punya fallback aturan lokal saat model offline.
 
 ## Struktur
 
@@ -59,13 +62,15 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 | `backend/database/` | Entity GORM, koneksi, migrasi |
 | `ai-service/src/skills/` | Companion (tool calling) dan skill finance |
 | `ai-service/src/rag/`, `src/providers/`, `knowledge/` | Retrieval, adapter model, korpus |
-| `mobile/lib/core/` | Konfigurasi, jaringan, format, tema |
-| `mobile/lib/features/` | `dashboard`, `financial_setup`, `ai_companion` (lapisan `data/` dan `presentation/`) |
+| `mobile/lib/app/` | Gerbang sesi dan onboarding (`auth_frontend_app.dart`), aplikasi setelah masuk (`rantau_app.dart`), dan kerangka navigasi bawah (`finance_workspace.dart`) |
+| `mobile/lib/core/` | Konfigurasi, jaringan, penyimpanan token, format, tema, widget bersama |
+| `mobile/lib/features/` | `auth`, `dashboard`, `financial_setup`, `ai_companion`, `profile` (lapisan `data/` dan `presentation/`) |
 
 ## API
 
 - `/api/v1/auth/*`: daftar, verifikasi email, login, refresh, sesi, password. Kontrak ada di `docs/autentikasi-backend.md`.
-- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET): perlu bearer token.
+- `/api/v1/finance/setup` (GET, PUT), `/setup/preview` (POST), `/api/v1/finance/summary` (GET), `/api/v1/finance/runway` (GET), `/api/v1/finance/categories` (GET), `/api/v1/finance/transactions` (GET, POST), `/api/v1/finance/transactions/:id` (PATCH, DELETE), `/api/v1/finance/obligations` (GET, POST), `/obligations/:id` (PATCH, DELETE), `/obligations/:id/pay` (POST): perlu bearer token.
+- `/api/v1/finance/simulations/daily-spending` (POST): perlu bearer token dan periode aktif; body `{"daily_spending":65000}` (rupiah bulat positif). Menggunakan ringkasan akun/zona waktu sesi dan fungsi domain Simulasi Hemat, tanpa mencatat transaksi atau menyimpan anggaran. Kontrak respons dan error ada di README.
 - `/api/v1/assistant/chat` (POST): perlu bearer token.
 - `/api/v1/demo/finance/summary` dan `/api/v1/demo/assistant/chat`: aktif jika `RANTAU_DEMO=true`.
 - AI Service (internal): `/internal/v1/chat`, `/internal/v1/companion`.
@@ -98,11 +103,11 @@ flutter run
 
 - Variabel lingkungan: lihat `backend/.env.example` dan `ai-service/.env.example`. Langkah lengkap ada di `README.md`.
 - Folder platform Flutter belum ada di repo. Buat sekali dari root: `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`.
-- Emulator Android mengakses API lewat `10.0.2.2`; ganti dengan `--dart-define=API_BASE_URL=...`. HTTP lokal perlu `usesCleartextTraffic` pada manifest debug.
+- Emulator Android mengakses API lewat `10.0.2.2`; ganti dengan `--dart-define=API_BASE_URL=...`. HTTP lokal diizinkan lewat `usesCleartextTraffic` di manifest debug (sudah ada di repo).
 
 ## Konvensi
 
-- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000004_financial_setup`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
+- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000006_obligation_notes`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
 - Zona waktu mengikuti akun, default `Asia/Jakarta`. Tanggal berformat `YYYY-MM-DD`.
 - Financial Setup: tanggal pemasukan harus setelah hari ini, maksimal 50 kewajiban, jatuh tempo kosong mengikuti tanggal pemasukan.
 - Riwayat chat disimpan di RAM per sesi: 4 pasang pesan, kedaluwarsa 30 menit.
@@ -111,14 +116,9 @@ flutter run
 
 ## Status dan prioritas
 
-Sudah ada: autentikasi, Financial Setup, dashboard (demo dan personal), AI Companion.
+  Sudah ada: autentikasi (Flutter: masuk, daftar dan verifikasi, lupa sandi, Ingat saya lewat `flutter_secure_storage`, keluar), kerangka navigasi bawah dengan tema Figma, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, serta Simulasi Hemat: fungsi domain (`domain/finance/savings.go`) dan endpoint personal (`POST /api/v1/finance/simulations/daily-spending`). Layar Flutter Simulasi Hemat belum disambungkan.
 
-Belum ada endpoint atau layar khusus (rancangan di `docs/fitur-ui-ux.md`):
-
-- Inti: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil.
-- Tambahan: Life Reminder.
-
-Tabel `transactions` dan `reminders` sudah ada di skema, tetapi belum ada kode API yang mengisinya. Akibatnya, ringkasan personal belum punya data pemasukan atau pengeluaran dari alur aplikasi. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil lengkap (baru ada nama, email, dan Keluar), dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
 ## Cara kerja (human in the loop)
 - Untuk tugas yang menyentuh lebih dari satu file, auth, migrasi, atau perhitungan keuangan: tulis rencana singkat (file yang diubah, pendekatan, cara menguji), lalu tunggu persetujuan sebelum mengedit.

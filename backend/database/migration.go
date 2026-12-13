@@ -16,6 +16,10 @@ const (
 	integrityVersion = "000002_transaction_integrity.up.sql"
 	authVersion      = "000003_authentication.up.sql"
 	setupVersion     = "000004_financial_setup"
+	categoryVersion  = "000005_transaction_categories"
+	obligationNotes  = "000006_obligation_notes"
+	remindersAPI     = "000007_reminders_api"
+	accountProfile   = "000008_account_profile"
 	lockID           = int64(0x52414e544155)
 )
 
@@ -34,6 +38,10 @@ var migrations = []struct {
 	{integrityVersion, migrateTransactionIntegrity},
 	{authVersion, migrateAuthentication},
 	{setupVersion, migrateFinancialSetup},
+	{categoryVersion, migrateTransactionCategories},
+	{obligationNotes, migrateObligationNotes},
+	{remindersAPI, migrateRemindersAPI},
+	{accountProfile, migrateAccountProfile},
 }
 
 // Apply runs pending migrations atomically and serializes schema changes in PostgreSQL.

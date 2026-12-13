@@ -2,6 +2,7 @@ package finance
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"math"
@@ -48,7 +49,8 @@ type setupValidation string
 func (e setupValidation) Error() string { return string(e) }
 
 type SetupService struct {
-	db *gorm.DB
+	db  *gorm.DB
+	now func() time.Time
 }
 
 func NewSetupService(db *gorm.DB) *SetupService { return &SetupService{db: db} }
@@ -182,11 +184,29 @@ func prepareSetup(db *gorm.DB, userID, today string, input setupInput) (*entitie
 }
 
 func (s *SetupService) SummaryForAccount(ctx context.Context, accountID, timezone string) (*domain.Summary, error) {
-	return s.summary(ctx, accountID, userToday(time.Now(), timezone))
+	now := s.now
+	if now == nil {
+		now = time.Now
+	}
+	return s.summary(ctx, accountID, userToday(now(), timezone))
 }
 
 func (s *SetupService) summary(ctx context.Context, userID, today string) (*domain.Summary, error) {
-	db := s.db.WithContext(ctx)
+	var result *domain.Summary
+	// Both queries must see one snapshot even if another request commits a setup change.
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var err error
+		result, err = periodSummary(tx, userID, today)
+		return err
+	}, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+// periodSummary calculates the active period's summary, or returns nil without one.
+func periodSummary(db *gorm.DB, userID, today string) (*domain.Summary, error) {
 	period, err := activePeriod(db, userID, today)
 	if err != nil || period == nil {
 		return nil, err
@@ -205,7 +225,7 @@ func calculateSetup(start, next, today string, opening, reserve int64, totals fi
 	result, err := domain.Calculate(domain.Snapshot{
 		StartDate: start, NextIncomeDate: next, AsOfDate: today,
 		OpeningBalance: opening, Reserve: reserve, IncomeReceived: totals.Income,
-		Expenses: totals.Expenses, UnpaidObligations: totals.Unpaid,
+		Expenses: totals.Expenses, ExpensesToday: totals.ExpensesToday, UnpaidObligations: totals.Unpaid,
 	})
 	if err != nil {
 		return domain.Summary{}, setupValidation("Nominal atau periode berada di luar batas perhitungan.")

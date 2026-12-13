@@ -3,6 +3,7 @@ package assistant
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"rantauplus/backend/internal/domain/finance"
@@ -48,6 +49,57 @@ func TestPersonalChatUsesFinancialSummary(t *testing.T) {
 	if err != nil || answer.Simulation == nil || answer.Simulation.EnoughFunds || answer.Simulation.DailyLimitAfter != 0 {
 		t.Fatalf("unexpected answer for insufficient funds: %+v, %v", answer, err)
 	}
+}
+
+func TestSummaryAnswerStatesTodayFigures(t *testing.T) {
+	for _, tc := range []struct {
+		name                    string
+		limit, spent, remaining int64
+		want                    string
+	}{
+		{"belum belanja", 65_000, 0, 65_000, "Batas belanja hari ini Rp65.000 dan belum terpakai."},
+		{"masih sisa", 56_500, 30_000, 26_500, "Batas belanja hari ini Rp56.500. Sudah terpakai Rp30.000, sisa Rp26.500."},
+		{"terlewati", 65_000, 80_000, -15_000, "Batas belanja hari ini Rp65.000. Sudah terpakai Rp80.000, terlewati Rp15.000."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Safe-to-Spend differs from today's locked limit once the user spent today.
+			answer := summaryAnswer(finance.Summary{
+				Period: finance.Period{RemainingDays: 20}, AvailableFunds: 1_100_000, SafeToSpendDaily: 55_000,
+				DailyLimit: tc.limit, SpentToday: tc.spent, RemainingToday: tc.remaining, ProjectedBalance: 100_000,
+			})
+			if !strings.HasPrefix(answer.Answer, tc.want+" ") {
+				t.Fatalf("answer = %q, want prefix %q", answer.Answer, tc.want)
+			}
+			f := answer.Financial
+			if f == nil || f.DailyLimit != tc.limit || f.SpentToday != tc.spent || f.RemainingToday != tc.remaining || f.SafeToSpendDaily != 55_000 {
+				t.Fatalf("financial = %+v", f)
+			}
+		})
+	}
+}
+
+func TestTodayLimitQuestionReachesFinancialSummary(t *testing.T) {
+	const question = "Berapa batas belanja hari ini?"
+	reader := readFinance(func(context.Context, string, string) (*finance.Summary, error) {
+		return &finance.Summary{Period: finance.Period{RemainingDays: 20}, AvailableFunds: 1_100_000, SafeToSpendDaily: 55_000,
+			DailyLimit: 56_500, SpentToday: 30_000, RemainingToday: 26_500, ProjectedBalance: 100_000}, nil
+	})
+	check := func(t *testing.T, answer Answer, err error) {
+		t.Helper()
+		if err != nil || answer.Mode != "personal" || answer.Financial == nil || answer.Financial.RemainingToday != 26_500 ||
+			!strings.Contains(answer.Answer, "sisa Rp26.500") {
+			t.Fatalf("answer = %+v, err = %v", answer, err)
+		}
+	}
+	t.Run("aturan lokal", func(t *testing.T) {
+		answer, err := personalChat(context.Background(), nil, reader, "A", "Asia/Jakarta", question)
+		check(t, answer, err)
+	})
+	t.Run("model tanpa tool", func(t *testing.T) {
+		svc := NewService(scriptedPlanner{plan: func(PlanRequest) Plan { return Plan{Answer: "Coba cek dashboard ya."} }})
+		answer, err := svc.converse(context.Background(), reader, "A", "s", "Asia/Jakarta", question, nil)
+		check(t, answer, err)
+	})
 }
 
 func TestPersonalChatGuideKeepsFinancialDataLocal(t *testing.T) {

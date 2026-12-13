@@ -38,27 +38,32 @@ func setupItems(db *gorm.DB, userID string) ([]setupObligation, error) {
 }
 
 type financeTotals struct {
-	Income   int64
-	Expenses int64
-	Unpaid   int64
+	Income        int64
+	Expenses      int64
+	ExpensesToday int64
+	Unpaid        int64
 }
 
 // readTotals sums the period's transactions and unpaid obligations due by next.
 // With useDraft, the setup draft replaces every unpaid setup obligation, so
-// those rows are left out here to avoid counting them twice.
+// those rows are left out here to avoid counting them twice. ExpensesToday
+// leaves out obligation payments, whose funds were already set aside.
 func readTotals(db *gorm.DB, userID, periodID, today, next string, useDraft bool) (financeTotals, error) {
 	var totals financeTotals
 	err := db.Raw(`
 		SELECT
-			COALESCE(SUM(amount) FILTER (WHERE type = 'INCOME'), 0)::bigint AS income,
-			COALESCE(SUM(amount) FILTER (WHERE type = 'EXPENSE'), 0)::bigint AS expenses,
+			COALESCE(SUM(txn.amount) FILTER (WHERE txn.type = 'INCOME'), 0)::bigint AS income,
+			COALESCE(SUM(txn.amount) FILTER (WHERE txn.type = 'EXPENSE'), 0)::bigint AS expenses,
+			COALESCE(SUM(txn.amount) FILTER (WHERE txn.type = 'EXPENSE' AND txn.transaction_date = ?::text::date
+				AND NOT EXISTS (SELECT 1 FROM obligations AS paid
+					WHERE paid.user_id = txn.user_id AND paid.paid_transaction_id = txn.id)), 0)::bigint AS expenses_today,
 			(SELECT COALESCE(SUM(amount), 0)::bigint FROM obligations
 			 WHERE user_id = ?::text::uuid AND status = 'PENDING' AND due_date <= ?::text::date
 			   AND (NOT ? OR setup_period_id IS NULL)) AS unpaid
-		FROM transactions WHERE user_id = ?::text::uuid AND period_id = NULLIF(?, '')::uuid
-		  AND transaction_date <= ?::text::date`,
-		userID, next, useDraft, userID, periodID, today).
-		Row().Scan(&totals.Income, &totals.Expenses, &totals.Unpaid)
+		FROM transactions AS txn WHERE txn.user_id = ?::text::uuid AND txn.period_id = NULLIF(?, '')::uuid
+		  AND txn.transaction_date <= ?::text::date`,
+		today, userID, next, useDraft, userID, periodID, today).
+		Row().Scan(&totals.Income, &totals.Expenses, &totals.ExpensesToday, &totals.Unpaid)
 	return totals, err
 }
 

@@ -56,15 +56,15 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 | --- | --- |
 | `backend/cmd/api/`, `backend/cmd/migrate/` | Entry point API dan migrasi |
 | `backend/internal/httpserver/` | Router, `/healthz`, `/readyz` |
-| `backend/internal/modules/{auth,finance,assistant}/` | Modul per fitur (Controller–Service–Repository) |
+| `backend/internal/modules/{auth,finance,assistant,food,reminder}/` | Modul per fitur (Controller–Service–Repository) |
 | `backend/internal/domain/finance/` | Perhitungan murni, tanpa HTTP atau database |
 | `backend/internal/integration/{assistant,places,authmail}/` | Klien layanan eksternal |
 | `backend/database/` | Entity GORM, koneksi, migrasi |
 | `ai-service/src/skills/` | Companion (tool calling) dan skill finance |
 | `ai-service/src/rag/`, `src/providers/`, `knowledge/` | Retrieval, adapter model, korpus |
-| `mobile/lib/app/` | Gerbang sesi (`rantau_app.dart`) dan kerangka navigasi bawah (`app_shell.dart`) |
+| `mobile/lib/app/` | Gerbang sesi dan onboarding (`auth_frontend_app.dart`), aplikasi setelah masuk (`rantau_app.dart`), dan kerangka navigasi bawah (`finance_workspace.dart`) |
 | `mobile/lib/core/` | Konfigurasi, jaringan, penyimpanan token, format, tema, widget bersama |
-| `mobile/lib/features/` | `auth`, `dashboard`, `financial_setup`, `ai_companion`, `profile` (lapisan `data/` dan `presentation/`) |
+| `mobile/lib/features/` | `onboarding`, `auth`, `financial_setup`, `dashboard`, `transactions`, `plans`, `profile`, `food`, `ai_companion` (lapisan `data/` dan `presentation/`) |
 
 ## API
 
@@ -107,7 +107,7 @@ flutter run
 
 ## Konvensi
 
-- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000006_obligation_notes`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
+- Migrasi: tambahkan versi baru pada daftar di `database/migration.go` dengan isi di `database/schema_steps.go`. Versi terakhir `000008_account_profile`. Jangan ubah migrasi yang sudah diterapkan. Nomor migrasi dipesan lewat GitHub Issue.
 - Zona waktu mengikuti akun, default `Asia/Jakarta`. Tanggal berformat `YYYY-MM-DD`.
 - Financial Setup: tanggal pemasukan harus setelah hari ini, maksimal 50 kewajiban, jatuh tempo kosong mengikuti tanggal pemasukan.
 - Riwayat chat disimpan di RAM per sesi: 4 pasang pesan, kedaluwarsa 30 menit.
@@ -116,9 +116,25 @@ flutter run
 
 ## Status dan prioritas
 
-  Sudah ada: autentikasi (Flutter: masuk, daftar dan verifikasi, lupa sandi, Ingat saya lewat `flutter_secure_storage`, keluar), kerangka navigasi bawah dengan tema Figma, Financial Setup, dashboard (demo dan personal), AI Companion. Di backend juga sudah ada API transaksi dan kategori, batas harian terkunci, API tagihan dengan Tandai Lunas, serta Simulasi Hemat: fungsi domain (`domain/finance/savings.go`) dan endpoint personal (`POST /api/v1/finance/simulations/daily-spending`). Layar Flutter Simulasi Hemat belum disambungkan.
+Diperbarui 13 Desember 2026. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
-Belum ada layar Flutter untuk: Transaksi dan Catat Cepat, Rencana dan Kewajiban, Detail Safe-to-Spend, Detail Financial Runway, Profil lengkap (baru ada nama, email, dan Keluar), dan Life Reminder (rancangan di `docs/fitur-ui-ux.md`). Tabel `reminders` belum dipakai API. Urutan pekerjaan ada di `docs/rencana-api-transaksi.md`. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Sudah ada:
+
+- **Backend**: autentikasi (sesi, ganti kata sandi, keluar dari semua sesi, `PATCH /auth/profile`), Financial Setup, ringkasan dengan batas harian terkunci, runway (`GET /finance/runway`), transaksi dan kategori, tagihan dengan Tandai Lunas, Simulasi Hemat, rekomendasi makan (`GET /api/v1/food/recommendations`), pengingat (`/api/v1/reminders`), dan chat AI. Ada 8 migrasi, terakhir `000008_account_profile`.
+- **Flutter** (`main.dart` → `AuthFrontendApp`): splash dan sambutan, masuk, daftar dan verifikasi, lupa kata sandi, Ingat saya, Financial Setup empat langkah, Beranda, detail batas harian dan Financial Runway, Simulasi Hemat, Transaksi dan Catat, Rencana (tagihan dan pengingat), Profil (edit, pengaturan, keluar), Rekomendasi Makan, AI Companion, serta bahasa Indonesia dan Inggris.
+- **CI**: Go (gofmt, build, vet, test), AI Service (`npm test`), dan Flutter (`analyze`, `test`) dengan versi dari `environment.flutter` di `mobile/pubspec.yaml` (3.41.2).
+
+Prioritas berikutnya:
+
+1. Rekomendasi Makan di Flutter masih lewat `/api/v1/assistant/chat` dan memakai kuota chat. Pindahkan ke `GET /api/v1/food/recommendations`.
+2. Notifikasi lokal pengingat (dependensi baru `flutter_local_notifications` dan izin perangkat).
+3. Hapus akun dan preferensi notifikasi. Belum ada API-nya. Nomor HP, foto, dan preferensi profil belum bisa diubah.
+4. AI: AI-008 (chat demo yang menanyakan saldo masih diarahkan ke RAG, bukan ringkasan demo), jalankan uji AI-009 dan AI-010, jawaban ide kado kadang memakai "Anda", dan cek ulang balasan curhat dengan Gemini di produksi.
+5. QA manual 14 kasus UI di emulator atau HP.
+6. Deep link untuk token verifikasi dan reset (sekarang ditempel manual), serta masuk dengan Google.
+7. Mode demo tidak bisa dibuka dari aplikasi. Putuskan apakah dihidupkan lagi atau kodenya dihapus.
+8. Detail Financial Runway di Flutter belum memakai `GET /finance/runway`.
+9. Migrasi ke `material_ui` sekaligus menaikkan versi Flutter tim.
 
 ## Cara kerja (human in the loop)
 - Untuk tugas yang menyentuh lebih dari satu file, auth, migrasi, atau perhitungan keuangan: tulis rencana singkat (file yang diubah, pendekatan, cara menguji), lalu tunggu persetujuan sebelum mengedit.

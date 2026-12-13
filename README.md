@@ -273,6 +273,8 @@ Daftar `obligations` pada `PUT` menjadi daftar lengkap kewajiban setup yang belu
 
 Endpoint `GET /api/v1/demo/finance/summary` berjalan dengan data sintetis. Contoh ini menghasilkan Rp1.300.000 dana tersedia, Rp65.000 per hari Safe-to-Spend, serta 16,25 hari Financial Runway.
 
+Aplikasi memakai Flutter **3.41.2** (Dart 3.11.0) persis, sesuai `environment.flutter` di `mobile/pubspec.yaml`. Versi lain akan ditolak `flutter pub get`. Pindah versi dengan `git -C <folder-sdk-flutter> checkout 3.41.2` atau fvm. CI membaca angka yang sama, jadi naikkan versi hanya lewat PR tersendiri.
+
 Untuk menyiapkan platform Flutter sekali dari root proyek, jalankan `flutter create --empty --platforms=android,ios --project-name rantau_plus --org id.rantauplus mobile`. Jalankan `flutter pub get` dari `mobile/` setelahnya. `flutter_secure_storage` membutuhkan Android `minSdk` 24 atau lebih tinggi. Default Flutter terbaru sudah memenuhinya. Jika belum, ubah `minSdk` di `mobile/android/app/build.gradle.kts`. Manifest Android debug (`mobile/android/app/src/debug/AndroidManifest.xml`) sudah memuat `android:usesCleartextTraffic="true"` agar emulator dapat memanggil API HTTP lokal. Build release tetap memblokir HTTP tanpa enkripsi. Jalankan `flutter run` di emulator Android. Alamat backend dapat diatur melalui `--dart-define=API_BASE_URL=...`.
 
 ## Database PostgreSQL dan API Gin
@@ -314,7 +316,7 @@ GitHub Actions (`.github/workflows/ci.yml`) menjalankan pemeriksaan otomatis pad
 
 - **Backend Go**: `gofmt`, `go build ./...`, `go vet ./...`, `go test ./...`. Tes PostgreSQL di-skip karena CI tidak menyediakan database.
 - **AI Service**: `npm test` dengan Node.js 22.
-- **Flutter**: `flutter pub get` dan `flutter analyze`. `flutter test` belum dijalankan sampai tes widget yang usang diperbarui.
+- **Flutter**: `flutter pub get` dan `flutter analyze` dengan versi Flutter dari `mobile/pubspec.yaml`. `flutter test` belum dijalankan sampai tes widget yang usang diperbarui.
 
 Jika job `gofmt` gagal, jalankan `gofmt -w <file>` pada file yang disebut di log. Di Windows, `gofmt -l` lokal menandai semua file karena checkout memakai akhir baris CRLF. Patokannya adalah hasil CI.
 

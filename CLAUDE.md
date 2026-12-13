@@ -62,7 +62,7 @@ Alur chat personal: Go memvalidasi pesan, AI Service memilih maksimal satu fungs
 | `backend/database/` | Entity GORM, koneksi, migrasi |
 | `ai-service/src/skills/` | Companion (tool calling) dan skill finance |
 | `ai-service/src/rag/`, `src/providers/`, `knowledge/` | Retrieval, adapter model, korpus |
-| `mobile/lib/app/` | Gerbang sesi (`rantau_app.dart`) dan kerangka navigasi bawah (`app_shell.dart`) |
+| `mobile/lib/app/` | Gerbang sesi dan onboarding (`auth_frontend_app.dart`), aplikasi setelah masuk (`rantau_app.dart`), dan kerangka navigasi bawah (`finance_workspace.dart`) |
 | `mobile/lib/core/` | Konfigurasi, jaringan, penyimpanan token, format, tema, widget bersama |
 | `mobile/lib/features/` | `auth`, `dashboard`, `financial_setup`, `ai_companion`, `profile` (lapisan `data/` dan `presentation/`) |
 

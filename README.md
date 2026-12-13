@@ -163,11 +163,11 @@ AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediaka
 
 ## Dashboard Flutter
 
-Aplikasi dibuka dengan layar Masuk. Dari sana pengguna bisa masuk, daftar, memulihkan kata sandi, atau memilih **Lihat demo** untuk membuka Beranda dengan data demo hanya-baca. Pendaftaran memakai satu form (nama, email, kata sandi, konfirmasi). Setelah itu pengguna menempel token verifikasi dari email, lalu langsung masuk. Lupa kata sandi juga memakai token dari email. Token masih ditempel manual karena deep link belum dibuat.
+Aplikasi dibuka dengan splash, lalu layar sambutan dengan pilihan **Mulai** (daftar) atau **Masuk**. Pendaftaran memakai satu form (nama, email, kata sandi, konfirmasi, persetujuan). Setelah itu pengguna menempel tautan atau token verifikasi dari email, lalu langsung masuk. Lupa kata sandi juga memakai tautan atau token dari email. Keduanya masih ditempel manual karena deep link belum dibuat. Jika akun belum punya periode aktif, pengguna diarahkan ke Financial Setup empat langkah (saldo awal, periode, kewajiban dan dana cadangan, ringkasan) sebelum masuk ke Beranda.
 
 Jika **Ingat saya** dicentang, refresh token disimpan di Keychain (iOS) atau Keystore (Android) lewat `flutter_secure_storage`, lalu sesi dipulihkan saat aplikasi dibuka lagi. Access token hanya disimpan di memori. Jika tidak dicentang, sesi berakhir saat aplikasi ditutup. **Keluar** di tab Profil mencabut sesi di server dan menghapus token dari perangkat.
 
-Setelah masuk, navigasi bawah berisi Beranda, Transaksi, tombol **Catat**, Rencana, dan Profil. Transaksi, Rencana, dan Catat masih berupa placeholder.
+Setelah masuk, navigasi bawah berisi Beranda, Transaksi, tombol **Catat**, Rencana, dan Profil. **Transaksi** menampilkan riwayat dengan pencarian dan filter; tiap transaksi bisa dilihat, diubah, atau dihapus. **Catat** membuka form pemasukan atau pengeluaran. **Rencana** berisi tagihan (tambah, **Tandai Lunas**, hapus) dan pengingat (tambah, tandai selesai, hapus) lewat `/api/v1/reminders`. **Profil** menampilkan nama dan email, Edit Profil, Pengaturan, dan Keluar.
 
 Pilih **Financial Setup** di Beranda. Isi saldo awal, tanggal pemasukan berikutnya, dana cadangan, dan kewajiban utama. Pilih **Lihat pratinjau** untuk memeriksa dana tersedia dan batas harian, lalu **Simpan pengaturan** untuk kembali ke Beranda. Pengaturan disimpan di PostgreSQL.
 

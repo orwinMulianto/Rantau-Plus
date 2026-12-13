@@ -4,6 +4,9 @@ publish_to: none
 version: 0.1.0+1
 environment:
   sdk: ^3.11.0
+  # Versi Flutter tim. CI membaca angka ini lewat flutter-version-file.
+  # Naikkan dengan sengaja dalam PR sendiri, bukan mengikuti stable terbaru.
+  flutter: 3.41.2
 dependencies:
   shared_preferences: 2.5.3
   intl: ^0.20.2

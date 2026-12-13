@@ -6,11 +6,18 @@ import 'package:rantau_plus/core/config/app_config.dart';
 import 'package:rantau_plus/core/network/rantau_api.dart';
 import 'package:rantau_plus/core/storage/secure_session_store.dart';
 import 'package:rantau_plus/features/dashboard/data/finance_summary_api.dart';
+import 'package:rantau_plus/features/plans/data/local_reminder_notifications.dart';
+import 'package:rantau_plus/features/plans/data/reminder_notifications.dart';
 import 'auth_frontend_app.dart';
 
 Future<void> runRantauFrontend() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLanguage.instance.initialize();
+  try {
+    ReminderAlerts.current = await LocalReminderNotifications.initialize();
+  } catch (_) {
+    // Tanpa notifikasi perangkat, pengingat tetap tampil di tab Rencana.
+  }
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.dark.copyWith(

@@ -207,7 +207,18 @@ duplikat. Penghapusan berupa soft-delete agar retry lama tidak menghidupkan data
 Daftar memakai keyset pagination; adapter harus mengambil semua halaman sesuai kebutuhan UI.
 Kontrak waktu, kategori, lead time, isolasi akun, migrasi, error, dan tes opt-in
 `REMINDER_TEST_DATABASE_URL` ada di [panduan API pengingat](docs/reminders-api.md).
-Ini backend persistence, **belum adapter Flutter atau pengiriman notifikasi perangkat**.
+
+Flutter menjadwalkan notifikasi lokal lewat `flutter_local_notifications`, tanpa push dari server.
+Notifikasi muncul sesuai pilihan **Ingatkan** sebelum jatuh tempo. Jika jeda itu sudah lewat,
+notifikasi muncul tepat saat jatuh tempo. Pengingat yang selesai atau sudah lewat tidak dijadwalkan,
+dan hanya 50 yang terdekat yang dijadwalkan (iOS membatasi 64). Jadwal diganti seluruhnya
+setiap kali aplikasi masuk ke Beranda dan setiap kali tab Rencana memuat pengingat, lalu
+dibatalkan saat **Keluar**. Izin notifikasi diminta saat pertama kali menyimpan pengingat.
+Android memakai mode tidak persis (`inexactAllowWhileIdle`), jadi notifikasi bisa bergeser
+beberapa menit, tetapi tidak perlu izin alarm tepat waktu. Pengaturan platform sudah ada di repo:
+desugaring di `android/app/build.gradle.kts`, boot receiver di `AndroidManifest.xml` agar jadwal
+bertahan setelah perangkat dinyalakan ulang, dan delegate notifikasi di `ios/Runner/AppDelegate.swift`.
+Toggle notifikasi di Pengaturan masih pratinjau dan belum memengaruhi jadwal ini.
 
 ### Detail Runway
 

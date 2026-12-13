@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:rantau_plus/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import '../../../core/format/finance_dates.dart';
 import '../../../core/format/finance_format.dart';
 import '../../../core/widgets/auth_widgets.dart';
 import '../../../core/widgets/finance_widgets.dart';
+import '../data/reminder_notifications.dart';
 import '../data/reminder_repository.dart';
 import 'plan_widgets.dart';
 
@@ -182,6 +185,10 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
           idempotencyKey: _idempotencyKey!,
         ),
       );
+      // Izin notifikasi diminta saat pengguna pertama kali butuh pengingat.
+      // Sistem hanya menampilkan dialog sekali; panggilan berikutnya langsung
+      // mengembalikan keputusan pengguna.
+      unawaited(ReminderAlerts.requestPermission());
       if (!mounted) return;
       setState(() => _dirty = false);
       widget.onSaved(value);

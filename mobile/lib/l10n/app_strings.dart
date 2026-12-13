@@ -31,6 +31,9 @@ String tr(String source, [List<Object?> values = const []]) {
     // Catatan dari GET /api/v1/food/recommendations.
     case 'Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.':
       return messages.foodPriceNotice;
+    // Deskripsi saluran notifikasi Android untuk pengingat.
+    case 'Notifikasi untuk pengingat yang kamu buat di Rencana.':
+      return messages.reminderChannelDescription;
     case "1 hari sebelumnya":
       return messages.message000;
     case "1 jam sebelumnya":

@@ -116,24 +116,25 @@ flutter run
 
 ## Status dan prioritas
 
-Diperbarui 13 Desember 2026. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
+Diperbarui 14 Desember 2026. Periksa kode terbaru sebelum menganggap daftar ini masih berlaku.
 
 Sudah ada:
 
 - **Backend**: autentikasi (sesi, ganti kata sandi, keluar dari semua sesi, `PATCH /auth/profile`), Financial Setup, ringkasan dengan batas harian terkunci, runway (`GET /finance/runway`), transaksi dan kategori, tagihan dengan Tandai Lunas, Simulasi Hemat, rekomendasi makan (`GET /api/v1/food/recommendations`), pengingat (`/api/v1/reminders`), dan chat AI. Ada 8 migrasi, terakhir `000008_account_profile`.
-- **Flutter** (`main.dart` → `AuthFrontendApp`): splash dan sambutan, masuk, daftar dan verifikasi, lupa kata sandi, Ingat saya, Financial Setup empat langkah, Beranda, detail batas harian dan Financial Runway, Simulasi Hemat, Transaksi dan Catat, Rencana (tagihan dan pengingat), Profil (edit, pengaturan, keluar), Rekomendasi Makan, AI Companion, serta bahasa Indonesia dan Inggris.
-- **CI**: Go (gofmt, build, vet, test), AI Service (`npm test`), dan Flutter (`analyze`, `test`) dengan versi dari `environment.flutter` di `mobile/pubspec.yaml` (3.41.2).
+- **Flutter** (`main.dart` → `AuthFrontendApp`): splash dan sambutan, masuk, daftar dan verifikasi, lupa kata sandi, Ingat saya, Financial Setup empat langkah, Beranda, detail batas harian dan Financial Runway, Simulasi Hemat, Transaksi dan Catat, Rencana (tagihan, serta pengingat dengan notifikasi lokal lewat `flutter_local_notifications`), Profil (edit, pengaturan, keluar), Rekomendasi Makan (lokasi perangkat lewat `GET /api/v1/food/recommendations`, area manual lewat chat), AI Companion, serta bahasa Indonesia dan Inggris.
+- **CI**: Go (gofmt, build, vet, test), AI Service (`npm test`), dan Flutter (`analyze`, `test`) dengan versi dari `environment.flutter` di `mobile/pubspec.yaml` (3.41.2). CI tidak mem-build `Dockerfile`.
+- **Deploy**: `Dockerfile` dan `render.yaml` untuk Render (Neon, Gemini, Brevo), panduan di `docs/deploy-render.md`. Image sudah lolos build lokal, tetapi belum di-deploy.
 
 Prioritas berikutnya:
 
-1. Rekomendasi Makan di Flutter masih lewat `/api/v1/assistant/chat` dan memakai kuota chat. Pindahkan ke `GET /api/v1/food/recommendations`.
-2. Notifikasi lokal pengingat (dependensi baru `flutter_local_notifications` dan izin perangkat).
-3. Hapus akun dan preferensi notifikasi. Belum ada API-nya. Nomor HP, foto, dan preferensi profil belum bisa diubah.
+1. Deploy ke Render, lalu uji APK release (R8 bisa merusak plugin notifikasi atau secure storage) dan notifikasi di HP sungguhan. Cek `AUTH_TRUSTED_PROXIES` agar rate limit login tidak dibagi semua tester.
+2. QA manual 14 kasus UI di build yang sudah di-deploy, sebelum human testing.
+3. Hapus akun dan preferensi notifikasi. Belum ada API-nya, dan toggle notifikasi di Pengaturan masih pratinjau. Nomor HP, foto, dan preferensi profil belum bisa diubah.
 4. AI: AI-008 (chat demo yang menanyakan saldo masih diarahkan ke RAG, bukan ringkasan demo), jalankan uji AI-009 dan AI-010, jawaban ide kado kadang memakai "Anda", dan cek ulang balasan curhat dengan Gemini di produksi.
-5. QA manual 14 kasus UI di emulator atau HP.
-6. Deep link untuk token verifikasi dan reset (sekarang ditempel manual), serta masuk dengan Google.
-7. Mode demo tidak bisa dibuka dari aplikasi. Putuskan apakah dihidupkan lagi atau kodenya dihapus.
-8. Detail Financial Runway di Flutter belum memakai `GET /finance/runway`.
+5. Deep link untuk token verifikasi dan reset (sekarang ditempel manual), serta masuk dengan Google.
+6. Mode demo tidak bisa dibuka dari aplikasi. Putuskan apakah dihidupkan lagi atau kodenya dihapus.
+7. Detail Financial Runway di Flutter belum memakai `GET /finance/runway`.
+8. Bug laten: `entities.Transaction.CategoryIsShared` ber-default `true` di GORM, sehingga transaksi dengan kategori privat akan gagal FK. Belum ada API yang membuat kategori privat.
 9. Migrasi ke `material_ui` sekaligus menaikkan versi Flutter tim.
 
 ## Cara kerja (human in the loop)

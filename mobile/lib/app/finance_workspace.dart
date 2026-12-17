@@ -116,16 +116,19 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace> {
 
     void login() => nav.popUntil((r) => r == route);
     route = MaterialPageRoute<bool>(
+      settings: const RouteSettings(name: '/auth/login'),
       builder: (_) => LoginPage(
         api: widget.api,
         onAuthenticated: complete,
         onForgotPassword: () => nav.push<void>(
           MaterialPageRoute(
+            settings: const RouteSettings(name: '/auth/recovery'),
             builder: (_) => PasswordRecoveryPage(api: widget.api),
           ),
         ),
         onRegister: () => nav.push<void>(
           MaterialPageRoute(
+            settings: const RouteSettings(name: '/auth/register'),
             builder: (_) => RegisterPage(
               api: widget.api,
               onAuthenticated: complete,
@@ -369,6 +372,9 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace> {
   void _companion() {
     _nav.push<void>(
       MaterialPageRoute(
+        settings: const RouteSettings(
+          name: _WorkspaceNavigation.companionRoute,
+        ),
         builder: (_) => CompanionPage(
           api: widget.api,
           signIn: _signIn,
@@ -481,6 +487,13 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace> {
             onRecord: () => unawaited(_record()),
           ),
         ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+        floatingActionButton: ListenableBuilder(
+          listenable: _navigation,
+          builder: (context, _) => _navigation.showCompanionButton
+              ? _CompanionFloatingButton(onPressed: _companion)
+              : const SizedBox.shrink(),
+        ),
       ),
     );
   }
@@ -559,16 +572,72 @@ class _SignInPrompt extends StatelessWidget {
   }
 }
 
-class _WorkspaceNavigation extends NavigatorObserver {
+class _WorkspaceNavigation extends NavigatorObserver with ChangeNotifier {
   final _routes = <Route<dynamic>>[];
   Route<dynamic>? get top => _routes.isEmpty ? null : _routes.last;
+  bool get showCompanionButton {
+    final name = top?.settings.name;
+    return name != companionRoute && !(name?.startsWith('/auth/') ?? false);
+  }
+
+  static const companionRoute = '/ai-companion';
+
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _routes.add(route);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routes.add(route);
+    notifyListeners();
+  }
+
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _routes.remove(route);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routes.remove(route);
+    notifyListeners();
+  }
+
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _routes.remove(route);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routes.remove(route);
+    notifyListeners();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final index = oldRoute == null ? -1 : _routes.indexOf(oldRoute);
+    if (index >= 0 && newRoute != null) {
+      _routes[index] = newRoute;
+    } else if (index >= 0) {
+      _routes.removeAt(index);
+    } else if (newRoute != null) {
+      _routes.add(newRoute);
+    }
+    notifyListeners();
+  }
+}
+
+class _CompanionFloatingButton extends StatelessWidget {
+  const _CompanionFloatingButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 64,
+    child: FloatingActionButton(
+      heroTag: 'rantau-ai-companion',
+      tooltip: tr('Tanya AI'),
+      onPressed: onPressed,
+      backgroundColor: Colors.transparent,
+      elevation: 4,
+      shape: const CircleBorder(),
+      child: ClipOval(
+        child: Image.asset(
+          'assets/finance/ai_companion_fab.png',
+          width: 64,
+          height: 64,
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+        ),
+      ),
+    ),
+  );
 }

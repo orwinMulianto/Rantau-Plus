@@ -29,19 +29,19 @@ class VerifyEmailPage extends StatefulWidget {
 
 class _VerifyEmailPageState extends State<VerifyEmailPage> {
   final _form = GlobalKey<FormState>();
-  final _token = TextEditingController();
+  final _code = TextEditingController();
   bool _busy = false;
   bool _submitted = false;
   bool _verified = false;
   String? _error;
-  String? _tokenError;
+  String? _codeError;
   int _cooldown = 0;
   Timer? _timer;
 
   @override
   void dispose() {
     _timer?.cancel();
-    _token.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -64,11 +64,9 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         setState(() => _cooldown--);
         if (_cooldown <= 0) timer.cancel();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tr("Permintaan tautan verifikasi telah dikirim.")),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr("Kode baru telah dikirim."))));
     } catch (error) {
       if (mounted) setState(() => _error = authErrorMessage(error));
     } finally {
@@ -81,7 +79,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     setState(() {
       _submitted = true;
       _error = null;
-      _tokenError = null;
+      _codeError = null;
     });
     if (!_verified && !_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
@@ -89,7 +87,8 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     try {
       if (!_verified) {
         await AuthApi(widget.api).verify(
-          token: AuthValidation.token(_token.text),
+          email: widget.email,
+          code: _code.text,
           name: widget.name,
           password: widget.password,
         );
@@ -99,7 +98,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
       await widget.api.login(widget.email, widget.password);
       if (!mounted) return;
       TextInput.finishAutofillContext(shouldSave: false);
-      _token.clear();
+      _code.clear();
       widget.onAuthenticated();
     } catch (error) {
       if (!mounted) return;
@@ -110,7 +109,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
       setState(() {
         _busy = false;
         if (error is ApiFailure && error.code == 'INVALID_TOKEN') {
-          _tokenError = error.message;
+          _codeError = error.message;
         } else {
           _error = authErrorMessage(error);
         }
@@ -138,7 +137,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                       "Akunmu aktif. Lanjutkan masuk untuk menyiapkan keuangan.",
                     )
                   : tr(
-                      "Permintaan pendaftaran untuk {p0} telah diterima. Salin tautan verifikasi dari emailmu, lalu tempel di bawah.",
+                      "Kami mengirim kode 6 digit ke {p0}. Masukkan kode itu di bawah. Kode berlaku 15 menit.",
                       [widget.email],
                     ),
             ),
@@ -151,20 +150,21 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
             const SizedBox(height: 24),
             if (!_verified)
               RantauLabeledField(
-                fieldKey: const Key('verification-token'),
-                label: tr("Tautan atau token verifikasi"),
-                controller: _token,
-                hint: tr("Tempel tautan dari email"),
+                fieldKey: const Key('verification-code'),
+                label: tr("Kode verifikasi"),
+                controller: _code,
+                hint: tr("6 digit dari email"),
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: authCodeFormatters,
                 enabled: !_busy,
-                serverError: _tokenError,
+                serverError: _codeError,
                 onChanged: (_) {
-                  if (_tokenError != null) {
-                    setState(() => _tokenError = null);
+                  if (_codeError != null) {
+                    setState(() => _codeError = null);
                   }
                 },
-                validator: (value) => AuthValidation.token(value ?? '').isEmpty
-                    ? 'Masukkan tautan atau token verifikasi yang valid.'
-                    : null,
+                validator: AuthValidation.codeError,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
               ),
@@ -185,7 +185,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 child: Text(
                   _cooldown > 0
                       ? tr("Kirim ulang dalam {p0} detik", [_cooldown])
-                      : tr("Kirim ulang tautan"),
+                      : tr("Kirim ulang kode"),
                 ),
               ),
             TextButton(

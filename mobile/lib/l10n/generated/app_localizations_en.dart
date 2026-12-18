@@ -2210,4 +2210,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderChannelDescription =>
       'Notifications for reminders you create in Plans.';
+
+  @override
+  String get authCodeVerifyLabel => 'Verification code';
+
+  @override
+  String get authCodeResetLabel => 'Recovery code';
+
+  @override
+  String get authCodeHint => '6 digits from the email';
+
+  @override
+  String get authCodeInvalid => 'Enter the 6-digit code from the email.';
+
+  @override
+  String get authCodeRejected => 'The code is invalid or has expired.';
+
+  @override
+  String get authCodeResend => 'Resend code';
+
+  @override
+  String get authCodeResent => 'A new code has been sent.';
+
+  @override
+  String get authHaveResetCode => 'I Have a Code';
+
+  @override
+  String authVerifyCodeIntro(String p0) {
+    return 'We sent a 6-digit code to $p0. Enter it below. The code is valid for 15 minutes.';
+  }
+
+  @override
+  String authResetCodeIntro(String p0) {
+    return 'Enter the 6-digit code sent to $p0, then create a new password.';
+  }
 }

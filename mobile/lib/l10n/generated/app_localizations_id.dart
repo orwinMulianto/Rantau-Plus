@@ -2185,4 +2185,38 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get reminderChannelDescription =>
       'Notifikasi untuk pengingat yang kamu buat di Rencana.';
+
+  @override
+  String get authCodeVerifyLabel => 'Kode verifikasi';
+
+  @override
+  String get authCodeResetLabel => 'Kode pemulihan';
+
+  @override
+  String get authCodeHint => '6 digit dari email';
+
+  @override
+  String get authCodeInvalid => 'Masukkan 6 digit kode dari email.';
+
+  @override
+  String get authCodeRejected => 'Kode tidak valid atau sudah berakhir.';
+
+  @override
+  String get authCodeResend => 'Kirim ulang kode';
+
+  @override
+  String get authCodeResent => 'Kode baru telah dikirim.';
+
+  @override
+  String get authHaveResetCode => 'Saya Punya Kode';
+
+  @override
+  String authVerifyCodeIntro(String p0) {
+    return 'Kami mengirim kode 6 digit ke $p0. Masukkan kode itu di bawah. Kode berlaku 15 menit.';
+  }
+
+  @override
+  String authResetCodeIntro(String p0) {
+    return 'Masukkan kode 6 digit yang dikirim ke $p0, lalu buat kata sandi baru.';
+  }
 }

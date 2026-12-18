@@ -29,6 +29,14 @@ var ErrRateLimited = errRateLimited
 const (
 	accessLifetime  = 15 * time.Minute
 	sessionLifetime = 30 * 24 * time.Hour
+
+	// emailCodeLifetime applies to verification and reset codes alike.
+	emailCodeLifetime = 15 * time.Minute
+	// A six-digit code allows emailCodeTries guesses per email in each
+	// lifetime window, and emailCodeDailyTries in a day, so guessing a live
+	// code stays near 2 in 100,000 per day for one address.
+	emailCodeTries      = 5
+	emailCodeDailyTries = 20
 )
 
 type Service struct {
@@ -80,16 +88,30 @@ func (s *Service) requestChallenge(ctx context.Context, ip, address string, purp
 	if err := s.repo.allow(ctx, scope+":email", email, 60*60, 3); err != nil {
 		return err
 	}
-	lifetime := 24 * time.Hour
-	if purpose == resetPassword {
-		lifetime = 30 * time.Minute
-	}
 	nonce, err := randomBytes(tokenBytes)
 	if err != nil {
 		return err
 	}
-	token := emailToken(s.emailKey, nonce)
-	return s.repo.enqueue(ctx, email, purpose, digest(token), nonce, time.Now().UTC().Add(lifetime))
+	hash := emailCodeHash(s.emailKey, purpose, email, emailCode(s.emailKey, nonce))
+	return s.repo.enqueue(ctx, email, purpose, hash, nonce, time.Now().UTC().Add(emailCodeLifetime))
+}
+
+// codeChallenge checks an email and code and returns the normalized email and
+// the code's stored hash. Every well-formed guess counts against the email's
+// limits, whether or not it matches.
+func (s *Service) codeChallenge(ctx context.Context, address, code string, purpose challengePurpose) (string, string, error) {
+	email, err := normalizeEmail(address)
+	if err != nil || !validEmailCode(code) {
+		return "", "", errInvalidChallenge
+	}
+	scope := "code:" + string(purpose)
+	if err := s.repo.allow(ctx, scope+":email", email, int(emailCodeLifetime/time.Second), emailCodeTries); err != nil {
+		return "", "", err
+	}
+	if err := s.repo.allow(ctx, scope+":email-day", email, 24*60*60, emailCodeDailyTries); err != nil {
+		return "", "", err
+	}
+	return email, emailCodeHash(s.emailKey, purpose, email, code), nil
 }
 
 func (s *Service) verify(ctx context.Context, ip string, input verifyRequest) error {
@@ -100,7 +122,7 @@ func (s *Service) verify(ctx context.Context, ip string, input verifyRequest) er
 	if name == "" || utf8.RuneCountInString(name) > 100 || strings.IndexFunc(name, unicode.IsControl) >= 0 {
 		return errInput
 	}
-	hash, passwordHash, err := s.challengePassword(ctx, input.Token, input.Password, name, verifyEmail)
+	hash, passwordHash, err := s.challengePassword(ctx, input.Email, input.Code, input.Password, name, verifyEmail)
 	if err != nil {
 		return err
 	}
@@ -111,21 +133,22 @@ func (s *Service) reset(ctx context.Context, ip string, input resetRequest) erro
 	if err := s.repo.allow(ctx, "reset:ip", ip, 15*60, 20); err != nil {
 		return err
 	}
-	hash, passwordHash, err := s.challengePassword(ctx, input.Token, input.Password, "", resetPassword)
+	hash, passwordHash, err := s.challengePassword(ctx, input.Email, input.Code, input.Password, "", resetPassword)
 	if err != nil {
 		return err
 	}
 	return s.repo.finishReset(ctx, hash, passwordHash)
 }
 
-func (s *Service) challengePassword(ctx context.Context, token, value, name string, purpose challengePurpose) (string, string, error) {
-	hash, err := tokenDigest(token)
-	if err != nil {
-		return "", "", errInvalidChallenge
-	}
-	email, err := s.repo.pendingChallengeEmail(ctx, hash, purpose)
+func (s *Service) challengePassword(ctx context.Context, address, code, value, name string, purpose challengePurpose) (string, string, error) {
+	email, hash, err := s.codeChallenge(ctx, address, code, purpose)
 	if err != nil {
 		return "", "", err
+	}
+	if stored, err := s.repo.pendingChallengeEmail(ctx, hash, purpose); err != nil {
+		return "", "", err
+	} else if stored != email {
+		return "", "", errInvalidChallenge
 	}
 	if purpose == resetPassword {
 		user, err := s.repo.credentials(ctx, email)

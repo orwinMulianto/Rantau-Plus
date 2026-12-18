@@ -2873,5 +2873,15 @@
   "companionRemainingToday": "Left today",
   "foodNearbyQuotaNote": "Location search does not use your chat quota. Results without prices are marked; check prices at the venue.",
   "foodPriceNotice": "Price range for the place, not menu prices. Check the menu to be sure.",
-  "reminderChannelDescription": "Notifications for reminders you create in Plans."
+  "reminderChannelDescription": "Notifications for reminders you create in Plans.",
+  "authCodeVerifyLabel": "Verification code",
+  "authCodeResetLabel": "Recovery code",
+  "authCodeHint": "6 digits from the email",
+  "authCodeInvalid": "Enter the 6-digit code from the email.",
+  "authCodeRejected": "The code is invalid or has expired.",
+  "authCodeResend": "Resend code",
+  "authCodeResent": "A new code has been sent.",
+  "authHaveResetCode": "I Have a Code",
+  "authVerifyCodeIntro": "We sent a 6-digit code to {p0}. Enter it below. The code is valid for 15 minutes.",
+  "authResetCodeIntro": "Enter the 6-digit code sent to {p0}, then create a new password."
 }

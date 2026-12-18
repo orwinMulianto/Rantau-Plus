@@ -3943,6 +3943,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Notifikasi untuk pengingat yang kamu buat di Rencana.'**
   String get reminderChannelDescription;
+
+  /// No description provided for @authCodeVerifyLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi'**
+  String get authCodeVerifyLabel;
+
+  /// No description provided for @authCodeResetLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode pemulihan'**
+  String get authCodeResetLabel;
+
+  /// No description provided for @authCodeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'6 digit dari email'**
+  String get authCodeHint;
+
+  /// No description provided for @authCodeInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan 6 digit kode dari email.'**
+  String get authCodeInvalid;
+
+  /// Shown for the INVALID_TOKEN error code.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode tidak valid atau sudah berakhir.'**
+  String get authCodeRejected;
+
+  /// No description provided for @authCodeResend.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang kode'**
+  String get authCodeResend;
+
+  /// No description provided for @authCodeResent.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode baru telah dikirim.'**
+  String get authCodeResent;
+
+  /// No description provided for @authHaveResetCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya Punya Kode'**
+  String get authHaveResetCode;
+
+  /// No description provided for @authVerifyCodeIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Kami mengirim kode 6 digit ke {p0}. Masukkan kode itu di bawah. Kode berlaku 15 menit.'**
+  String authVerifyCodeIntro(String p0);
+
+  /// No description provided for @authResetCodeIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kode 6 digit yang dikirim ke {p0}, lalu buat kata sandi baru.'**
+  String authResetCodeIntro(String p0);
 }
 
 class _AppLocalizationsDelegate

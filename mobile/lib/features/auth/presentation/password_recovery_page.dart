@@ -89,14 +89,17 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
             ],
             const SizedBox(height: 32),
             AuthPrimaryButton(
-              label: _sent ? tr("Saya Punya Tautan Pemulihan") : tr("Kirim"),
+              label: _sent ? tr("Saya Punya Kode") : tr("Kirim"),
               busy: _busy,
               onPressed: !_sent
                   ? _submit
                   : () {
                       Navigator.of(context).pushReplacement<void, void>(
                         MaterialPageRoute(
-                          builder: (_) => ResetPasswordPage(api: widget.api),
+                          builder: (_) => ResetPasswordPage(
+                            api: widget.api,
+                            email: _email.text.trim(),
+                          ),
                         ),
                       );
                     },
@@ -117,15 +120,17 @@ class _PasswordRecoveryPageState extends State<PasswordRecoveryPage> {
 }
 
 class ResetPasswordPage extends StatefulWidget {
-  const ResetPasswordPage({super.key, required this.api});
+  const ResetPasswordPage({super.key, required this.api, required this.email});
   final RantauApi api;
+  // The address the code was sent to, carried from the previous step.
+  final String email;
   @override
   State<ResetPasswordPage> createState() => _ResetPasswordPageState();
 }
 
 class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final _form = GlobalKey<FormState>();
-  final _token = TextEditingController();
+  final _code = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
@@ -133,11 +138,11 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   bool _done = false;
   bool _resetCompleted = false;
   String? _error;
-  String? _tokenError;
+  String? _codeError;
   String? _passwordError;
   @override
   void dispose() {
-    _token.dispose();
+    _code.dispose();
     _password.dispose();
     _confirm.dispose();
     super.dispose();
@@ -148,7 +153,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     setState(() {
       _submitted = true;
       _error = null;
-      _tokenError = null;
+      _codeError = null;
       _passwordError = null;
     });
     if (!_resetCompleted && !_form.currentState!.validate()) return;
@@ -156,22 +161,24 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     setState(() => _busy = true);
     try {
       if (!_resetCompleted) {
-        await AuthApi(
-          widget.api,
-        ).reset(AuthValidation.token(_token.text), _password.text);
+        await AuthApi(widget.api).reset(
+          email: widget.email,
+          code: _code.text,
+          password: _password.text,
+        );
         _resetCompleted = true;
       }
       await widget.api.clearSession();
       if (!mounted) return;
       _password.clear();
       _confirm.clear();
-      _token.clear();
+      _code.clear();
       setState(() => _done = true);
     } catch (error) {
       if (!mounted) return;
       setState(() {
         if (error is ApiFailure && error.code == 'INVALID_TOKEN') {
-          _tokenError = error.message;
+          _codeError = error.message;
         } else if (error is ApiFailure && error.code == 'PASSWORD_POLICY') {
           _passwordError = error.message;
         } else {
@@ -213,21 +220,24 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 children: [
                   AuthHeading(
                     tr("Ganti Kata Sandi Baru"),
-                    tr("Tempel tautan dari email, lalu buat kata sandi baru."),
+                    tr(
+                      "Masukkan kode 6 digit yang dikirim ke {p0}, lalu buat kata sandi baru.",
+                      [widget.email],
+                    ),
                   ),
                   const SizedBox(height: 32),
                   RantauLabeledField(
-                    fieldKey: const Key('reset-token'),
-                    label: tr("Tautan atau token pemulihan"),
-                    controller: _token,
+                    fieldKey: const Key('reset-code'),
+                    label: tr("Kode pemulihan"),
+                    controller: _code,
                     enabled: !_busy && !_resetCompleted,
-                    hint: tr("Tempel tautan dari email"),
-                    serverError: _tokenError,
-                    onChanged: (_) => setState(() => _tokenError = null),
-                    validator: (value) =>
-                        AuthValidation.token(value ?? '').isEmpty
-                        ? 'Masukkan tautan atau token pemulihan yang valid.'
-                        : null,
+                    hint: tr("6 digit dari email"),
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: authCodeFormatters,
+                    serverError: _codeError,
+                    onChanged: (_) => setState(() => _codeError = null),
+                    validator: AuthValidation.codeError,
                   ),
                   const SizedBox(height: 20),
                   RantauLabeledField(

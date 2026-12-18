@@ -4,8 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
-	"net/url"
 	"time"
 )
 
@@ -13,12 +13,7 @@ type EmailSender interface {
 	Send(context.Context, string, string, string) error
 }
 
-type EmailLinks struct {
-	Verify *url.URL
-	Reset  *url.URL
-}
-
-func (s *Service) RunEmailDelivery(ctx context.Context, sender EmailSender, links EmailLinks) {
+func (s *Service) RunEmailDelivery(ctx context.Context, sender EmailSender) {
 	deliveryTicker := time.NewTicker(2 * time.Second)
 	defer deliveryTicker.Stop()
 	cleanupTicker := time.NewTicker(time.Hour)
@@ -29,7 +24,7 @@ func (s *Service) RunEmailDelivery(ctx context.Context, sender EmailSender, link
 		case <-ctx.Done():
 			return
 		case <-deliveryTicker.C:
-			if err := s.deliverEmail(ctx, sender, links); err != nil && ctx.Err() == nil {
+			if err := s.deliverEmail(ctx, sender); err != nil && ctx.Err() == nil {
 				log.Printf("Rantau+ auth: email delivery failed (%T)", err)
 			}
 		case <-cleanupTicker.C:
@@ -43,7 +38,7 @@ func (s *Service) RunEmailDelivery(ctx context.Context, sender EmailSender, link
 	}
 }
 
-func (s *Service) deliverEmail(ctx context.Context, sender EmailSender, links EmailLinks) error {
+func (s *Service) deliverEmail(ctx context.Context, sender EmailSender) error {
 	itemCtx, cancel := context.WithTimeout(ctx, 9*time.Second)
 	defer cancel()
 	item, err := s.repo.claimDelivery(itemCtx)
@@ -57,31 +52,22 @@ func (s *Service) deliverEmail(ctx context.Context, sender EmailSender, links Em
 	subject := "Password Rantau+ berubah"
 	message := "Password akun Rantau+ kamu baru saja diubah. Semua sesi lama telah dicabut. Jika perubahan ini tidak kamu lakukan, segera gunakan fitur Lupa password.\n"
 	if item.purpose != passwordChanged {
-		token := emailToken(s.emailKey, item.nonce)
-		if digest(token) != item.hash {
+		code := emailCode(s.emailKey, item.nonce)
+		if emailCodeHash(s.emailKey, item.purpose, item.email, code) != item.hash {
 			return errors.New("email token key mismatch")
 		}
-		subject = "Verifikasi email Rantau+"
-		message = "Gunakan token ini untuk memverifikasi email dan menyelesaikan pendaftaran. Token berlaku 24 jam.\n"
-		link := links.Verify
+		minutes := int(emailCodeLifetime / time.Minute)
+		subject = "Kode verifikasi Rantau+"
+		action := "memverifikasi email dan menyelesaikan pendaftaran"
 		if item.purpose == resetPassword {
-			subject = "Reset password Rantau+"
-			message = "Gunakan token ini untuk mengganti password. Token berlaku 30 menit.\n"
-			link = links.Reset
+			subject = "Kode reset password Rantau+"
+			action = "mengganti password"
 		}
-		message += "\n" + emailAction(link, token) + "\n\nAbaikan email ini jika kamu tidak meminta kode ini.\n"
+		message = fmt.Sprintf("Kode Rantau+ kamu:\n\n%s\n\nMasukkan kode ini di aplikasi untuk %s. Kode berlaku %d menit. Jangan bagikan kode ini kepada siapa pun.\n\nAbaikan email ini jika kamu tidak memintanya.\n",
+			code, action, minutes)
 	}
 	if err := sender.Send(itemCtx, item.email, subject, message); err != nil {
 		return err
 	}
 	return s.repo.markDelivered(itemCtx, item.hash)
-}
-
-func emailAction(base *url.URL, token string) string {
-	if base == nil {
-		return token
-	}
-	link := *base
-	link.Fragment = "token=" + token
-	return link.String()
 }

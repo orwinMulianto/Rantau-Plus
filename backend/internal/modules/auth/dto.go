@@ -38,7 +38,8 @@ type emailRequest struct {
 }
 
 type verifyRequest struct {
-	Token    string `json:"token"`
+	Email    string `json:"email"`
+	Code     string `json:"code"`
 	Name     string `json:"name"`
 	Password string `json:"password"`
 }
@@ -53,7 +54,8 @@ type refreshRequest struct {
 }
 
 type resetRequest struct {
-	Token    string `json:"token"`
+	Email    string `json:"email"`
+	Code     string `json:"code"`
 	Password string `json:"password"`
 }
 

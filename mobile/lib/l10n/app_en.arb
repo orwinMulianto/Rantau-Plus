@@ -2873,5 +2873,15 @@
   "companionRemainingToday": "Left today",
   "foodNearbyQuotaNote": "Location search does not use your chat quota. Results without prices are marked; check prices at the venue.",
   "foodPriceNotice": "Price range for the place, not menu prices. Check the menu to be sure.",
-  "reminderChannelDescription": "Notifications for reminders you create in Plans."
+  "reminderChannelDescription": "Notifications for reminders you create in Plans.",
+  "billGroupOverdue": "Overdue",
+  "billGroupSoon": "Next 7 days",
+  "billGroupLater": "Later",
+  "billPaidSection": "Paid ({p0})",
+  "billPaidOn": "Paid on {p0}",
+  "billAllPaid": "All bills are paid",
+  "billPayEarlyTitle": "Pay early?",
+  "billNotDueYet": "This bill is not due until {p0}.",
+  "billNextCreated": "The next bill, due {p0}, will be created automatically.",
+  "billNextLabel": "Next bill"
 }

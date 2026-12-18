@@ -33,10 +33,14 @@ class PlanRow extends StatelessWidget {
     required this.icon,
     this.trailing,
     this.onTap,
+    this.badges = const [],
   });
   final String title, subtitle, icon;
   final String? trailing;
   final VoidCallback? onTap;
+
+  /// Small status chips shown under the subtitle, such as [PlanBadge].
+  final List<Widget> badges;
   @override
   Widget build(BuildContext context) {
     Localizations.maybeLocaleOf(context);
@@ -72,6 +76,10 @@ class PlanRow extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
+                if (badges.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, runSpacing: 4, children: badges),
+                ],
               ],
             ),
           ),
@@ -98,6 +106,70 @@ class PlanRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             child: child,
           );
+  }
+}
+
+/// A small pill with an icon and a label, used for bill status and
+/// recurrence in plan rows.
+class PlanBadge extends StatelessWidget {
+  const PlanBadge({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+
+  /// Green "Lunas" badge for a paid bill.
+  const PlanBadge.paid({Key? key})
+    : this(
+        key: key,
+        label: 'Lunas',
+        icon: Icons.check_circle,
+        color: FinanceColors.mintPanel,
+      );
+
+  /// Recurrence badge, such as "Setiap bulan".
+  const PlanBadge.recurring(String? frequency, {Key? key})
+    : this(
+        key: key,
+        label: frequency == 'WEEKLY' ? 'Setiap minggu' : 'Setiap bulan',
+        icon: Icons.repeat,
+        color: AppColors.lightBlue,
+      );
+
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    Localizations.maybeLocaleOf(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: AppColors.textPrimary),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              tr(label),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

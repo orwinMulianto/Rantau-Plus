@@ -3943,6 +3943,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Notifikasi untuk pengingat yang kamu buat di Rencana.'**
   String get reminderChannelDescription;
+
+  /// No description provided for @billGroupOverdue.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlambat'**
+  String get billGroupOverdue;
+
+  /// No description provided for @billGroupSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'7 hari ke depan'**
+  String get billGroupSoon;
+
+  /// No description provided for @billGroupLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti'**
+  String get billGroupLater;
+
+  /// No description provided for @billPaidSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah lunas ({p0})'**
+  String billPaidSection(String p0);
+
+  /// No description provided for @billPaidOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibayar {p0}'**
+  String billPaidOn(String p0);
+
+  /// No description provided for @billAllPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua tagihan sudah lunas'**
+  String get billAllPaid;
+
+  /// No description provided for @billPayEarlyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bayar lebih awal?'**
+  String get billPayEarlyTitle;
+
+  /// No description provided for @billNotDueYet.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan ini baru jatuh tempo {p0}.'**
+  String billNotDueYet(String p0);
+
+  /// No description provided for @billNextCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan berikutnya jatuh tempo {p0} akan dibuat otomatis.'**
+  String billNextCreated(String p0);
+
+  /// No description provided for @billNextLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan berikutnya'**
+  String get billNextLabel;
 }
 
 class _AppLocalizationsDelegate

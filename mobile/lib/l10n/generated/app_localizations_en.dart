@@ -2210,4 +2210,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderChannelDescription =>
       'Notifications for reminders you create in Plans.';
+
+  @override
+  String get billGroupOverdue => 'Overdue';
+
+  @override
+  String get billGroupSoon => 'Next 7 days';
+
+  @override
+  String get billGroupLater => 'Later';
+
+  @override
+  String billPaidSection(String p0) {
+    return 'Paid ($p0)';
+  }
+
+  @override
+  String billPaidOn(String p0) {
+    return 'Paid on $p0';
+  }
+
+  @override
+  String get billAllPaid => 'All bills are paid';
+
+  @override
+  String get billPayEarlyTitle => 'Pay early?';
+
+  @override
+  String billNotDueYet(String p0) {
+    return 'This bill is not due until $p0.';
+  }
+
+  @override
+  String billNextCreated(String p0) {
+    return 'The next bill, due $p0, will be created automatically.';
+  }
+
+  @override
+  String get billNextLabel => 'Next bill';
 }

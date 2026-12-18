@@ -1,3 +1,4 @@
+import '../../../core/format/finance_format.dart';
 import '../../../core/network/rantau_api.dart';
 import '../../dashboard/data/finance_summary.dart';
 
@@ -12,6 +13,7 @@ class Bill {
     this.frequency,
     this.fromSetup = false,
     this.paidTransactionId,
+    this.paidDate,
   });
   factory Bill.fromJson(Map<String, dynamic> json) => Bill(
     id: json['id'] as String,
@@ -23,12 +25,33 @@ class Bill {
     frequency: json['frequency'] as String?,
     fromSetup: json['from_setup'] as bool? ?? false,
     paidTransactionId: json['paid_transaction_id'] as String?,
+    paidDate: json['paid_date'] as String?,
   );
   final String id, name, dueDate, status;
   final int amount;
-  final String? note, frequency, paidTransactionId;
+  final String? note, frequency, paidTransactionId, paidDate;
   final bool fromSetup;
   bool get paid => status == 'PAID';
+  bool get recurring => frequency == 'WEEKLY' || frequency == 'MONTHLY';
+}
+
+/// The due date of the occurrence the backend creates when a recurring bill
+/// is paid; mirrors nextDueDate in backend obligation.go. Null for one-off
+/// bills.
+String? nextBillDueDate(Bill bill) {
+  final due = DateTime.parse(bill.dueDate);
+  if (bill.frequency == 'WEEKLY') {
+    return dateKey(DateTime.utc(due.year, due.month, due.day + 7));
+  }
+  if (bill.frequency != 'MONTHLY') return null;
+  final lastDay = DateTime.utc(due.year, due.month + 2, 0).day;
+  return dateKey(
+    DateTime.utc(
+      due.year,
+      due.month + 1,
+      due.day > lastDay ? lastDay : due.day,
+    ),
+  );
 }
 
 class BillDraft {
@@ -58,9 +81,12 @@ class BillList {
 }
 
 class BillMutation {
-  const BillMutation(this.bill, this.summary);
+  const BillMutation(this.bill, this.summary, {this.next});
   final Bill? bill;
   final FinanceSummary? summary;
+
+  /// The following occurrence the backend created for a paid recurring bill.
+  final Bill? next;
   factory BillMutation.fromJson(Map<String, dynamic> json) => BillMutation(
     json['obligation'] == null
         ? null
@@ -68,6 +94,9 @@ class BillMutation {
     json['summary'] == null
         ? null
         : FinanceSummary.fromJson(json['summary'] as Map<String, dynamic>),
+    next: json['next'] == null
+        ? null
+        : Bill.fromJson(json['next'] as Map<String, dynamic>),
   );
 }
 

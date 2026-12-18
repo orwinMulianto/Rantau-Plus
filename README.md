@@ -167,7 +167,7 @@ AI Service memilih fungsi yang diperlukan. Go memvalidasi argumen dan menyediaka
 
 ## Dashboard Flutter
 
-Aplikasi dibuka dengan splash, lalu layar sambutan dengan pilihan **Mulai** (daftar) atau **Masuk**. Pendaftaran memakai satu form (nama, email, kata sandi, konfirmasi, persetujuan). Setelah itu pengguna menempel tautan atau token verifikasi dari email, lalu langsung masuk. Lupa kata sandi juga memakai tautan atau token dari email. Keduanya masih ditempel manual karena deep link belum dibuat. Jika akun belum punya periode aktif, pengguna diarahkan ke Financial Setup empat langkah (saldo awal, periode, kewajiban dan dana cadangan, ringkasan) sebelum masuk ke Beranda.
+Aplikasi dibuka dengan splash, lalu layar sambutan dengan pilihan **Mulai** (daftar) atau **Masuk**. Pendaftaran memakai satu form (nama, email, kata sandi, konfirmasi, persetujuan). Setelah itu pengguna memasukkan kode verifikasi 6 digit dari email, lalu langsung masuk. Lupa kata sandi juga memakai kode 6 digit dari email. Kode berlaku 15 menit; aturan dan batas percobaannya ada di [autentikasi-backend.md](docs/autentikasi-backend.md). Jika akun belum punya periode aktif, pengguna diarahkan ke Financial Setup empat langkah (saldo awal, periode, kewajiban dan dana cadangan, ringkasan) sebelum masuk ke Beranda.
 
 Jika **Ingat saya** dicentang, refresh token disimpan di Keychain (iOS) atau Keystore (Android) lewat `flutter_secure_storage`, lalu sesi dipulihkan saat aplikasi dibuka lagi. Access token hanya disimpan di memori. Jika tidak dicentang, sesi berakhir saat aplikasi ditutup. **Keluar** di tab Profil mencabut sesi di server dan menghapus token dari perangkat.
 

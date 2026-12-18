@@ -2911,5 +2911,32 @@
       }
     }
   },
-  "billNextLabel": "Tagihan berikutnya"
+  "billNextLabel": "Tagihan berikutnya",
+  "authCodeVerifyLabel": "Kode verifikasi",
+  "authCodeResetLabel": "Kode pemulihan",
+  "authCodeHint": "6 digit dari email",
+  "authCodeInvalid": "Masukkan 6 digit kode dari email.",
+  "authCodeRejected": "Kode tidak valid atau sudah berakhir.",
+  "@authCodeRejected": {
+    "description": "Shown for the INVALID_TOKEN error code."
+  },
+  "authCodeResend": "Kirim ulang kode",
+  "authCodeResent": "Kode baru telah dikirim.",
+  "authHaveResetCode": "Saya Punya Kode",
+  "authVerifyCodeIntro": "Kami mengirim kode 6 digit ke {p0}. Masukkan kode itu di bawah. Kode berlaku 15 menit.",
+  "@authVerifyCodeIntro": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "authResetCodeIntro": "Masukkan kode 6 digit yang dikirim ke {p0}, lalu buat kata sandi baru.",
+  "@authResetCodeIntro": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

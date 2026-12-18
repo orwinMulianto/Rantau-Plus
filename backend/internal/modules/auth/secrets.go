@@ -8,8 +8,10 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"unicode/utf8"
@@ -138,11 +140,41 @@ func newToken() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(value), nil
 }
 
-func emailToken(key, nonce []byte) string {
+// emailCodeDigits is the length of the one-time code sent by email.
+const emailCodeDigits = 6
+
+// emailCode derives the one-time code for a challenge from its stored nonce, so
+// the delivery worker can rebuild the code without the database holding it.
+func emailCode(key, nonce []byte) string {
 	mac := hmac.New(sha256.New, key)
-	mac.Write([]byte("rantauplus-email-token-v1:"))
+	mac.Write([]byte("rantauplus-email-code-v1:"))
 	mac.Write(nonce)
-	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+	// A 64-bit value reduced modulo 10^6 has negligible bias.
+	value := binary.BigEndian.Uint64(mac.Sum(nil)[:8]) % 1_000_000
+	return fmt.Sprintf("%0*d", emailCodeDigits, value)
+}
+
+// validEmailCode reports whether value is exactly six ASCII digits.
+func validEmailCode(value string) bool {
+	if len(value) != emailCodeDigits {
+		return false
+	}
+	for _, c := range value {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// emailCodeHash binds a code to its email and purpose under the server key.
+// Six-digit codes repeat across users, so the email keeps stored hashes
+// unique, and the key stops a leaked table from revealing codes by brute force.
+func emailCodeHash(key []byte, purpose challengePurpose, email, code string) string {
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte("rantauplus-email-code-hash-v1:"))
+	mac.Write([]byte(string(purpose) + "\x00" + email + "\x00" + code))
+	return hex.EncodeToString(mac.Sum(nil))
 }
 
 func tokenDigest(value string) (string, error) {

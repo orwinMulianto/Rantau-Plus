@@ -80,6 +80,34 @@ func TestTokens(t *testing.T) {
 	}
 }
 
+func TestEmailCode(t *testing.T) {
+	key := bytes.Repeat([]byte{1}, 32)
+	nonce := bytes.Repeat([]byte{2}, 32)
+	code := emailCode(key, nonce)
+	if !validEmailCode(code) || code != emailCode(key, nonce) {
+		t.Fatalf("code %q is not a stable six-digit code", code)
+	}
+	if emailCode(bytes.Repeat([]byte{3}, 32), nonce) == code && emailCode(key, bytes.Repeat([]byte{4}, 32)) == code {
+		t.Fatal("code does not depend on the key and nonce")
+	}
+	for _, value := range []string{"", "12345", "1234567", "12345a", " 12345", "١٢٣٤٥٦"} {
+		if validEmailCode(value) {
+			t.Errorf("malformed code %q passed", value)
+		}
+	}
+	hash := emailCodeHash(key, verifyEmail, "a@example.test", "123456")
+	for name, other := range map[string]string{
+		"email":   emailCodeHash(key, verifyEmail, "b@example.test", "123456"),
+		"purpose": emailCodeHash(key, resetPassword, "a@example.test", "123456"),
+		"code":    emailCodeHash(key, verifyEmail, "a@example.test", "123457"),
+		"key":     emailCodeHash(bytes.Repeat([]byte{5}, 32), verifyEmail, "a@example.test", "123456"),
+	} {
+		if other == hash {
+			t.Errorf("hash does not depend on the %s", name)
+		}
+	}
+}
+
 func TestProtectedRouteRejectsMissingSession(t *testing.T) {
 	router := gin.New()
 	RegisterRoutes(router.Group("/api/v1"), &Service{})
@@ -139,25 +167,26 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 		}
 		return rec.Body.Bytes()
 	}
-	deliver := func() mailCapture {
+	deliverTo := func(to string) mailCapture {
 		t.Helper()
 		var captured mailCapture
-		if err := service.deliverEmail(ctx, &captured, EmailLinks{}); err != nil {
+		if err := service.deliverEmail(ctx, &captured); err != nil {
 			t.Fatal(err)
 		}
-		if captured.to != email {
+		if captured.to != to {
 			t.Fatal("mail was not delivered to the requested user")
 		}
 		return captured
 	}
-	readToken := func(message mailCapture) string {
+	deliver := func() mailCapture { t.Helper(); return deliverTo(email) }
+	readCode := func(message mailCapture) string {
 		t.Helper()
 		for _, line := range strings.Split(message.body, "\n") {
-			if _, err := tokenDigest(line); err == nil {
+			if validEmailCode(line) {
 				return line
 			}
 		}
-		t.Fatal("expected an email challenge token")
+		t.Fatal("expected a six-digit email code")
 		return ""
 	}
 	decodeTokens := func(raw []byte) Tokens {
@@ -175,8 +204,10 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 
 	call("POST", "/register", "", emailRequest{Email: "  OWEN@EXAMPLE.TEST  "}, 202)
 	call("POST", "/login", "", loginRequest{Email: email, Password: password}, 401)
-	verification := readToken(deliver())
-	verify := verifyRequest{Token: verification, Name: "Owen", Password: password}
+	verification := readCode(deliver())
+	// A code only works with the email it was sent to.
+	call("POST", "/verify-email", "", verifyRequest{Email: "other@example.test", Code: verification, Name: "Owen", Password: password}, 400)
+	verify := verifyRequest{Email: "  Owen@Example.test ", Code: verification, Name: "Owen", Password: password}
 	call("POST", "/verify-email", "", verify, 204)
 	call("POST", "/verify-email", "", verify, 400)
 	first := login(password)
@@ -199,13 +230,13 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 	if !bytes.Equal(missing, present) {
 		t.Fatal("forgot-password responses revealed account existence")
 	}
-	expired := readToken(deliver())
+	expired := readCode(deliver())
 	if err := pool.WithContext(ctx).Exec("UPDATE auth_email_jobs SET expires_at = now() WHERE purpose = 'RESET_PASSWORD'").Error; err != nil {
 		t.Fatal(err)
 	}
-	call("POST", "/reset-password", "", resetRequest{Token: expired, Password: password2}, 400)
+	call("POST", "/reset-password", "", resetRequest{Email: email, Code: expired, Password: password2}, 400)
 	call("POST", "/forgot-password", "", emailRequest{Email: email}, 202)
-	reset := resetRequest{Token: readToken(deliver()), Password: password2}
+	reset := resetRequest{Email: email, Code: readCode(deliver()), Password: password2}
 	call("POST", "/reset-password", "", reset, 204)
 	call("POST", "/reset-password", "", reset, 400)
 	call("GET", "/me", third.AccessToken, nil, 401)
@@ -218,6 +249,9 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 	current := login(password2)
 	call("POST", "/change-password", current.AccessToken, changePasswordRequest{CurrentPassword: password2, NewPassword: password3}, 204)
 	call("GET", "/me", current.AccessToken, nil, 401)
+	if notice := deliver(); !strings.Contains(notice.subject, "berubah") {
+		t.Fatal("missing password change notice after change-password")
+	}
 	last := login(password3)
 	call("POST", "/logout", last.AccessToken, nil, 204)
 	call("POST", "/refresh", "", refreshRequest{RefreshToken: last.RefreshToken}, 401)
@@ -257,6 +291,20 @@ func TestAuthPostgresLifecycle(t *testing.T) {
 	if _, err := service.login(ctx, "203.0.113.9", loginRequest{Email: email, Password: password3}); err != nil {
 		t.Fatalf("owner on another IP was locked out: %v", err)
 	}
+
+	// Guessing is capped per email: after emailCodeTries guesses, even the
+	// right code is refused until the window ends.
+	const guessed = "mallory@example.test"
+	call("POST", "/register", "", emailRequest{Email: guessed}, 202)
+	right := readCode(deliverTo(guessed))
+	wrong := "000000"
+	if right == wrong {
+		wrong = "000001"
+	}
+	for attempt := 0; attempt < emailCodeTries; attempt++ {
+		call("POST", "/verify-email", "", verifyRequest{Email: guessed, Code: wrong, Name: "Mallory", Password: password}, 400)
+	}
+	call("POST", "/verify-email", "", verifyRequest{Email: guessed, Code: right, Name: "Mallory", Password: password}, 429)
 }
 
 func TestAllowLimitsOtherModules(t *testing.T) {

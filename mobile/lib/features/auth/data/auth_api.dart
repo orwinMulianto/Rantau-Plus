@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:rantau_plus/core/security/password_policy.dart';
 import 'package:rantau_plus/core/network/rantau_api.dart';
 
@@ -30,37 +31,27 @@ class AuthApi {
   Future<void> resend(String email) =>
       _post('resend-verification', {'email': email.trim()});
   Future<void> verify({
-    required String token,
+    required String email,
+    required String code,
     required String name,
     required String password,
   }) => _post('verify-email', {
-    'token': token.trim(),
+    'email': email.trim(),
+    'code': AuthValidation.code(code),
     'name': name.trim(),
     'password': password,
   });
   Future<void> forgot(String email) =>
       _post('forgot-password', {'email': email.trim()});
-  Future<void> reset(String token, String password) =>
-      _post('reset-password', {'token': token.trim(), 'password': password});
-
-  Future<void> resendVerification(String email) => resend(email);
-
-  Future<void> verifyEmail({
-    required String token,
-    required String name,
+  Future<void> reset({
+    required String email,
+    required String code,
     required String password,
-  }) {
-    return verify(token: token, name: name, password: password);
-  }
-
-  Future<void> forgotPassword(String email) => forgot(email);
-
-  Future<void> resetPassword({
-    required String token,
-    required String password,
-  }) {
-    return reset(token, password);
-  }
+  }) => _post('reset-password', {
+    'email': email.trim(),
+    'code': AuthValidation.code(code),
+    'password': password,
+  });
 
   Future<AccountProfile> me() async {
     final response = await api.request('GET', '/api/v1/auth/me', private: true);
@@ -68,6 +59,12 @@ class AuthApi {
     return AccountProfile.fromJson(RantauApi.data(response));
   }
 }
+
+/// Keeps an email code field to six ASCII digits, also when a code is pasted.
+final authCodeFormatters = <TextInputFormatter>[
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(AuthValidation.codeLength),
+];
 
 abstract final class AuthValidation {
   static String? email(String? value) {
@@ -90,21 +87,15 @@ abstract final class AuthValidation {
   static const passwordRules = PasswordPolicy.description;
   static String? password(String? value) => PasswordPolicy.validate(value);
 
-  static String token(String value) {
-    final text = value.trim();
-    final uri = Uri.tryParse(text);
-    if (uri != null) {
-      try {
-        if (uri.fragment.contains('token=')) {
-          return (Uri.splitQueryString(uri.fragment)['token'] ?? '').trim();
-        }
-        if (uri.queryParameters.containsKey('token')) {
-          return (uri.queryParameters['token'] ?? '').trim();
-        }
-      } on FormatException {
-        return '';
-      }
-    }
-    return text.contains('://') ? '' : text;
-  }
+  static const codeLength = 6;
+
+  /// Email codes are six ASCII digits. Spaces and dashes from a pasted
+  /// "123 456" or "123-456" are dropped; anything else is left in place so the
+  /// validator rejects it.
+  static String code(String value) => value.replaceAll(RegExp(r'[\s-]'), '');
+
+  static String? codeError(String? value) =>
+      RegExp(r'^[0-9]{6}$').hasMatch(code(value ?? ''))
+      ? null
+      : 'Masukkan 6 digit kode dari email.';
 }

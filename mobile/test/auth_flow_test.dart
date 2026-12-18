@@ -156,7 +156,8 @@ void main() {
         ('POST', '/api/v1/auth/resend-verification') => http.Response('', 202),
         ('POST', '/api/v1/auth/verify-email') => () {
           expect(jsonBody(request), {
-            'token': 'token-dari-email',
+            'email': 'baru@example.test',
+            'code': '123456',
             'name': 'Mahasiswa Baru',
             'password': _password,
           });
@@ -192,13 +193,17 @@ void main() {
     await tester.tapKey('register-submit');
     expect(find.text('Periksa Emailmu'), findsOneWidget);
 
-    await tester.tapText('Kirim ulang tautan');
-    expect(
-      find.text('Permintaan tautan verifikasi telah dikirim.'),
-      findsOneWidget,
-    );
+    await tester.tapText('Kirim ulang kode');
+    expect(find.text('Kode baru telah dikirim.'), findsOneWidget);
 
-    await tester.enterKey('verification-token', ' token-dari-email ');
+    // A short code is caught before any request.
+    await tester.enterKey('verification-code', '1234');
+    await tester.tapKey('verification-submit');
+    expect(find.text('Masukkan 6 digit kode dari email.'), findsOneWidget);
+    expect(calls, hasLength(2));
+
+    // A pasted "123 456" keeps only its six digits.
+    await tester.enterKey('verification-code', '123 4567');
     await tester.tapKey('verification-submit');
     expect(find.text('Siapkan Keuanganmu'), findsOneWidget);
     // Masuk otomatis setelah verifikasi tidak mengingat sesi.
@@ -223,7 +228,8 @@ void main() {
         }(),
         ('POST', '/api/v1/auth/reset-password') => () {
           expect(jsonBody(request), {
-            'token': 'reset-token',
+            'email': 'piper@example.test',
+            'code': '654321',
             'password': _password,
           });
           return http.Response('', 204);
@@ -238,11 +244,9 @@ void main() {
     await tester.tapText('Kirim');
     expect(find.text('Periksa emailmu'), findsOneWidget);
 
-    await tester.tapText('Saya Punya Tautan Pemulihan');
-    await tester.enterKey(
-      'reset-token',
-      'https://rantau.example/reset#token=reset-token',
-    );
+    await tester.tapText('Saya Punya Kode');
+    expect(find.textContaining('piper@example.test'), findsOneWidget);
+    await tester.enterKey('reset-code', '654321');
     await tester.enterKey('reset-password', _password);
     await tester.enterKey('reset-confirm', _password);
     await tester.tapText('Simpan Kata Sandi');

@@ -3,7 +3,6 @@ package config
 import (
 	"encoding/base64"
 	"fmt"
-	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -30,8 +29,6 @@ type AuthConfig struct {
 	SMTPUsername      string
 	SMTPPassword      string
 	SMTPPlaintext     bool
-	VerifyURL         *url.URL
-	ResetURL          *url.URL
 	TrustedProxies    []string
 }
 
@@ -86,19 +83,11 @@ func loadAuth(databaseURL, smtpAddr string) (*AuthConfig, error) {
 			return nil, fmt.Errorf("AUTH_SMTP_LOCAL_PLAINTEXT harus berupa boolean")
 		}
 	}
-	verifyURL, err := emailLink("AUTH_VERIFY_URL")
-	if err != nil {
-		return nil, err
-	}
-	resetURL, err := emailLink("AUTH_RESET_URL")
-	if err != nil {
-		return nil, err
-	}
 	return &AuthConfig{
 		EmailTokenKey: key, PasswordBlocklist: os.Getenv("AUTH_PASSWORD_BLOCKLIST_FILE"),
 		SMTPAddr: smtpAddr, SMTPFrom: os.Getenv("AUTH_SMTP_FROM"),
 		SMTPUsername: os.Getenv("AUTH_SMTP_USERNAME"), SMTPPassword: os.Getenv("AUTH_SMTP_PASSWORD"),
-		SMTPPlaintext: plaintext, VerifyURL: verifyURL, ResetURL: resetURL,
+		SMTPPlaintext:  plaintext,
 		TrustedProxies: strings.Fields(os.Getenv("AUTH_TRUSTED_PROXIES")),
 	}, nil
 }
@@ -114,16 +103,4 @@ func positiveInt(key string) (int, error) {
 		return 0, fmt.Errorf("%s harus berupa bilangan bulat positif", key)
 	}
 	return number, nil
-}
-
-func emailLink(key string) (*url.URL, error) {
-	value := os.Getenv(key)
-	if value == "" {
-		return nil, nil
-	}
-	link, err := url.Parse(value)
-	if err != nil || link.Scheme != "https" || link.Hostname() == "" || link.User != nil || link.Fragment != "" {
-		return nil, fmt.Errorf("%s harus berupa URL HTTPS tanpa fragment atau kredensial", key)
-	}
-	return link, nil
 }

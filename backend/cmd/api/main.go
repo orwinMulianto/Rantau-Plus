@@ -69,7 +69,7 @@ func run() error {
 			done := make(chan struct{})
 			go func() {
 				defer close(done)
-				authService.RunEmailDelivery(workerContext, sender, auth.EmailLinks{Verify: cfg.Auth.VerifyURL, Reset: cfg.Auth.ResetURL})
+				authService.RunEmailDelivery(workerContext, sender)
 			}()
 			defer func() {
 				stopWorker()

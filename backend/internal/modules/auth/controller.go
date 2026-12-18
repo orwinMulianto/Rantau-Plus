@@ -69,7 +69,7 @@ func fail(c *gin.Context, err error) {
 		status, code, message = http.StatusUnauthorized, "INVALID_SESSION", "Sesi tidak valid atau sudah berakhir."
 		c.Header("WWW-Authenticate", "Bearer")
 	case errors.Is(err, errInvalidChallenge):
-		status, code, message = http.StatusBadRequest, "INVALID_TOKEN", "Token tidak valid atau sudah berakhir."
+		status, code, message = http.StatusBadRequest, "INVALID_TOKEN", "Kode tidak valid atau sudah berakhir."
 	case errors.Is(err, errRateLimited):
 		status, code, message = http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak percobaan. Coba lagi nanti."
 	case errors.Is(err, errBusy):

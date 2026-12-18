@@ -55,6 +55,27 @@ String tr(String source, [List<Object?> values = const []]) {
       return messages.billNextCreated(_argument(values, 0));
     case 'Tagihan berikutnya':
       return messages.billNextLabel;
+    // Kode email 6 digit untuk verifikasi dan reset kata sandi.
+    case 'Kode verifikasi':
+      return messages.authCodeVerifyLabel;
+    case 'Kode pemulihan':
+      return messages.authCodeResetLabel;
+    case '6 digit dari email':
+      return messages.authCodeHint;
+    case 'Masukkan 6 digit kode dari email.':
+      return messages.authCodeInvalid;
+    case 'Kode tidak valid atau sudah berakhir.':
+      return messages.authCodeRejected;
+    case 'Kirim ulang kode':
+      return messages.authCodeResend;
+    case 'Kode baru telah dikirim.':
+      return messages.authCodeResent;
+    case 'Saya Punya Kode':
+      return messages.authHaveResetCode;
+    case 'Kami mengirim kode 6 digit ke {p0}. Masukkan kode itu di bawah. Kode berlaku 15 menit.':
+      return messages.authVerifyCodeIntro(_argument(values, 0));
+    case 'Masukkan kode 6 digit yang dikirim ke {p0}, lalu buat kata sandi baru.':
+      return messages.authResetCodeIntro(_argument(values, 0));
     case "1 hari sebelumnya":
       return messages.message000;
     case "1 jam sebelumnya":
@@ -1360,7 +1381,7 @@ String rememberApiError(String? code, String message) {
     'INVALID_CREDENTIALS' => 'Email atau kata sandi tidak sesuai.',
     'INVALID_SESSION' ||
     'UNAUTHORIZED' => 'Sesi berakhir. Masuk kembali untuk melanjutkan.',
-    'INVALID_TOKEN' => 'Tautan atau token sudah tidak valid.',
+    'INVALID_TOKEN' => 'Kode tidak valid atau sudah berakhir.',
     'RATE_LIMITED' ||
     'CHAT_BUSY' => 'Terlalu banyak permintaan. Coba lagi nanti.',
     'COMPANION_UNAVAILABLE' ||

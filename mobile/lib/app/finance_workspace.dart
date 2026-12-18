@@ -281,7 +281,6 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace> {
           api: _plans.billsApi,
           today: today,
           onSaved: (mutation) {
-            _plans.selectBillFilter(0);
             _nav.pop();
             unawaited(_billChanged(mutation));
           },

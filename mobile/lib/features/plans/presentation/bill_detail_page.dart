@@ -29,14 +29,52 @@ class BillDetailPage extends StatefulWidget {
 
 class _BillDetailPageState extends State<BillDetailPage> {
   late Bill _item = widget.item;
+  Bill? _next;
   bool _busy = false, _confirming = false;
   String? _error;
+
+  /// Days until the bill falls due, or null when the account date is unknown.
+  int? get _daysUntilDue {
+    final today = widget.today;
+    if (today == null) return null;
+    final due = DateTime.parse(_item.dueDate);
+    return DateTime.utc(
+      due.year,
+      due.month,
+      due.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  }
+
+  String _payMessage() {
+    final days = _daysUntilDue;
+    final next = nextBillDueDate(_item);
+    return [
+      if (days != null && days > 7)
+        tr("Tagihan ini baru jatuh tempo {p0}.", [
+          financeDate(_item.dueDate, short: true),
+        ]),
+      tr(
+        "{p0} {p1} akan menjadi pengeluaran dan tidak lagi mengurangi dana tersedia sebagai kewajiban tertunda.",
+        [_item.name, formatRupiah(_item.amount)],
+      ),
+      if (next != null)
+        tr("Tagihan berikutnya jatuh tempo {p0} akan dibuat otomatis.", [
+          financeDate(next, short: true),
+        ]),
+    ].join(' ');
+  }
+
   Future<void> _act({required bool delete}) async {
     if (_busy || _confirming || (!delete && _item.paid)) return;
     _confirming = true;
+    final early = (_daysUntilDue ?? 0) > 7;
     final confirmed = await confirmPlanAction(
       context,
-      title: delete ? tr("Hapus tagihan?") : tr("Sudah membayar tagihan?"),
+      title: delete
+          ? tr("Hapus tagihan?")
+          : early
+          ? tr("Bayar lebih awal?")
+          : tr("Sudah membayar tagihan?"),
       message: delete
           ? _item.paid
                 ? tr(
@@ -47,10 +85,7 @@ class _BillDetailPageState extends State<BillDetailPage> {
                     "Tagihan {p0} akan dihapus. Dana tersedia akan diperbarui.",
                     [_item.name],
                   )
-          : tr(
-              "{p0} {p1} akan menjadi pengeluaran dan tidak lagi mengurangi dana tersedia sebagai kewajiban tertunda.",
-              [_item.name, formatRupiah(_item.amount)],
-            ),
+          : _payMessage(),
       confirmLabel: delete ? tr("Ya, Hapus") : tr("Ya, Sudah Lunas"),
       cancelLabel: delete ? tr("Batal") : tr("Belum"),
       danger: delete,
@@ -74,6 +109,7 @@ class _BillDetailPageState extends State<BillDetailPage> {
       if (result.bill == null) throw const FormatException('Missing paid bill');
       setState(() {
         _item = result.bill!;
+        _next = result.next;
         _busy = false;
       });
       widget.onChanged(result, true);
@@ -153,9 +189,26 @@ class _BillDetailPageState extends State<BillDetailPage> {
           const SizedBox(height: 12),
           PlanRow(
             title: 'Status',
-            subtitle: _item.paid ? tr("Lunas") : tr("Belum lunas"),
+            subtitle: _item.paid
+                ? tr("Dibayar {p0}", [
+                    financeDate(_item.paidDate ?? _item.dueDate, short: true),
+                  ])
+                : tr("Belum lunas"),
             icon: 'bill_status',
+            badges: [if (_item.paid) const PlanBadge.paid()],
           ),
+          if (_next != null) ...[
+            const SizedBox(height: 12),
+            PlanRow(
+              key: const Key('bill-next'),
+              title: tr("Tagihan berikutnya"),
+              subtitle: tr("Jatuh tempo {p0}", [
+                financeDate(_next!.dueDate, short: true),
+              ]),
+              icon: 'calendar',
+              trailing: formatRupiah(_next!.amount),
+            ),
+          ],
           const SizedBox(height: 12),
           PlanRow(
             title: tr("Catatan"),

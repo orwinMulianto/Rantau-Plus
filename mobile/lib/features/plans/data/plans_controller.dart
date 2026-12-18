@@ -19,17 +19,12 @@ class PlansController extends ChangeNotifier {
   List<Bill> bills = [];
   List<LifeReminder> reminders = [];
   int? totalPending;
-  int billFilter = 0, reminderFilter = 0;
+  int reminderFilter = 0;
   DateTime? today;
   bool billsBusy = true, remindersBusy = true;
   String? billsError, remindersError, dateError;
   int _billsVersion = 0, _remindersVersion = 0, _dateVersion = 0;
   bool _disposed = false;
-
-  void selectBillFilter(int value) {
-    billFilter = value;
-    notifyListeners();
-  }
 
   void selectReminderFilter(int value) {
     reminderFilter = value;

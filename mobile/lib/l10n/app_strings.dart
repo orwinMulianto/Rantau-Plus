@@ -34,6 +34,27 @@ String tr(String source, [List<Object?> values = const []]) {
     // Deskripsi saluran notifikasi Android untuk pengingat.
     case 'Notifikasi untuk pengingat yang kamu buat di Rencana.':
       return messages.reminderChannelDescription;
+    // Daftar Tagihan di layar Rencana.
+    case 'Terlambat':
+      return messages.billGroupOverdue;
+    case '7 hari ke depan':
+      return messages.billGroupSoon;
+    case 'Nanti':
+      return messages.billGroupLater;
+    case 'Sudah lunas ({p0})':
+      return messages.billPaidSection(_argument(values, 0));
+    case 'Dibayar {p0}':
+      return messages.billPaidOn(_argument(values, 0));
+    case 'Semua tagihan sudah lunas':
+      return messages.billAllPaid;
+    case 'Bayar lebih awal?':
+      return messages.billPayEarlyTitle;
+    case 'Tagihan ini baru jatuh tempo {p0}.':
+      return messages.billNotDueYet(_argument(values, 0));
+    case 'Tagihan berikutnya jatuh tempo {p0} akan dibuat otomatis.':
+      return messages.billNextCreated(_argument(values, 0));
+    case 'Tagihan berikutnya':
+      return messages.billNextLabel;
     // Kode email 6 digit untuk verifikasi dan reset kata sandi.
     case 'Kode verifikasi':
       return messages.authCodeVerifyLabel;

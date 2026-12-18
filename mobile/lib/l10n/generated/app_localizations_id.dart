@@ -2187,6 +2187,44 @@ class AppLocalizationsId extends AppLocalizations {
       'Notifikasi untuk pengingat yang kamu buat di Rencana.';
 
   @override
+  String get billGroupOverdue => 'Terlambat';
+
+  @override
+  String get billGroupSoon => '7 hari ke depan';
+
+  @override
+  String get billGroupLater => 'Nanti';
+
+  @override
+  String billPaidSection(String p0) {
+    return 'Sudah lunas ($p0)';
+  }
+
+  @override
+  String billPaidOn(String p0) {
+    return 'Dibayar $p0';
+  }
+
+  @override
+  String get billAllPaid => 'Semua tagihan sudah lunas';
+
+  @override
+  String get billPayEarlyTitle => 'Bayar lebih awal?';
+
+  @override
+  String billNotDueYet(String p0) {
+    return 'Tagihan ini baru jatuh tempo $p0.';
+  }
+
+  @override
+  String billNextCreated(String p0) {
+    return 'Tagihan berikutnya jatuh tempo $p0 akan dibuat otomatis.';
+  }
+
+  @override
+  String get billNextLabel => 'Tagihan berikutnya';
+
+  @override
   String get authCodeVerifyLabel => 'Kode verifikasi';
 
   @override

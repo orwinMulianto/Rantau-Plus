@@ -2874,6 +2874,44 @@
   "foodNearbyQuotaNote": "Pencarian lokasi tidak memakai kuota chat. Hasil tanpa harga ditandai; sesuaikan harga langsung di tempat.",
   "foodPriceNotice": "Kisaran harga tempat, bukan harga menu. Cek menu untuk memastikan.",
   "reminderChannelDescription": "Notifikasi untuk pengingat yang kamu buat di Rencana.",
+  "billGroupOverdue": "Terlambat",
+  "billGroupSoon": "7 hari ke depan",
+  "billGroupLater": "Nanti",
+  "billPaidSection": "Sudah lunas ({p0})",
+  "@billPaidSection": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "billPaidOn": "Dibayar {p0}",
+  "@billPaidOn": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "billAllPaid": "Semua tagihan sudah lunas",
+  "billPayEarlyTitle": "Bayar lebih awal?",
+  "billNotDueYet": "Tagihan ini baru jatuh tempo {p0}.",
+  "@billNotDueYet": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "billNextCreated": "Tagihan berikutnya jatuh tempo {p0} akan dibuat otomatis.",
+  "@billNextCreated": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "billNextLabel": "Tagihan berikutnya",
   "authCodeVerifyLabel": "Kode verifikasi",
   "authCodeResetLabel": "Kode pemulihan",
   "authCodeHint": "6 digit dari email",
